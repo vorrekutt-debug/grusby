@@ -1,0 +1,43 @@
+# Grusby
+
+Ett fysikbaserat krigsspel i webbläsaren, byggt med Three.js (grafik) och Rapier (stelkroppsfysik). All grafik och allt ljud skapas i koden, så det finns inga bild- eller ljudfiler.
+
+## Köra spelet
+
+Kräver Node 18 eller senare.
+
+```
+npm run dev
+```
+
+Kommandot bygger `index.html` och bygger om den när något i `src/` ändras. Öppna `index.html` i Chrome, Edge eller Firefox och ladda om sidan efter en ändring. Biblioteken hämtas från jsDelivr, så du behöver internet.
+
+`index.html` ligger inte i repot. Ändra alltid i `src/`.
+
+## Filerna
+
+Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är därför gemensamma, och en `const` måste ligga i en tidigare fil än koden som använder den vid start.
+
+| Fil | Innehåll |
+| --- | --- |
+| `00-sida.html` | Meny, HUD och CSS |
+| `02`–`07` | Inställningar, himmel, texturer, partiklar, ljud |
+| `08-fysikvarld-och-mark.js` | Terräng, kratrar, vägar |
+| `09-byggnader.js` | Hus, bärighet och sprickbildning |
+| `10`–`12` | Rekvisita, växter och zonerna utanför byn |
+| `14-sjalvkorande-bilar.js` | Bilar och trafik |
+| `15-explosioner.js` | Tryckvågor och skador |
+| `16`–`17` | Spelaren och vapnen |
+| `18-soldater.js` | Soldatmodell, AI, vägsökning, ragdoll |
+| `19-korbara-stridsvagnar.js` | Stridsvagnar |
+| `20-krigslage.js` | Vågor, ammunition, kompass |
+| `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
+| `24-spelslinga.js` | Kamera och huvudloop |
+
+## Jobba flera samtidigt
+
+1. Skapa en gren: `git switch -c mitt-namn/vad-jag-gor`
+2. Ändra, testa i webbläsaren och committa.
+3. Pusha och öppna en pull request mot `main`.
+
+Dela gärna upp arbetet per fil, så slipper ni de flesta konflikter.

@@ -1,0 +1,7 @@
+/* ───────────── Kulhål ───────────── */
+const DN=260,holeT=canvasTex(64,64,(c)=>{const g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(8,7,6,1)');g.addColorStop(.22,'rgba(20,17,14,1)');g.addColorStop(.32,'rgba(150,140,125,.85)');g.addColorStop(.6,'rgba(120,112,100,.4)');g.addColorStop(1,'rgba(120,112,100,0)');c.fillStyle=g;c.fillRect(0,0,64,64);c.strokeStyle='rgba(20,18,15,.5)';for(let i=0;i<7;i++){const a=rnd(6.28);c.beginPath();c.moveTo(32,32);c.lineTo(32+Math.cos(a)*rnd(12,26),32+Math.sin(a)*rnd(12,26));c.stroke()}});
+const holes=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:holeT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,roughness:1}),DN);holes.frustumCulled=false;holes.receiveShadow=true;for(let i=0;i<DN;i++)holes.setMatrixAt(i,ZERO);scene.add(holes);let di=0;const dOwn=new Array(DN);
+function decal(p,n,own,s=.13){const o=dOwn[di];if(o?.dec)o.dec=o.dec.filter(x=>x!==di);tQ.setFromUnitVectors(tS.set(0,0,1),n);tS.setScalar(s*R(.8,1.3));holes.setMatrixAt(di,tM.compose(tP.copy(p).addScaledVector(n,.004),tQ,tS));holes.instanceMatrix.needsUpdate=true;dOwn[di]=own;if(own)(own.dec||(own.dec=[])).push(di);di=(di+1)%DN}
+function clearDecals(p){if(!p.dec)return;for(const i of p.dec){holes.setMatrixAt(i,ZERO);dOwn[i]=null}p.dec=null;holes.instanceMatrix.needsUpdate=true}
+function sparks(p,n,c=[6,3.4,1.2],sp=6){for(let i=0;i<n;i++)puff({p,v:V(R(-1,1),R(-.3,1.2),R(-1,1)).multiplyScalar(R(.3,1)*sp),s0:.022,s1:.008,l:R(.2,.7),c,a:1,add:1,g:9.8,st:.022})}
+
