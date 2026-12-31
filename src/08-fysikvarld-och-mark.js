@@ -105,7 +105,7 @@ const ground=new THREE.Mesh(gg,groundMat);ground.receiveShadow=true;ground.frust
 function rebuildGround(){groundDirty=false;if(groundCol)world.removeCollider(groundCol,true);groundCol=world.createCollider(RAPIER.ColliderDesc.heightfield(GN,GN,heights,{x:GN,y:1,z:GN}).setFriction(.95))}
 function normals(x0,x1,z0,z1){for(let i=Math.max(1,x0);i<=Math.min(GN-1,x1);i++)for(let j=Math.max(1,z0);j<=Math.min(GN-1,z1);j++){const a=gi(i,j);gPos[a*3+1]=heights[a];const nx=heights[gi(i-1,j)]-heights[gi(i+1,j)],nz=heights[gi(i,j-1)]-heights[gi(i,j+1)],k=1/Math.hypot(nx,2,nz);gNor[a*3]=nx*k;gNor[a*3+1]=2*k;gNor[a*3+2]=nz*k}
  const s=Math.max(0,x0)*(GN+1),n=(Math.min(GN,x1)-Math.max(0,x0)+1)*(GN+1);for(const[k,c]of[['position',3],['normal',3],['burn',1]]){const t=gg.attributes[k];t.clearUpdateRanges();t.addUpdateRange(s*c,n*c);t.needsUpdate=true}}
-function crater(p,r,dep){const x0=Math.floor(p.x+GH),z0=Math.floor(p.z+GH),m=Math.ceil(r*2.4);
+function crater(p,r,dep){NET.krat(p.x,p.z,r,dep);const x0=Math.floor(p.x+GH),z0=Math.floor(p.z+GH),m=Math.ceil(r*2.4);
  for(let i=x0-m;i<=x0+m;i++)for(let j=z0-m;j<=z0+m;j++){if(i<1||j<1||i>=GN||j>=GN)continue;const d=Math.hypot(i-GH-p.x,j-GH-p.z)/r,a=gi(i,j);
   if(d<1)heights[a]=Math.max(base[a]-4.5,heights[a]-dep*(1-d*d));else if(d<1.6)heights[a]+=dep*.14*(1.6-d);
   burn[a]=Math.min(1,Math.max(burn[a],d<1.25?1:clamp(1.25-(d-1.25)*.8,0,1)*.6))}

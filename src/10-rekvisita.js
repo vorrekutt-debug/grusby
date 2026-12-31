@@ -5,12 +5,12 @@ function part(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g;for(c
 const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(r,h,n=14,r2=r)=>new THREE.CylinderGeometry(r2,r,h,n);
 const mesh=(list,mat)=>{const m=new THREE.Mesh(Array.isArray(list)?mergeGeometries(list):list,mat);m.castShadow=m.receiveShadow=true;return m};
 /* o: fast tills den träffas (fixed) eller lös från start */
-function prop(o){const g=o.g,b=world.createRigidBody((o.fixed?RAPIER.RigidBodyDesc.fixed():RAPIER.RigidBodyDesc.dynamic()).setTranslation(o.x,o.y||0,o.z).setRotation(tQ.setFromAxisAngle(YAW,o.yaw||0)).setAngularDamping(.3));
+let propN=0;function prop(o){o.nid=propN++;const g=o.g,b=world.createRigidBody((o.fixed?RAPIER.RigidBodyDesc.fixed():RAPIER.RigidBodyDesc.dynamic()).setTranslation(o.x,o.y||0,o.z).setRotation(tQ.setFromAxisAngle(YAW,o.yaw||0)).setAngularDamping(.3));
  o.cs=o.cols.map(d=>{const c=world.createCollider(d.setFriction(.7).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(o.fixed?9000:2500),b);colMap.set(c.handle,o);return c});
  Object.assign(o,{kind:'prop',body:b,hp:o.hp??100,rad:o.rad||1});o.pos=g.position;g.position.copy(b.translation());g.quaternion.copy(b.rotation());if(o.inst)instSet(o);else scene.add(g);objs.push(o);return o}
 function instSet(o,zero){o.g.updateMatrix();for(const m of o.inst){m.setMatrixAt(o.ii,zero?ZERO:o.g.matrix);m.instanceMatrix.needsUpdate=true}}
-function freeProp(o,j,at){if(o.dead)return;if(o.fixed){o.fixed=false;o.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);o.onFree?.()}if(j)o.body.applyImpulseAtPoint(j,at||o.body.worldCom(),true)}
-function killProp(o){if(o.dead)return;o.dead=true;for(const c of o.cs)colMap.delete(c.handle);world.removeRigidBody(o.body);if(o.inst)instSet(o,true);else scene.remove(o.g)}
+function freeProp(o,j,at){if(o.dead)return;if(o.fixed){if(!netOk())return;NET.ev('pf',o.nid);o.fixed=false;o.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);o.onFree?.()}if(j)o.body.applyImpulseAtPoint(j,at||o.body.worldCom(),true)}
+function killProp(o){if(o.dead)return;o.dead=true;NET.ev('pd',o.nid);for(const c of o.cs)colMap.delete(c.handle);world.removeRigidBody(o.body);if(o.inst)instSet(o,true);else scene.remove(o.g)}
 const CD=RAPIER.ColliderDesc;
 {/* stockholmsk gatlykta: räfflad gjutjärnsstolpe med krökt arm och skärm */
  const J=0x18201d,arm=[...Array(9)].map((_,i)=>{const a=i/8*Math.PI,x=.55-Math.cos(a)*.55,y=5.2+Math.sin(a)*.42;return part(cyl(.026,.3,8),J,x,y,0,0,0,-a+T-T)}),lampG=mergeGeometries([part(cyl(.055,4.6,12,.045),J,0,2.9,0),part(cyl(.17,.12,16),J,0,.06,0),part(cyl(.13,.75,8,.09),J,0,.48,0),part(new THREE.TorusGeometry(.1,.03,6,16),J,0,.9,0,T),part(new THREE.TorusGeometry(.065,.022,6,16),J,0,3.4,0,T),part(new THREE.SphereGeometry(.075,12,8),J,0,5.28,0),...arm,part(cyl(.27,.2,18,.09),J,1.15,5.38,0),part(cyl(.3,.03,18),J,1.15,5.28,0),part(box(.5,.02,.02),J,.3,4.7,0,0,0,.6)]),bulb=new THREE.BoxGeometry(.5,.03,.2).translate(1.15,5.27,0);

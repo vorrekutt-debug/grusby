@@ -4,26 +4,27 @@ const YAW=new THREE.Vector3(0,1,0);
 function gridAdd(p,d){const g=p.gr;if(!g)return;for(let i=g[0];i<=g[1];i++)for(let j=g[2];j<=g[3];j++)gridB[i*200+j]+=d}
 function pieceCol(p){p.c=world.createCollider(shapeDesc(p).setTranslation(p.pos.x,p.pos.y,p.pos.z).setRotation(p.q).setFriction(.8));colMap.set(p.c.handle,p)}
 class Struct{
- constructor(x,z,yaw=0,y=0){this.o=V(x,y,z);this.yaw=new THREE.Quaternion().setFromAxisAngle(YAW,yaw);this.p=[];this.dirty=false;this.awake=true;this.st=[];structs.push(this)}
- add(mat,pool,p,s,o={}){const pc={kind:'piece',s:this,mat,pool:PO[pool],lp:p,size:s,q:o.q?this.yaw.clone().multiply(o.q):this.yaw,pos:p.clone().applyQuaternion(this.yaw).add(this.o),col:o.col||new THREE.Color(1,1,1),hp:HP[mat]*(o.hp||1)*clamp(s.x*s.y*s.z/.7,.35,1.6),ground:!!o.ground,shape:o.shape||0,fl:o.fl??-1,light:o.light||1,links:[],alive:true};
+ constructor(x,z,yaw=0,y=0){this.o=V(x,y,z);this.yaw=new THREE.Quaternion().setFromAxisAngle(YAW,yaw);this.p=[];this.dirty=false;this.awake=true;this.st=[];this.nid=structs.length;this.nn=0;structs.push(this)}
+ add(mat,pool,p,s,o={}){const pc={kind:'piece',s:this,mat,pool:PO[pool],lp:p,size:s,q:o.q?this.yaw.clone().multiply(o.q):this.yaw,pos:p.clone().applyQuaternion(this.yaw).add(this.o),col:o.col||new THREE.Color(1,1,1),hp:HP[mat]*(o.hp||1)*clamp(s.x*s.y*s.z/.7,.35,1.6),ground:!!o.ground,shape:o.shape||0,fl:o.fl??-1,light:o.light||1,links:[],alive:true,nid:this.nn++};
   const e=V(s.x/2,s.y/2,s.z/2);if(o.q){const m=new THREE.Matrix4().makeRotationFromQuaternion(o.q).elements;e.set(Math.abs(m[0])*s.x/2+Math.abs(m[4])*s.y/2+Math.abs(m[8])*s.z/2,Math.abs(m[1])*s.x/2+Math.abs(m[5])*s.y/2+Math.abs(m[9])*s.z/2,Math.abs(m[2])*s.x/2+Math.abs(m[6])*s.y/2+Math.abs(m[10])*s.z/2)}pc.e=e;
   pc.inn=!!o.inn;pc.id=pc.inn&&!this.awake?-1:pc.pool.add(pc.pos,pc.q,s,pc.off=o.off||p,pc.col);
   if(this.awake)pieceCol(pc);this.p.push(pc);const yb=pc.lp.y-e.y,yt=pc.lp.y+e.y;if(o.grid||yb<1.2&&yt>.62){const c=Math.abs(1-2*(this.yaw.y**2)),sn=Math.abs(2*this.yaw.w*this.yaw.y),ex=e.x*c+e.z*sn+.25,ez=e.x*sn+e.z*c+.25;pc.gr=[gc(pc.pos.x-ex),gc(pc.pos.x+ex),gc(pc.pos.z-ez),gc(pc.pos.z+ez)];gridAdd(pc,1)}return pc}
  done(){const P=this.p,E=.07;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(Math.abs(a.lp.x-b.lp.x)<a.e.x+b.e.x+E&&Math.abs(a.lp.y-b.lp.y)<a.e.y+b.e.y+E&&Math.abs(a.lp.z-b.lp.z)<a.e.z+b.e.z+E){a.links.push(b);b.links.push(a)}}
   const c=V();for(const p of P){c.add(p.pos);if(p.fl>=0)this.st[p.fl]=(this.st[p.fl]||0)+1}this.c=c.divideScalar(P.length);this.r=Math.max(...P.map(p=>p.pos.distanceTo(this.c)))+1.5}
  /* Lastvägar från grunden: det som saknar väg till marken, eller kragar ut för långt, faller. En våning som tappat >60 % av väggarna ger vika. */
- check(quiet){this.dirty=false;const n=this.st.map(()=>0);for(const p of this.p)if(p.alive&&p.fl>=0)n[p.fl]++;let weak=99;this.st.forEach((t,i)=>{if(t&&n[i]/t<(this.wk||.42))weak=Math.min(weak,i)});
+ check(quiet){this.dirty=false;if(NET.cli&&!quiet){this.p=this.p.filter(p=>p.alive);return}const n=this.st.map(()=>0);for(const p of this.p)if(p.alive&&p.fl>=0)n[p.fl]++;let weak=99;this.st.forEach((t,i)=>{if(t&&n[i]/t<(this.wk||.42))weak=Math.min(weak,i)});
   for(const p of this.p)p.ok=false;/* Kostnad = utkragning: 0 rakt upp från bärande del, +1 per steg i sidled, +1,5 hängande. Över SPAN brister det. */
   const SPAN=3.2,Qe=[];for(const p of this.p){p.k=9;if(p.alive&&p.ground){p.k=0;p.ok=true;Qe.push(p)}}
   for(let h=0;h<Qe.length;h++){const p=Qe[h];for(const b of p.links){if(!b.alive||b.lvl>weak)continue;const dy=b.lp.y-p.lp.y,k=p.k+(dy>.12?0:dy<-.3?1.5:1);if(k<=SPAN&&k<b.k-.01){b.k=k;b.ok=true;Qe.push(b)}}}
   let k=0;if(quiet){for(const p of this.p)if(p.alive&&!p.ok){detach(p);p.pool.del(p.id)}this.dirty=false;this.p=this.p.filter(p=>p.alive);return}for(const p of this.p)if(p.alive&&!p.ok){k++;todo.push({t:now+Math.min(1.1,p.lp.y*.03+R(0,.12)),f:()=>release(p)})}
-  this.p=this.p.filter(p=>p.alive);if(k>25){dustCloud(this.c,this.r*.6,Math.min(26,k/5));snd.crash(this.c,3);todo.push({t:now+.7,f:()=>snd.boom(this.c,.7)})}}}
+  this.p=this.p.filter(p=>p.alive);if(k>25){NET.ev('ras',this.c.x,this.c.y,this.c.z,this.r,k);dustCloud(this.c,this.r*.6,Math.min(26,k/5));snd.crash(this.c,3);todo.push({t:now+.7,f:()=>snd.boom(this.c,.7)})}}}
 const wedgePts=(s)=>{const a=[];for(const x of[-.5,.5])for(const[z,y]of[[-.5,-.5],[.5,-.5],[.5,.5]])a.push(x*s.x,y*s.y,z*s.z);return new Float32Array(a)};
 const pyrPts=s=>new Float32Array([-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,0,.5,0].map((v,i)=>v*[s.x,s.y,s.z][i%3]));
 function shapeDesc(p,k=1){const s=p.size;if(p.shape===3&&k===1)return RAPIER.ColliderDesc.cuboid(s.x/2,.035,s.z/2);if(p.shape===1)return RAPIER.ColliderDesc.convexHull(wedgePts(s));if(p.shape===2)return RAPIER.ColliderDesc.convexHull(pyrPts(s));return RAPIER.ColliderDesc.cuboid(s.x/2*k,s.y/2*k,s.z/2*k)}
-function detach(p){if(!p.alive)return false;p.s.hit=p.s.touch=true;if(!p.s.awake)wake(p.s,true);p.alive=false;p.s.dirty=true;gridAdd(p,-1);clearDecals(p);if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,true);p.c=null}return true}
+/* sätt: 0 spräckt, 1 lossnat helt, 2 borta */
+function detach(p,satt=2){if(!p.alive||NET.cli&&!NET.app)return false;NET.dead(p,satt);p.s.hit=p.s.touch=true;if(!p.s.awake)wake(p.s,true);p.alive=false;p.s.dirty=true;gridAdd(p,-1);clearDecals(p);if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,true);p.c=null}return true}
 /* Stelkropp av en hel byggdel */
-function release(p,v,w){if(!p.alive)return;if(p.mat==='glass')return shatter(p,v);detach(p);if(Math.min(p.size.x,p.size.y,p.size.z)<.02||(p.size.x*p.size.y*p.size.z<.03&&Math.random()<.5)){p.pool.del(p.id);bitsFrom(p,3,v);return}
+function release(p,v,w){if(!p.alive)return;if(p.mat==='glass')return shatter(p,v);if(!detach(p,1))return;if(Math.min(p.size.x,p.size.y,p.size.z)<.02||(p.size.x*p.size.y*p.size.z<.03&&Math.random()<.5)){p.pool.del(p.id);bitsFrom(p,3,v);return}
  addDyn({pool:p.pool,id:p.id,mat:p.mat,size:p.size,off:p.lp,col:p.col,shape:p.shape,big:true},p.pos,p.q,v||V(R(-.3,.3),0,R(-.3,.3)),w||V(R(-.4,.4),R(-.2,.2),R(-.4,.4)),.96)}
 function addDyn(o,pos,quat,v,w,k=.94){const b=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x,pos.y,pos.z).setRotation(quat).setLinvel(v.x,v.y,v.z).setAngvel(w).setAngularDamping(.25).setLinearDamping(.03));
  const m=o.size.x*o.size.y*o.size.z*DENS[o.mat];const c=world.createCollider(shapeDesc(o,k).setDensity(DENS[o.mat]).setFriction(.75).setRestitution(.12).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(m*9.81*(o.big?14:30)+300),b);
@@ -45,7 +46,7 @@ function dustCloud(c,r,n){for(let i=0;i<n;i++){const a=R(0,6.28),d=R(.2,1.1)*r;p
 /* Spräck en del i oregelbundna bitar */
 function fracture(p,v,ctr,pow=1,depth=0){const dyn=p.kind==='dyn';if(dyn?p.dead:!p.alive)return;if(p.mat==='glass')return shatter(p,v);
  const pos=dyn?V().copy(p.body.translation()):p.pos,quat=dyn?new THREE.Quaternion().copy(p.body.rotation()):p.q,base=dyn?V().copy(p.body.linvel()):V();
- if(dyn)killDyn(p);else{detach(p);p.pool.del(p.id)}
+ if(dyn)killDyn(p);else{if(!detach(p,0))return;p.pool.del(p.id)}
  const s=p.size,vol=s.x*s.y*s.z;const woody=p.mat==='planks'||p.mat==='wood'||p.mat==='white';
  bitsFrom({mat:p.mat,size:s,q:quat,col:p.col},Math.min(12,4+vol*9),v,pos);dust(pos,p.mat,.8+vol,2,v);
  if(vol<.035||p.mat==='white'||p.mat==='sand')return;
