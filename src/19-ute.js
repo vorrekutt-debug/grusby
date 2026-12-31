@@ -8,7 +8,7 @@ const TRADU=[];
  const BC=[0x16181a,0xd9dadb,0x8d9296,0x2a3b57,0x7a1f1b,0x4a5257,0xc7c2b4,0x24442f],BT=['sedan','hatch','sedan','van','hatch','pickup'];
  const utom=(x,z)=>Math.max(Math.abs(x),Math.abs(z))>GH+4,iK=(L,t,m)=>L.some(q=>Math.abs(q.p-t)<q.h+m);
  for(const[L,O,ns]of[[GNS,GEO,1],[GEO,GNS,0]])for(const g of L){const X=L.filter(q=>q!==g),pos=(t,o)=>ns?[g.p+o,t]:[t,g.p+o],kors=t=>O.some(q=>g.p>=q.a-q.h&&g.p<=q.b+q.h&&Math.abs(t-q.p)<q.h+6);const alle=g.h>=8||/Strand|Narva|Karla/.test(g.n||'');
-  for(let t=g.a+8;t<g.b-6;t+=5.9){for(const e of[-1,1]){const[x,z]=pos(t,e*(g.h-1.1));if(!utom(x,z)||kors(t)||uteHojd(x,z)<UK-.3)continue;if(r()<.4&&!(e>0&&g.n==='Götgatan'&&Math.abs(t)<720)){const ty=BT[r()*6|0];utAdd('bil',x,z,(ns?0:T)+(e>0?0:Math.PI)+(r()-.5)*.07,{k:ty,c:BC[r()*8|0]})}}}
+  for(let t=g.a+8;t<g.b-6;t+=5.9){for(const e of[-1,1]){const[x,z]=pos(t,e*(g.h-1.1));if(!utom(x,z)||kors(t)||uteHojd(x,z)<UK-.3)continue;if(r()<.4&&!(e>0&&g.n==='Götgatan'&&Math.abs(t)<720)){const sp=r()<.012,ty=sp?'sport':BT[r()*6|0];utAdd('bil',x,z,(ns?0:T)+(e>0?0:Math.PI)+(r()-.5)*.07,{k:ty,c:sp?[0x8e1212,0x14181c,0xc9a511][r()*3|0]:BC[r()*8|0]})}}}
   let i=0;for(let t=g.a+14;t<g.b-8;t+=30,i++){const e=i&1?1:-1,[x,z]=pos(t,e*(g.h+.55));if(!utom(x,z)||kors(t)||uteHojd(x,z)<UK-.3)continue;utAdd('lykta',x,z,(ns?T:0)*1+(e>0?Math.PI:0)+(ns?0:0),{e});if(i%3===0){const[x2,z2]=pos(t+4,e*(g.h+.9));utAdd('korg',x2,z2)}if(i%7===3){const[x2,z2]=pos(t+9,e*(g.h+1.2));utAdd('skap',x2,z2,(ns?T:0))}}
   if(alle)for(let t=g.a+6;t<g.b-4;t+=9.5)for(const e of[-1,1]){const[x,z]=pos(t,e*(g.h+1.5));if(utom(x,z)&&!kors(t)&&uteHojd(x,z)>UK-.4)TRADU.push([x,z,r()*3|0,.95+r()*.4])}}
  for(const a of GNS)for(const b of GEO)if(a.p>=b.a&&a.p<=b.b&&b.p>=a.a&&b.p<=a.b&&(a.h>=7||b.h>=7)&&utom(a.p,b.p))for(const[e,f]of[[1,1],[-1,-1]])utAdd('ljus',a.p+e*(a.h+.7),b.p+f*(b.h+.7),e>0?0:Math.PI);
@@ -21,12 +21,12 @@ const TRADU=[];
  for(let x=-2030;x<2036;x+=13)for(let z=-2030;z<2036;z+=13){const X=x+r()*11-5,Z=z+r()*11-5;if(iStad(X,Z)<8||Math.max(Math.abs(X),Math.abs(Z))<GH+6||uteHojd(X,Z)<UK-.2||!arGras(X,Z)||!arGras(X-2,Z)||!fri(X,Z,7)||LANDM.some(l=>Math.hypot(l[0]-X,l[1]-Z)<64)||HUSU.some(o=>Math.abs(o.x-X)<o.w/2+3&&Math.abs(o.z-Z)<o.d/2+3))continue;const f=fbm(X/1400+9,Z/1400+9,12,3,660),gd=X>966&&Z>-1900&&Z<60;if(r()<(gd?sstep(.5,.62,f)*.85:sstep(.36,.55,f)*.9))TRADU.push([X,Z,r()<(gd?.25:.6)?5+(r()*2|0):r()*3|0,.95+r()*.7])}
  for(const[x,z,k,s]of TRADU){const y=groundH(x,z)-.08;utL(utI,x,z).push({t:'trad'+k,x,y,z,h:x*1.7,s});ufA(x,y+1.8*s,z,.2*s,1.9*s,.2*s,0,0,'wood')}}
 /* kolliderare för det som inte är hus: läggs i samma lista */
-for(const l of utI.values())for(const e of l){if(e.t==='bil'){const G=CG[e.k].t;ufA(e.x,e.y+.68,e.z,G.W-.04,.6,G.L/2-.05,e.h,0,'car');e.uf=UF[UF.length-1]}else if(e.t==='lykta'||e.t==='ljus')ufA(e.x,e.y+2,e.z,.09,2,.09,0,0,'metal');else if(e.t==='skap')ufA(e.x,e.y+.6,e.z,.5,.6,.22,e.h,0,'metal');else if(e.t==='bank')ufA(e.x,e.y+.25,e.z,.9,.25,.25,e.h,0,'wood')}
+for(const l of utI.values())for(const e of l){if(e.t==='bil'){const G=CG[e.k==='sport'?'sedan':e.k].t;ufA(e.x,e.y+.68,e.z,G.W-.04,.6,G.L/2-.05,e.h,0,'car');e.uf=UF[UF.length-1]}else if(e.t==='lykta'||e.t==='ljus')ufA(e.x,e.y+2,e.z,.09,2,.09,0,0,'metal');else if(e.t==='skap')ufA(e.x,e.y+.6,e.z,.5,.6,.22,e.h,0,'metal');else if(e.t==='bank')ufA(e.x,e.y+.25,e.z,.9,.25,.25,e.h,0,'wood')}
 /* ── Nära detaljer: poolade instanser som fylls på när spelaren flyttat sig ── */
 const utP={},nyP=(t,g,m,cap,r,o={})=>{const L=(Array.isArray(g)?g:[[g,m]]).map(([a,b])=>{const im=new THREE.InstancedMesh(a,b,cap);im.count=0;im.frustumCulled=false;im.castShadow=o.sk!==0;im.receiveShadow=true;scene.add(im);return im});utP[t]={L,cap,r,...o}};
 const lyktGl=new THREE.MeshStandardMaterial({color:0xe9e4d8,emissive:0xffb56a,emissiveIntensity:0}),bilPM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.42,metalness:.35,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.5,side:THREE.DoubleSide});
 const ljusGl=vc({roughness:.4,emissive:0xffffff,emissiveIntensity:0});
-for(const ty of['sedan','hatch','van','pickup']){const G=CG[ty],hj=[];for(const e of[-1,1])for(const w of[-WZ,WZ]){const g=wheelG.clone();g.translate(e*(G.t.W-.13),WR,w);hj.push(g)}const ren=g=>{const c=g.index?g.toNonIndexed():g.clone();for(const k in c.attributes)if(!['position','normal','color'].includes(k))c.deleteAttribute(k);return c};nyP('bil_'+ty,[[G.paint,bilPM],[G.glass,carGlass],[mergeGeometries([ren(G.det),...hj.map(ren)]),M.glossy]],0,90,150,{farg:1})}
+for(const ty of['sedan','hatch','van','pickup']){const G=CG[ty],hj=[];for(const e of[-1,1])for(const w of[-WZ,WZ]){const g=wheelG.clone();g.translate(e*(G.t.W-.13),WR,w);hj.push(g)}const ren=g=>{const c=g.index?g.toNonIndexed():g.clone();for(const k in c.attributes)if(!['position','normal','color'].includes(k))c.deleteAttribute(k);return c};if(ty==='sedan')nyP('bil_sport',[[G.paint,bilPM],[G.glass,carGlass],[mergeGeometries([ren(G.det),...hj.map(ren)]),M.glossy]],0,8,120,{farg:1});nyP('bil_'+ty,[[G.paint,bilPM],[G.glass,carGlass],[mergeGeometries([ren(G.det),...hj.map(ren)]),M.glossy]],0,90,150,{farg:1})}
 nyP('lykta',[[mergeGeometries([part(cyl(.075,6.2,10,.05),0x23282a,0,3.1,0),part(cyl(.14,.5,10),0x23282a,0,.25,0),part(box(.05,.05,1.5),0x23282a,0,6.15,.7),part(cyl(.05,.18,10,.28),0x23282a,0,6.1,1.4)]),M.metal],[new THREE.SphereGeometry(.17,12,8).translate(0,5.96,1.4),lyktGl]],0,130,190);
 nyP('ljus',[[mergeGeometries([part(cyl(.06,3.4,8),0x2b2f31,0,1.7,0),part(box(.3,.92,.26),0x101213,0,3,.12),part(cyl(.09,.03,14),0x7a1510,0,3.3,.26,T),part(cyl(.09,.03,14),0x6a4a0a,0,3,.26,T),part(cyl(.09,.03,14),0x0f4a24,0,2.7,.26,T)]),M.metal]],0,60,160);
 nyP('korg',[[mergeGeometries([part(cyl(.2,.7,12,.23),0x2c5a3c,0,.75,0),part(cyl(.03,.8,6),0x222,0,.4,0),part(cyl(.24,.03,12),0x1d3a28,0,1.1,0)]),M.metal]],0,50,80);
@@ -43,7 +43,7 @@ const UTNR={value:104};
   const im=new THREE.InstancedMesh(B[k].g,B[k].m,L.length);L.forEach((a,q0)=>im.setMatrixAt(q0,tM.compose(V(a[0],groundH(a[0],a[1])-.1,a[1]),tQ.setFromAxisAngle(YAW,a[0]),V(a[3],a[3],a[3]))));im.computeBoundingSphere();scene.add(im);UTR.push({m:im,x:(i+.5)*512-2048,z:(j+.5)*512-2048,r:1400})}}
 /* ── Kolliderare nära spelaren ── */
 const ufC=new Map(),ufR=new Map(),ufPa=new Map();UF.forEach((u,i)=>{const r=Math.max(u[3],u[5]),x0=u[0]-(r>30?r:0),x1=u[0]+(r>30?r:0);utL(ufC,u[0],u[2]).push(i);if(r>30)for(const[a,b]of[[-r,0],[r,0],[0,-r],[0,r]])if(u[3]>30?a:b)utL(ufC,u[0]+a,u[2]+b).push(i)});
-const ufE=new THREE.Euler(),mkM={};
+const ufC0=new Set(UF.keys());const ufE=new THREE.Euler(),mkM={};
 function ufOn(i){if(ufPa.has(i))return;const u=UF[i];if(u.bort)return;ufE.set(u[7],u[6],0,'YXZ');const c=world.createCollider(CD.cuboid(u[3],u[4],u[5]).setTranslation(u[0],u[1],u[2]).setRotation(tQ.setFromEuler(ufE)).setFriction(.9));colMap.set(c.handle,mkM[u[8]]??={kind:'mur',mat:u[8]});ufPa.set(i,c)}
 function ufOff(i){const c=ufPa.get(i);if(c){colMap.delete(c.handle);world.removeCollider(c,false);ufPa.delete(i)}}
 let utX=1e9,utZ=0,utC0='',utNt=0;
@@ -54,7 +54,7 @@ function stepUte(tv){const x=camera.position.x,z=camera.position.z,px=P.pos.x,pz
  if(Math.hypot(x-utX,z-utZ)>14||tv){utX=x;utZ=z;utFyll(x,z)}
  if(now>utNt||tv){utNt=now+.5;for(const u of UTR)u.m.visible=Math.hypot(u.x-x,u.z-z)<u.r}}
 /* parkerade bilar går att ta: då byts instansen mot en riktig bil */
-function taParkerad(){const l=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const c=utI.get(utK(P.pos.x+i*UT_CELL,P.pos.z+j*UT_CELL));if(c)for(const e of c)if(e.t==='bil'&&!e.bort)l.push(e)}let b=null,d=3;for(const e of l){const D=Math.hypot(e.x-P.pos.x,e.z-P.pos.z);if(D<d&&Math.abs(e.y-P.pos.y)<3){d=D;b=e}}return b}
+function taParkerad(){const l=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const c=utI.get(utK(P.pos.x+i*UT_CELL,P.pos.z+j*UT_CELL));if(c)for(const e of c)if(e.t==='bil'&&e.k!=='sport'&&!e.bort)l.push(e)}let b=null,d=3;for(const e of l){const D=Math.hypot(e.x-P.pos.x,e.z-P.pos.z);if(D<d&&Math.abs(e.y-P.pos.y)<3){d=D;b=e}}return b}
 function losBil(e){e.bort=true;e.uf.bort=true;for(const[i]of ufPa)if(UF[i]===e.uf){ufOff(i);break}utX=1e9;const c=stallBil(e.k,e.x,e.z,e.h,e.c);return c}
 
 /* ── Tågen ── */

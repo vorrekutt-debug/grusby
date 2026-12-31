@@ -41,7 +41,7 @@ let charge=0;const noteEl=$('note');function note(t,ms=1600){noteEl.textContent=
 function repetera(){const w=W[4];w.bt=now-.2;w.nx=now+1.12;snd.repet(.18)}
 function reload(){const w=W[P.cur];if(!w.rl||w.rl0||w.mag===w.max||!w.res)return;if(w.open){w.rq=true;return}w.rq=false;w.rl0=now;w.tom=!w.mag;snd.magut(w.rl*.12);snd.magin(w.rl*.6);if(P.cur===0&&w.tom)snd.mantel(w.rl*.76)}
 const aimDir=(sp=0)=>V(R(-sp,sp),R(-sp,sp),-1).normalize().applyQuaternion(camera.quaternion);
-const cast=(p,d,l,ex=pBody)=>world.castRayAndGetNormal(new RAPIER.Ray(p,d),l,true,undefined,undefined,undefined,ex,c=>!edges.has(c.handle));
+const cast=(p,d,l,ex=pBody)=>world.castRayAndGetNormal(new RAPIER.Ray(p,d),l,true,undefined,undefined,undefined,ex);
 function impact(o,p,n,d,mat){const m=o?mat||o.mat:'mark';snd.hit(p,m==='planks'||m==='white'?'wood':m);if(m==='metal'||m==='car'){sparks(p,7,[8,5,2],5);return}const c=m==='mark'?[.3,.26,.2]:(matCol[m]||[.4,.4,.4]);for(let i=0;i<5;i++)bit(p,V(n.x*R(1,4)+R(-1.5,1.5),n.y*R(1,4)+R(0,2.5),n.z*R(1,4)+R(-1.5,1.5)),R(.01,.035),c);puff({p,v:n.clone().multiplyScalar(R(.8,1.8)),s0:.08,s1:R(.6,1.1),l:R(.5,1.1),c:dustC[m]||[.42,.36,.28],a:.55,dr:2.5});if(m!=='mark'&&Math.random()<.12)sparks(p,3)}
 /* Siktet är inskjutet på A.zero meter: pipan pekar lite över siktlinjen */
 const zeroed=(d,A)=>d.clone().addScaledVector(V(0,1,0).applyQuaternion(camera.quaternion),A.el).normalize();

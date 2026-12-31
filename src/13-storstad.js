@@ -31,7 +31,7 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  vec2 dc=abs(w-g4.xy),a=dc-g4.zw;float e=min(a.x,a.y),road=1.-smoothstep(-.02,.02,e);bool nx=a.x<a.y;float dm=nx?dc.x:dc.y,hw=nx?g4.z:g4.w,lg=nx?w.y:w.x,ov=nx?a.y:a.x;
  float gng=(1.-road)*(1.-smoothstep(3.95,4.05,e)),sten=max(gng,smoothstep(.4,.6,mk.r)*(1.-road)),gru=smoothstep(.35,.6,max(mk.g,mk.b))*(1.-road)*(1.-gng);
  kB=smoothstep(.95,.88,vNw.y)*(1.-road)*(1.-gng);kV=gru*(1.-kB);kG=(1.-road)*(1.-sten)*(1.-gru)*(1.-kB);kR=road;
- vec3 c=texture2D(map,w*.25).rgb*(.72+n*.5);
+ vec2 w2=mat2(.8,.6,-.6,.8)*w;vec3 c=mix(texture2D(map,w*.33).rgb,texture2D(map,w2*.21).rgb,smoothstep(.4,.6,n))*(.72+n*.5);{float ol=smoothstep(.74,.86,texture2D(nt,w*.21+.7).r+.25*n2);c*=1.-.45*ol;}
  /* lagningar, kanalbrunnar och oljefläckar */
  {vec2 q=w/vec2(9.,13.),i=floor(q),f=fract(q)-.5;float r=h1(i);if(r>.72){vec2 z=abs(f)-vec2(.18+.2*h1(i+3.),.08+.3*h1(i+7.));float p=max(z.x,z.y);c*=p<0.?.72:1.;c*=1.-.5*smoothstep(.012,.0,abs(p));}
   vec2 m=(q-i-vec2(.3+.4*h1(i+1.),.3+.4*h1(i+5.)))*vec2(9.,13.);float R=length(m);if(h1(i+9.)>.62&&R<.42&&hw-dm>.8){float mo=step(.5,fract(m.x*7.))*step(.5,fract(m.y*7.));c=mix(vec3(.05),vec3(.16),mo*.6+.2)*(R>.34?.55:1.);}}
@@ -49,8 +49,8 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  c=c*road+st*sten*(1.-road)*(1.-kB)+v*kV*(1.-sten)+g*kG+b*kB;
  float pn=texture2D(nt,w*.052+.37).r;pud=smoothstep(.6-.16*vat,.64-.13*vat,pn)*step(.985,vNw.y)*max(road,sten*.7);float damp=max(smoothstep(.5,.6,pn),vat)*(1.-kG*.6);c*=1.-.42*damp;c=mix(c,c*.3,pud);
  c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),smoothstep(-1.55,-1.95,vW.y));diffuseColor.rgb*=c;`)
- .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.25).g*.95,.96,max(max(kG,kV),kB));roughnessFactor=mix(roughnessFactor*(1.-.25*pud-.35*vat*(1.-kG)),.035,pud);')
- .replace('#include <normal_fragment_maps>',`vec3 gn=mix(texture2D(normalMap,vW.xz*.25).xyz,texture2D(gN,vW.xz*.21).xyz,max(kG,kB))*2.-1.;gn.xy*=(1.-pud*.985)*(1.+kB);
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*.95,.96,max(max(kG,kV),kB));roughnessFactor=mix(roughnessFactor*(1.-.25*pud-.35*vat*(1.-kG)),.035,pud);')
+ .replace('#include <normal_fragment_maps>',`vec3 gn=mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(gN,vW.xz*.21).xyz,max(kG,kB))*2.-1.;gn.xy*=(1.-pud*.985)*(1.+kB);
  mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);normal=normalize(tb*gn);`)
  .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};
 /* ── Terräng i 64 rutor, kolliderare som ett enda höjdfält ── */
@@ -64,11 +64,11 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
 
 /* ── Fasader ──
    Husen är lådor i världens axlar. Fönster, nischer, butiker och listverk räknas fram i shadern, i meter. */
-const fasM=new THREE.MeshStandardMaterial({map:TX.plaster.map,roughness:.9});
-fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},nt:{value:noiseT},el:utEl,natt:nattU,vat:vatU});
+const fasM=new THREE.MeshStandardMaterial({map:TX.plaster.map,roughness:.9});/* putsens och teglets normaler läggs på i väggens plan */
+fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{value:TX.plaster.normalMap},bn:{value:TX.brick.normalMap},nt:{value:noiseT},el:utEl,natt:nattU,vat:vatU});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 hi;varying vec3 vL,vS,vH,vO,vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=vec3(instanceMatrix[0].x,instanceMatrix[1].y,instanceMatrix[2].z);vL=position*vS;vH=hi;vO=normal;vWp=(instanceMatrix*vec4(position,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt;uniform float el,natt,vat;float glas,lys;vec3 lysC;vec2 lut;
+ varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt,pn,bn;uniform float el,natt,vat;float glas,lys;vec3 lysC;vec2 lut;
  float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`)
  .replace('#include <map_fragment>',`
  bool fx=abs(vO.x)>.5;float W=fx?vS.z:vS.x,u=(fx?vL.z:vL.x)+.5*W,v=vL.y-vH.y,top=vS.y-vH.y,sd=vH.x*97.+(fx?3.:0.)+step(0.,vO.x+vO.z)*5.;
@@ -78,7 +78,7 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},nt:{v
  if(st>1.5){/* glasfasad med band och poster */
   vec2 q=vec2(u/1.6,v/3.4),i=floor(q),f=fract(q);float br=step(f.y,.3),po=step(abs(f.x-.5),.46);float gd=po*(1.-br)*step(1.,v)*step(v,top-1.2);c=mix(c*(.85+.2*nt1),g*1.6,gd);glas=gd;c*=1.-.25*br*(1.-gd);if(hh(i+sd)<.16+.3*natt)lys=gd;lut=(vec2(hh(i+sd),hh(i-sd))-.5)*.02;
  }else{
-  vec2 tuv=vec2(u,v)*.25;vec3 wl=st>.5?texture2D(bk,vec2(u,v)*.45).rgb*1.5:texture2D(map,tuv).rgb;c*=wl*(1.-.28*smoothstep(.45,.75,nt2)*smoothstep(0.,top,v)-.12*(1.-nt1));
+  vec2 tuv=vec2(u,v)*.25;vec3 wl=st>.5?texture2D(bk,vec2(u,v)*.45).rgb*1.5:mix(texture2D(map,tuv).rgb,texture2D(map,tuv.yx*.37+sd).rgb,.45);c*=wl*(1.-.28*smoothstep(.45,.75,nt2)*smoothstep(0.,top,v)-.12*(1.-nt1));
   float nb=max(1.,floor(W/2.9)),bw=W/nb,ci=floor(u/bw),cu=(fract(u/bw)-.5)*bw;bool bot=v<4.2;float fl=bot?0.:1.+floor((v-4.2)/3.3),cv=bot?v:mod(v-4.2,3.3);
   float dorr=bot&&ci==floor(nb*.5)?1.:0.,but=hh(vec2(sd,3.))>.35?1.:0.;vec2 a,b;if(bot){if(dorr>.5){a=vec2(-.8,.0);b=vec2(.8,2.9);}else if(but>.5){a=vec2(-bw*.5+.28,.55);b=vec2(bw*.5-.28,3.15);}else{a=vec2(-.55,1.2);b=vec2(.55,2.9);}}else{a=vec2(-.56,.85);b=vec2(.56,2.7);}
   if(bot){c*=.74;float fg=abs(fract(v/.52)-.5);if(but<.5||dorr>.5)c*=1.-.35*smoothstep(.46,.5,fg)*step(.55,v);if(v<.55)c=vec3(.21,.2,.195)*(.6+.7*nt2);}
@@ -99,7 +99,7 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},nt:{v
   c*=mix(.62,1.,smoothstep(0.,.8,v));}
  lysC=mix(vec3(1.,.62,.28),vec3(.8,.85,1.),step(.85,hh(vec2(sd,floor(v/3.3)))));diffuseColor.rgb=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.9-.25*vat,.07,glas);')
- .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(fx?0.:lut.x,lut.y,fx?lut.x:0.,0.)).xyz*glas);')
+ .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(fx?0.:lut.x,lut.y,fx?lut.x:0.,0.)).xyz*glas);if(glas<.5&&length(vWp-cameraPosition)<90.){bool fx=abs(vO.x)>.5;vec2 tu=vec2(fx?vL.z:vL.x,vL.y);vec3 nn=(vH.z>.5&&vH.z<1.5?texture2D(bn,tu*.45).xyz:texture2D(pn,tu*.5).xyz)*2.-1.;normal=normalize(normal+(viewMatrix*vec4(fx?0.:nn.x,nn.y,fx?nn.x:0.,0.)).xyz*.8);}')
  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=lysC*lys*el*(.35+1.5*natt);')};
 const uTakM=new THREE.MeshStandardMaterial({roughness:.5,metalness:.35});
 uTakM.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vOn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(instanceMatrix*vec4(position,1.)).xyz;vOn=mat3(instanceMatrix)*normal;');

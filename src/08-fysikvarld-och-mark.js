@@ -72,7 +72,7 @@ const gridB=new Uint16Array(GB*GB),gc=v=>clamp((v+GH)/2|0,0,GB-1);
 for(let i=0;i<GB;i++)for(let j=0;j<GB;j++)if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*GB+j]++;
 
 const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
-groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.gravel.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap}});
+groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float burn;attribute vec2 info;varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBu=burn;vI=info;vW=position;vH=position;vN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN;float kG,kV,kC;
@@ -85,7 +85,7 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  vec2 bc=abs(abs(w)-28.);float yard=(1.-smoothstep(5.,9.,max(bc.x,bc.y)+(n-.5)*9.));
  if(w.x<0.&&w.y<0.&&mw<56.)yard=1.;float ind=smoothstep(66.,70.,-w.y)*(1.-smoothstep(122.,127.,mw)),war=smoothstep(66.,74.,w.x)*(1.-smoothstep(60.,72.,abs(w.y)))*(1.-smoothstep(120.,127.,mw));yard=max(yard,max(ind,war*smoothstep(.3,.5,n)));
  kV=max(yard*(1.-road),smoothstep(.62,.7,n2)*.5*(1.-road));kG=(1.-road)*(1.-kV);
- vec3 c=texture2D(map,w*.25).rgb*(.75+n*.5);
+ vec2 w2=mat2(.8,.6,-.6,.8)*w;vec3 c=mix(texture2D(map,w*.33).rgb,texture2D(map,w2*.21).rgb,smoothstep(.4,.6,n))*(.75+n*.5);{float ol=smoothstep(.74,.86,texture2D(nt,w*.21+.7).r+.25*n2);c*=1.-.45*ol*road;}
  float wear=smoothstep(.35,.6,n2);vec2 al=w;
  float ln=0.;if(rr.x<4.&&rr.y>9.)ln=step(rr.x,.07)*step(.45,fract(w.y/6.));if(rr.y<4.&&rr.x>9.)ln=max(ln,step(rr.y,.07)*step(.45,fract(w.x/6.)));
  if(mw<66.&&rr.x<3.6&&rr.y>5.&&rr.y<7.6)ln=step(.5,fract(w.x*.9));if(mw<66.&&rr.y<3.6&&rr.x>5.&&rr.x<7.6)ln=step(.5,fract(w.y*.9));
@@ -118,8 +118,8 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  /* blöt strandkant och slam under ytan */
  float wetk=smoothstep(-1.55,-1.95,vH.y);c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),wetk);
  diffuseColor.rgb*=c;`)
- .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.25).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);')
- .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.25).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG);gn=mix(gn,texture2D(cN,vW.xz*.5).xyz,kC)*2.-1.;
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);')
+ .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG);gn=mix(gn,texture2D(cN,vW.xz*.5).xyz,kC)*2.-1.;
  mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=1.-pud*.985;normal=normalize(tb*vec3(gn.xy,gn.z));`)
  /* alfakanalen bär hur mycket ytan speglar: blanka pölar, läses i 22 */
  .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};

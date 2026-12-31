@@ -26,7 +26,7 @@ function kupe(ty){if(KUPE[ty])return KUPE[ty];const t=TYPES[ty],k=KUP[ty],g=new 
  for(const o of[ip,sp])o.noIcon=true;g.traverse(o=>{if(o.isMesh)o.castShadow=false});return KUPE[ty]={g,rt,hg,ar,ra,k,sg}}
 /* ── Kulspruta på tak eller flak ── */
 const kspG=mergeGeometries([part(box(.09,.12,.62),0x1c1e20,0,0,.05),part(cyl(.014,.72,12),0x15161a,0,.012,.7,T),part(cyl(.022,.1,12),0x15161a,0,.012,1.06,T),part(box(.16,.13,.2),0x4a5138,-.14,-.03,.02),part(box(.012,.05,.012),0x15161a,0,.09,.3),...[-1,1].map(s=>part(cyl(.012,.12,8),0x15161a,s*.05,-.01,-.32,.3))]);
-const skoldG=mergeGeometries([part(box(.34,.55,.012),0x3f4a33,.3,.08,.18,0,.3),part(box(.34,.55,.012),0x3f4a33,-.3,.08,.18,0,-.3)]);
+const skoldG=mergeGeometries([part(box(.26,.3,.012),0x3f4a33,.33,-.06,.18,0,.3),part(box(.26,.3,.012),0x3f4a33,-.33,-.06,.18,0,-.3)]);
 Object.assign(Car.prototype,{spd:0,heat:0,hot:false,rl:0,ty0:0,tp0:0,status(){return''},shoot(){},
  mg(){if(!this.ksp||!this.skytt)return;if(now<(this.mt||0)||this.hot)return;this.mt=now+.088;this.heat+=.03;if(this.heat>1){this.hot=true;snd.click(0,500);note('Kulsprutan är överhettad')}const d=aimDir().add(V(R(-.004,.004),R(-.004,.004),R(-.004,.004))).normalize(),p=camera.position.clone().addScaledVector(aimDir(),.9);fireBullet(p,d,30,this.body,P,AMMO['762']);heard(110);snd.mg();P.rx=Math.min(3,P.rx+.35);shake=Math.min(.7,shake+.12);this.mf=now+.03}});
 /* ── Kliva i och ur ── */

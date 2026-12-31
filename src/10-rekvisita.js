@@ -1,6 +1,6 @@
 /* ───────────── Rekvisita ───────────── */
 /* allt som lyser på elnätet: {mesh, sek} eller mesh.userData.sek */
-const NATLJUS=[];
+const NATLJUS=[],LYKT0=[];/* kärnans gatlyktor: {m, p, sek} */
 const vc=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 const M={matte:vc({roughness:.8}),metal:vc({roughness:.38,metalness:.75}),glossy:vc({roughness:.35,metalness:.1}),lamp:new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc98a,emissiveIntensity:1.6})};
 function part(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);g.applyMatrix4(tM.compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(1,1,1)));const n=g.attributes.position.count,a=new Float32Array(n*3);tC.set(c);for(let i=0;i<n;i++)a.set([tC.r,tC.g,tC.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
@@ -16,7 +16,7 @@ function killProp(o){if(o.dead)return;o.dead=true;NET.ev('pd',o.nid);for(const c
 const CD=RAPIER.ColliderDesc;
 {/* stockholmsk gatlykta: räfflad gjutjärnsstolpe med krökt arm och skärm */
  const J=0x18201d,arm=[...Array(9)].map((_,i)=>{const a=i/8*Math.PI,x=.55-Math.cos(a)*.55,y=5.2+Math.sin(a)*.42;return part(cyl(.026,.3,8),J,x,y,0,0,0,-a+T-T)}),lampG=mergeGeometries([part(cyl(.055,4.6,12,.045),J,0,2.9,0),part(cyl(.17,.12,16),J,0,.06,0),part(cyl(.13,.75,8,.09),J,0,.48,0),part(new THREE.TorusGeometry(.1,.03,6,16),J,0,.9,0,T),part(new THREE.TorusGeometry(.065,.022,6,16),J,0,3.4,0,T),part(new THREE.SphereGeometry(.075,12,8),J,0,5.28,0),...arm,part(cyl(.27,.2,18,.09),J,1.15,5.38,0),part(cyl(.3,.03,18),J,1.15,5.28,0),part(box(.5,.02,.02),J,.3,4.7,0,0,0,.6)]),bulb=new THREE.BoxGeometry(.5,.03,.2).translate(1.15,5.27,0);
- for(const bx of[-28,28])for(const bz of[-28,28])for(const[dx,dz,y]of[[-23.3,-8,Math.PI],[23.3,8,0],[-8,23.3,-T],[8,-23.3,T]]){const g=new THREE.Group();g.add(mesh(lampG,M.metal),new THREE.Mesh(bulb,M.lamp));
+  for(const bx of[-28,28])for(const bz of[-28,28])for(const[dx,dz,y]of[[-23.3,-8,Math.PI],[23.3,8,0],[-8,23.3,-T],[8,-23.3,T]]){const g=new THREE.Group();g.add(mesh(lampG,M.metal),new THREE.Mesh(bulb,M.lamp));{const X=bx+dx,Zz=bz+dz;LYKT0.push({m:g.children[1],p:V(X+Math.cos(y)*1.15,groundH(X,Zz)+5.1,Zz-Math.sin(y)*1.15),sek:sektor({x:X,z:Zz})})}
   prop({g,x:bx+dx,z:bz+dz,y:groundH(bx+dx,bz+dz)+.1,yaw:y,fixed:true,mat:'metal',hp:60,rad:3,cols:[CD.cylinder(2.7,.08).setTranslation(0,2.7,0).setDensity(900),CD.cuboid(.6,.06,.12).setTranslation(.7,5.33,0).setDensity(900)],onFree(){const l=g.children[1];l.visible=false;const p=V(1.15,5.3,0).applyQuaternion(g.quaternion).add(g.position);sparks(p,14);snd.pin()}})}}
 const crateG=(()=>{const a=[part(box(.94,.94,.94),0x7d5f3d)];for(const x of[-1,1])for(const y of[-1,1])a.push(part(box(.12,.12,1),0x9a7950,x*.44,y*.44,0),part(box(1,.12,.12),0x9a7950,0,y*.44,x*.44),part(box(.12,1,.12),0x9a7950,x*.44,0,y*.44));return mergeGeometries(a)})();
 const crateM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9});
