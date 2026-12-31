@@ -40,7 +40,7 @@ function uteTer(x,z){const c=karn(x,z);if(c<0)return-50;const{d,o}=vattS(x,z);co
   for(const r of[GNS,GEO])for(const q of r){const e=Math.abs((r===GNS?x:z)-q.p),t=r===GNS?z:x;if(t>q.a-20&&t<q.b+20&&e<q.h+40)L=lerp(UK+sstep(10,150,d)*5,L,sstep(q.h+5,q.h+40,e))}}
  return L*sstep(0,40,c)+(d<30?UK*(1-sstep(0,40,c))*sstep(30,4,d):0)}
 const UT=new Float32Array((UN+1)**2),ui=(i,j)=>j+i*(UN+1);for(let i=0;i<=UN;i++)for(let j=0;j<=UN;j++)UT[ui(i,j)]=uteTer(i*UC-UH,j*UC-UH);
-UTH=UT;
+UTH=UT;hYt.value=hoTex(UT,UN+1);
 /* ── Gatukarta som textur: avstånd till närmaste gatumitt i vardera riktningen, och gatornas halva bredd ── */
 const RT=1024,rdT=(()=>{const a=new Float32Array(RT*RT*4),hf=v=>v,ce=i=>-2048+(i+.5)*4;const kol=(L,g)=>{const D=new Float32Array(RT*RT),H=new Float32Array(RT*RT);/* D: gatans mittlinje */for(let j=0;j<RT;j++){const t=ce(j),A=L.filter(r=>t>=r.a-r.h&&t<=r.b+r.h);for(let i=0;i<RT;i++){const p=ce(i);let b=99,h=0,q0=9e4;for(const r of A){const d=Math.abs(p-r.p)-r.h;if(d<b){b=d;h=r.h;q0=r.p}}g(D,i,j,q0);g(H,i,j,h||1)}}return[D,H]};
  const[D1,H1]=kol(GNS,(F,i,j,v)=>F[j*RT+i]=v),[D2,H2]=kol(GEO,(F,i,j,v)=>F[i*RT+j]=v);for(let k=0;k<RT*RT;k++){a[k*4]=hf(D1[k]);a[k*4+1]=hf(D2[k]);a[k*4+2]=hf(H1[k]);a[k*4+3]=hf(H2[k])}
