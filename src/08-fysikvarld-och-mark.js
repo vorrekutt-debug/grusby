@@ -11,9 +11,12 @@ function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
 const WATER=-2.1,BED=-4.4;
 const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-100,36,6],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13]];
+const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13]];
 /* granithällar [x, z, radie, höjd] */
 const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
+/* stadsdelar utanför kärnan [x0, z0, x1, z1, kullersten]: marken jämnas till gatunivå */
+const DIST=[[-124,8,-77,60,1],[-124,88,-62,125,1],[-56,-190,-10,-138,0],[138,-112,188,-14,0]];
+const distD=(x,z,pav)=>{let m=99;for(const[a,b,c,d,k]of DIST)if(!pav||k)m=Math.min(m,Math.max(a-x,x-c,b-z,z-d));return m};
 const segD=(x,z,L)=>{let m=99;for(let i=0;i<L.length-1;i++){const[a,b]=L[i],[c,d]=L[i+1],ex=c-a,ez=d-b,t=clamp(((x-a)*ex+(z-b)*ez)/(ex*ex+ez*ez),0,1);m=Math.min(m,Math.hypot(x-a-ex*t,z-b-ez*t))}return m};
 const chanZ=x=>{const a=Math.abs(x);return 71+(a>70?2.2*Math.sin((a-70)*.05):0)},chanW=x=>6.5+1.5*sstep(70,110,Math.abs(x))+19*sstep(138,164,-x);
 const bridgeD=x=>Math.min(Math.abs(x),Math.abs(Math.abs(x)-130)); // avstånd till närmaste bro
@@ -24,14 +27,14 @@ const shore=(x,z)=>Math.abs(z-chanZ(x))-chanW(x);
 function landH(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),s=sstep(2,34,shore(x,z));
  return(7*sstep(57,-44,z)-3.4*sstep(-62,-112,z)+s*(1.1*Math.sin(x*.031+.6)*Math.cos(z*.02)+.9)+sstep(60,-24,z)*(2.6*sstep(62,122,-x)-2.2*sstep(62,122,x)))*sstep(195,140,m)}
 function rockAt(x,z){let h=0;for(const[a,b,r,k]of ROCK){const d=Math.hypot(x-a,z-b);if(d>r*1.25)continue;h=Math.max(h,k*sstep(r,r*.3,d+(vn(x*.11+70,z*.11+70,512,31)-.5)*r*.45))}return h*sstep(6.5,15,road2(x,z))}
-function terrain(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),L=landH(x,z),rd=road2(x,z),sh=shore(x,z);const k=sstep(68,86,m)*sstep(6,17,rd)*sstep(0,14,GH-3-m)*sstep(1,16,sh);
+function terrain(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),L=landH(x,z),rd=road2(x,z),sh=shore(x,z);const k=sstep(68,86,m)*sstep(6,17,rd)*sstep(0,14,GH-3-m)*sstep(1,16,sh)*sstep(1,11,distD(x,z));
  let h=L+(fbm((x+GH)/GN,(z+GH)/GN,8,4,400)-.46)*13*k*(z>66&&m<126?.45:1);const g=rockAt(x,z)*sstep(0,14,GH-3-m);if(g>0)h+=g+(fbm((x+GH)/GN,(z+GH)/GN,60,3,410)-.44)*3.2*clamp(g/3,0,1);
  for(const p of PADS){const w=(1-sstep(p[2],p[2]+8,Math.hypot(x-p[0],z-p[1])))*sstep(6.5,11,rd);if(w>0)h=lerp(h,landH(p[0],p[1]),w)}
  if(z>78&&x>8){const d=Math.min(segD(x,z,TRENCH),segD(x,z,TR2));h=lerp(L,h,sstep(2,9,d))-1.75*(1-sstep(.75,1.9,d))+.42*sstep(1.6,2.4,d)*(1-sstep(2.8,4.6,d))}
  return lerp(h,BED,chan(x,z))}
 /* gInfo: [granit 0-1, marknivå före kratrar och gravar] */
 const base=new Float32Array((GN+1)**2),gInfo=new Float32Array((GN+1)**2*2);
-for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){const a=gi(i,j),x=i-GH,z=j-GH;base[a]=heights[a]=terrain(x,z);gInfo[a*2]=clamp(rockAt(x,z)/2.2,0,1);gInfo[a*2+1]=landH(x,z)}
+for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){const a=gi(i,j),x=i-GH,z=j-GH;base[a]=heights[a]=terrain(x,z);gInfo[a*2]=clamp(rockAt(x,z)/2.2,0,1)-sstep(2,-1,distD(x,z,1));gInfo[a*2+1]=landH(x,z)}
 const isWet=(x,z)=>groundH(x,z)<WATER+.25;
 /* Husens tomter: [x, z, halv bredd, halvt djup] i världens axlar */
 const FOOT=[],inHouse=(x,z,m=0)=>FOOT.some(f=>Math.abs(x-f[0])<f[2]+m&&Math.abs(z-f[1])<f[3]+m);
@@ -66,6 +69,9 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  c=mix(c,c*vec3(.72,.68,.6)+vec3(.02,.014,.008),road*smoothstep(.42,.62,n)*.8);
  pud=smoothstep(.565,.6,texture2D(nt,w*.052+.37).r+(1.-vH.y*0.)*.0)*step(.985,vN.y)*(road*.95+kV*.9)*(1.-smoothstep(.1,.3,vBu));float damp=smoothstep(.5,.6,texture2D(nt,w*.052+.37).r)*(road+kV);c*=1.-.42*damp;c=mix(c,c*vec3(.3,.29,.27),pud);
  c=mix(c,vec3(.115,.085,.06)*(.5+n2*1.2),smoothstep(.35,.75,vBu+n2*.25-.1));c*=1.-.62*smoothstep(.02,.5,vBu+(n2-.5)*.2)*(1.-smoothstep(.55,1.,vBu)*.6);
+ /* kullersten i gamla stan: förskjutna rader med mörka fogar */
+ float cob=smoothstep(.35,.6,-vI.x)*(1.-road);{vec2 cq=w*vec2(4.6,6.2);cq.x+=.5*mod(floor(cq.y),2.);vec2 cf=abs(fract(cq)-.5);float ce=smoothstep(.5,.36,max(cf.x,cf.y)),ch=texture2D(nt,(floor(cq)+.5)*.113).r;
+ vec3 cs=mix(vec3(.05,.047,.043),mix(vec3(.17,.165,.16),vec3(.25,.215,.185),ch)*(.65+.7*n2),ce);c=mix(c,cs,cob);kG*=1.-cob;kV*=1.-cob;pud*=1.-.6*cob;}
  /* granit: grårosa med sprickor, mossa och lavar på flackare ytor */
  float gk=clamp(max(vI.x*smoothstep(.35,.6,vI.x+(n-.5)*.7),smoothstep(.86,.76,vN.y)*step(4.8,r)*step(vI.y-.4,vH.y)),0.,1.)*(1.-road);
  float gn1=texture2D(nt,w*.09+vH.y*.05).r,gn2=texture2D(nt,w*.6).g,cr=smoothstep(.03,.0,abs(texture2D(nt,w*.045+vH.y*.02).r-.5));

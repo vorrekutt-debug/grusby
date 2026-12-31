@@ -42,9 +42,13 @@ class Pool{
  set(i,p,quat,s){if(i<0)return;this.m.setMatrixAt(i,tM.compose(p,qS.copy(quat),s));this.m.instanceMatrix.needsUpdate=true}
  del(i){if(i<0)return;this.m.setMatrixAt(i,ZERO);this.m.instanceMatrix.needsUpdate=true;this.free.push(i)}}
 const PO={};
-for(const k of['plaster','brick','planks','roof','wood','concrete','paving','white','metal'])PO[k]=new Pool(boxG,MAT[k],({plaster:12000,brick:5000,concrete:7000,wood:7000,white:4200}[k]||2400));
+for(const k of['plaster','brick','planks','roof','wood','concrete','paving','white','metal'])PO[k]=new Pool(boxG,MAT[k],({plaster:19000,brick:9000,concrete:9000,wood:7000,white:7000,planks:6000}[k]||2400));
 for(const k of['plaster','brick','planks','roof','concrete','paving'])PO[k+'C']=new Pool(chunkG,MAT[k],1200);
-for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],700);
-PO.sand=new Pool(bagG,MAT.sand,900);PO.corr=new Pool(boxG,MAT.corr,2600);
-PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new Pool(frameG,MAT.white,2200);PO.glass=new Pool(boxG,MAT.glass,2200,false);
+for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],1300);
+PO.sand=new Pool(bagG,MAT.sand,900);PO.corr=new Pool(boxG,MAT.corr,5200);
+PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new Pool(frameG,MAT.white,5200);PO.glass=new Pool(boxG,MAT.glass,5200,false);
+/* brandstege: en enhet är en våning, med stag in mot väggen på -z-sidan */
+PO.stege=new Pool((()=>{const b=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),a=[b(-.46,0,.46,.06,1,.05),b(.46,0,.46,.06,1,.05)];for(let i=0;i<10;i++)a.push(b(0,-.45+i*.1,.46,.9,.011,.06));for(const x of[-.46,.46])a.push(b(x,.2,0,.06,.014,1));return mergeGeometries(a)})(),MAT.metal,520);
+/* mörk kärna som står i stället för inredningen i hus långt bort */
+PO.mork=new Pool(boxG,new THREE.MeshBasicMaterial({color:0x0a0908}),160,false);
 
