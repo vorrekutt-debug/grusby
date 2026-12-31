@@ -48,13 +48,14 @@ const MEK={
  magut:[.5,1,a=>{clack(a,.01,.7,1700,.012);scrape(a,.05,.1,.25,1800);clack(a,.16,.4,620,.022)}],
  magin:[.5,1,a=>{scrape(a,0,.08,.25,1700);clack(a,.09,.95,680,.024);clack(a,.135,.7,1500,.013)}],
  pump:[.7,1,a=>{scrape(a,.0,.1,.45,1900);clack(a,.11,1,720,.026);scrape(a,.2,.09,.45,2300);clack(a,.3,1,980,.024);clack(a,.325,.5,560,.02)}],
+ /* husras: mullret växer, sedan brötar tegel och betong i några sekunder */ras:[5.5,2,a=>{const n=a.length;mixTo(a,bq(wn(n,t=>sstep(0,.5,t)*Math.exp(-t/1.5)*(.6+.4*Math.sin(t*23+2*Math.sin(t*7)))),'lp',260,.8,70),5);mixTo(a,bq(wn(n,t=>sstep(0,.3,t)*Math.exp(-t/1.1)*(Math.random()<.5?1:.4)),'bp',620,.6,240),2.2);for(let i=0;i<70;i++){const t=R(.05,1)**1.4*4.2,g=R(.15,.9)*Math.exp(-t*.55);mixTo(a,bq(wn(3200,s=>Math.exp(-s/R(.006,.03))),'bp',R(160,1500),1.1),g*1.6,t);if(i%3===0)mixTo(a,bq(wn(5000,s=>Math.exp(-s/.04)),'lp',150,.9),g*3,t)}}],
  klick:[.2,1,a=>clack(a,.002,.9,2100,.007)],
  lucka:[1.4,1,a=>{clack(a,.02,.6,420,.05);scrape(a,.1,.3,.3,900);clack(a,.45,1,300,.07);clack(a,.95,.9,360,.06)}]};
 /* ljuden räknas fram i små bitar så att spelet inte hackar: basljuden vid start, övriga vapen när de väljs */
 const gsQ=[],gsHas=new Set();let gsRun=false;
 function gsAdd(k){if(!S.ctx||gsHas.has(k)||!(RECEPT[k]||MEK[k]))return;gsHas.add(k);const L=GS[k]=[],r=RECEPT[k],m=MEK[k],put=w=>{const b=S.ctx.createBuffer(w.length,w[0].length,GSR);w.forEach((d,h)=>b.copyToChannel(d,h));L.push(b)};for(let i=0;i<(r||m)[r?0:1];i++)gsQ.push([i+(r?0:-.5),()=>{if(r)return put(shotWave(r[1]));const a=new Float32Array(m[0]*GSR);m[2](a);for(let j=0;j<a.length;j++)a[j]=Math.tanh(a[j]*1.3);put([norm(a,.9)])}]);gsQ.sort((a,b)=>a[0]-b[0]);if(!gsRun){gsRun=true;const run=()=>{const j=gsQ.shift();if(!j){gsRun=false;return}j[1]();setTimeout(run,gsQ.length&&gsQ[0][0]<1?0:30)};run()}}
 function gsNeed(w){if(w.snd)gsAdd(w.snd);if(w.pump)gsAdd('pump');if(w.t==='gl')gsAdd('gt')}
-function gsBuild(){for(const w of W)gsNeed(w);for(const k of['small','ak','repet','mantel','magut','magin','klick','mg','kanon','rpg','lucka'])gsAdd(k)}
+function gsBuild(){for(const w of W)gsNeed(w);for(const k of['small','ak','repet','mantel','magut','magin','klick','mg','kanon','rpg','lucka','9mm','ras'])gsAdd(k)}
 /* Dynamik: ett eget skott trycker undan alla andra ljud ett ögonblick, så som örat gör */
 function duck(k,t1){const g=S.duck?.gain,t=S.ctx.currentTime;if(!g)return;g.cancelScheduledValues(t);g.setValueAtTime(Math.min(g.value,1-k),t);g.setTargetAtTime(1,t+t1*.3,t1)}
 /* nära explosion: dämpad hörsel och pip i öronen */

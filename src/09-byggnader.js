@@ -17,13 +17,13 @@ class Struct{
   const SPAN=3.2,Qe=[];for(const p of this.p){p.k=9;if(p.alive&&p.ground){p.k=0;p.ok=true;Qe.push(p)}}
   for(let h=0;h<Qe.length;h++){const p=Qe[h];for(const b of p.links){if(!b.alive||b.lvl>weak)continue;const dy=b.lp.y-p.lp.y,k=p.k+(dy>.12?0:dy<-.3?1.5:1);if(k<=SPAN&&k<b.k-.01){b.k=k;b.ok=true;Qe.push(b)}}}
   let k=0;if(quiet){for(const p of this.p)if(p.alive&&!p.ok){detach(p);p.pool.del(p.id)}this.dirty=false;this.p=this.p.filter(p=>p.alive);return}for(const p of this.p)if(p.alive&&!p.ok){k++;todo.push({t:now+Math.min(1.1,p.lp.y*.03+R(0,.12)),f:()=>release(p)})}
-  this.p=this.p.filter(p=>p.alive);if(k>25){dustCloud(this.c,this.r*.6,Math.min(26,k/5));snd.crash(this.c,3);todo.push({t:now+.7,f:()=>snd.boom(this.c,.7)})}}}
+  this.p=this.p.filter(p=>p.alive);if(k>18)collapse(this.c,this.r*.6,k)}}
 const wedgePts=(s)=>{const a=[];for(const x of[-.5,.5])for(const[z,y]of[[-.5,-.5],[.5,-.5],[.5,.5]])a.push(x*s.x,y*s.y,z*s.z);return new Float32Array(a)};
 const pyrPts=s=>new Float32Array([-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,0,.5,0].map((v,i)=>v*[s.x,s.y,s.z][i%3]));
 function shapeDesc(p,k=1){const s=p.size;if(p.shape===3&&k===1)return RAPIER.ColliderDesc.cuboid(s.x/2,.035,s.z/2);if(p.shape===1)return RAPIER.ColliderDesc.convexHull(wedgePts(s));if(p.shape===2)return RAPIER.ColliderDesc.convexHull(pyrPts(s));return RAPIER.ColliderDesc.cuboid(s.x/2*k,s.y/2*k,s.z/2*k)}
 function detach(p){if(!p.alive)return false;p.s.hit=p.s.touch=true;if(!p.s.awake)wake(p.s,true);p.alive=false;p.s.dirty=true;gridAdd(p,-1);clearDecals(p);if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,true);p.c=null}return true}
 /* Stelkropp av en hel byggdel */
-function release(p,v,w){if(!p.alive)return;if(p.mat==='glass')return shatter(p,v);detach(p);if(Math.min(p.size.x,p.size.y,p.size.z)<.02||(p.size.x*p.size.y*p.size.z<.03&&Math.random()<.5)){p.pool.del(p.id);bitsFrom(p,3,v);return}
+function release(p,v,w){if(!p.alive)return;if(p.mat==='glass')return shatter(p,v);detach(p);if(dyns.length>DCAP*1.3&&Math.random()<.55){p.pool.del(p.id);bitsFrom(p,6,v);dust(p.pos,p.mat,1.4,2,v);return}if(Math.min(p.size.x,p.size.y,p.size.z)<.02||(p.size.x*p.size.y*p.size.z<.03&&Math.random()<.5)){p.pool.del(p.id);bitsFrom(p,3,v);return}
  addDyn({pool:p.pool,id:p.id,mat:p.mat,size:p.size,off:p.lp,col:p.col,shape:p.shape,big:true},p.pos,p.q,v||V(R(-.3,.3),0,R(-.3,.3)),w||V(R(-.4,.4),R(-.2,.2),R(-.4,.4)),.96)}
 function addDyn(o,pos,quat,v,w,k=.94){const b=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x,pos.y,pos.z).setRotation(quat).setLinvel(v.x,v.y,v.z).setAngvel(w).setAngularDamping(.25).setLinearDamping(.03));
  const m=o.size.x*o.size.y*o.size.z*DENS[o.mat];const c=world.createCollider(shapeDesc(o,k).setDensity(DENS[o.mat]).setFriction(.75).setRestitution(.12).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(m*9.81*(o.big?14:30)+300),b);
@@ -42,6 +42,8 @@ function bitsFrom(p,n,v,pos=p.pos){const c=matCol[p.mat],s=p.size,g=p.mat==='gla
 function shatter(p,v){if(!detach(p))return;p.pool.del(p.id);bitsFrom(p,16,v||V());snd.glass(p.pos)}
 function dust(p,mat,s=1,n=1,v){const c=dustC[mat];if(!c)return;for(let i=0;i<n;i++)puff({p:V(p.x+R(-.3,.3)*s,p.y+R(-.2,.3)*s,p.z+R(-.3,.3)*s),v:V(R(-.7,.7)*s+(v?.x||0)*.12,R(.1,.9)*s,R(-.7,.7)*s+(v?.z||0)*.12),s0:.4*s,s1:R(1.6,2.8)*s,l:R(1.6,3.4)*Math.sqrt(s),c,a:.42,dr:1.3})}
 function dustCloud(c,r,n){for(let i=0;i<n;i++){const a=R(0,6.28),d=R(.2,1.1)*r;puff({p:V(c.x+Math.cos(a)*d,groundH(c.x+Math.cos(a)*d,c.z+Math.sin(a)*d)+R(.4,3.5),c.z+Math.sin(a)*d),v:V(Math.cos(a)*R(1,5),R(.3,2),Math.sin(a)*R(1,5)),s0:2,s1:R(6,10),l:R(5,10),c:[.6,.56,.5],a:.5,dr:.8})}}
+/* tak för antalet rörliga bitar: vid riktigt stora ras blir de minsta till grus och damm i stället för stelkroppar */
+const DCAP=[450,850,1500][qi];
 /* Spräck en del i oregelbundna bitar */
 function fracture(p,v,ctr,pow=1,depth=0){const dyn=p.kind==='dyn';if(dyn?p.dead:!p.alive)return;if(p.mat==='glass')return shatter(p,v);
  const pos=dyn?V().copy(p.body.translation()):p.pos,quat=dyn?new THREE.Quaternion().copy(p.body.rotation()):p.q,base=dyn?V().copy(p.body.linvel()):V();
@@ -53,7 +55,7 @@ function fracture(p,v,ctr,pow=1,depth=0){const dyn=p.kind==='dyn';if(dyn?p.dead:
  if(N[0]*N[1]*N[2]===1){if(vol<.12)return;N[s.x>s.z?0:2]=2}
  const cuts=(n,l)=>{const a=[0];for(let i=1;i<n;i++)a.push((i+R(-.24,.24))/n*l);a.push(l);return a},cx=cuts(N[0],s.x),cy=cuts(N[1],s.y),cz=cuts(N[2],s.z);
  const pn=!woody&&PO[p.mat+'C']?p.mat+'C':p.mat,pool=PO[pn];
- for(let i=0;i<N[0];i++)for(let j=0;j<N[1];j++)for(let k=0;k<N[2];k++){if(p.shape===1&&(k+.5)/N[2]<(j+.5)/N[1]-.1)continue;if(Math.random()<.12*depth)continue;
+ for(let i=0;i<N[0];i++)for(let j=0;j<N[1];j++)for(let k=0;k<N[2];k++){if(p.shape===1&&(k+.5)/N[2]<(j+.5)/N[1]-.1)continue;if(Math.random()<.12*depth||dyns.length>DCAP&&Math.random()<Math.min(.85,.35+(dyns.length-DCAP)/DCAP))continue;
   const sz=V(cx[i+1]-cx[i],cy[j+1]-cy[j],cz[k+1]-cz[k]),l=V((cx[i]+cx[i+1])/2-s.x/2,(cy[j]+cy[j+1])/2-s.y/2,(cz[k]+cz[k+1])/2-s.z/2),wp=l.clone().applyQuaternion(quat).add(pos);
   if(woody)sz.multiply(tS.set(R(.75,1),R(.75,1),R(.7,1)));else sz.multiplyScalar(R(.98,1.12));
   const vel=base.clone().multiplyScalar(.8);if(ctr){const d=wp.clone().sub(ctr),L=Math.max(.6,d.length());vel.addScaledVector(d.divideScalar(L),pow/Math.max(.8,L*.55)*R(.6,1.25));vel.y+=pow*R(.05,.22)}else if(v)vel.addScaledVector(v,R(.3,1));vel.x+=R(-.6,.6);vel.z+=R(-.6,.6);vel.clampLength(0,38);
