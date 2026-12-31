@@ -4,9 +4,9 @@ function fire(p,s=1){puff({p,v:V(R(-.4,.4),R(1.4,2.8),R(-.4,.4)),s0:.35*s,s1:R(.
 function boomFx(p,r){const k=r/6,n=Math.round(10+r*2.2);
  for(let i=0;i<n;i++){const d=V(R(-1,1),R(-.15,1),R(-1,1)).normalize();puff({p:p.clone().addScaledVector(d,R(0,.5)*k),v:d.clone().multiplyScalar(R(3,11)*k),s0:.7*k,s1:R(2,4)*k,l:R(.28,.62),c:[7,2.7,.6],c2:[2.4,.4,.05],a:.95,add:1,dr:3.4})}
  for(let i=0;i<n*1.5;i++){const d=V(R(-1,1),R(0,1.2),R(-1,1)).normalize();puff({p:p.clone().addScaledVector(d,R(.2,1.4)*k),v:d.clone().multiplyScalar(R(2,8)*k).add(V(0,R(.5,2.4),0)),s0:R(.8,1.4)*k,s1:R(3.5,6.5)*k,l:R(2.4,6),c:[.13,.12,.11],c2:[.42,.4,.37],a:.72,dr:1.7})}
- if(p.y<3)for(let i=0;i<n;i++){const a=i/n*6.283;puff({p:V(p.x,.4,p.z),v:V(Math.cos(a)*R(9,15)*k,R(.2,1),Math.sin(a)*R(9,15)*k),s0:.8*k,s1:R(3,5)*k,l:R(1.6,3.4),c:[.5,.45,.37],a:.45,dr:2.6})}
+ const gy0=groundH(p.x,p.z);if(gy0<WATER-.3&&p.y<WATER+2){splash(p,4*k);splash(p,2.5*k)}else if(p.y-gy0<3)for(let i=0;i<n;i++){const a=i/n*6.283;puff({p:V(p.x,gy0+.4,p.z),v:V(Math.cos(a)*R(9,15)*k,R(.2,1),Math.sin(a)*R(9,15)*k),s0:.8*k,s1:R(3,5)*k,l:R(1.6,3.4),c:[.5,.45,.37],a:.45,dr:2.6})}
  sparks(p,Math.min(70,n*2),[13,6,1.6],11*Math.sqrt(k));
- for(let i=0;i<n*1.6;i++)bit(p.clone().add(V(R(-1,1)*k,.2,R(-1,1)*k)),V(R(-1,1)*8,R(5,15),R(-1,1)*8).multiplyScalar(Math.sqrt(k)),R(.02,.085),p.y<2.2?[.12,.09,.06]:[.4,.36,.32]);
+ for(let i=0;i<n*1.6;i++)bit(p.clone().add(V(R(-1,1)*k,.2,R(-1,1)*k)),V(R(-1,1)*8,R(5,15),R(-1,1)*8).multiplyScalar(Math.sqrt(k)),R(.02,.085),p.y-gy0<2.2?[.12,.09,.06]:[.4,.36,.32]);
  const l=boomL[0].intensity<boomL[1].intensity?boomL[0]:boomL[1];l.position.copy(p).y+=1;l.intensity=330*Math.min(k*k,2.6);l.userData.r=k}
 function explode(p,r,pow,o={}){
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));

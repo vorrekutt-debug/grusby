@@ -84,7 +84,7 @@ class Soldier{
   for(const c of cars){if(c.dead&&now-c.dead>3||c.gone)continue;const lv=c.body.linvel(),v=Math.hypot(lv.x,lv.z);if(v>5&&c.pos.distanceTo(this.pos)<2.4)return this.die(V(lv.x*1.1,3,lv.z*1.1),null)}
   for(const t of tanks){const L=t.pos.distanceTo(this.pos);if(L<3.2&&Math.abs(t.spd)>1.5)return this.die(V(t.fwd.x*t.spd,1.5,t.fwd.z*t.spd),t.driver?P:null)}}
  fire(){this.rk=1;const mz=rot(this.rig.gun.q,0,.006,-.7).add(this.rig.gun.p),E=this.eye(),tp=this.lk.clone();tp.y-=R(0,.45);const mv=this.tg===P?(P.sp||0)*.004:0,D=tp.distanceTo(E),sp=(this.team?.021:.016)+mv+Math.hypot(this.vx,this.vz)*.004,d=tp.sub(E).normalize().add(V(R(-sp,sp),R(-sp,sp),R(-sp,sp))).normalize();
-  fireBullet(E.addScaledVector(d,.45),d,this.team?22:26,this.body,this);puff({p:mz,v:d.clone().multiplyScalar(150),s0:.03,s1:.02,l:Math.min(.3,D/160),c:this.team?[8,3.4,1]:[9,5,2],a:.8,add:1,st:.02});puff({p:mz,v:d.clone().multiplyScalar(2),s0:.22,s1:.4,l:.05,c:[12,6,2],a:1,add:1});if(Math.random()<.5)puff({p:mz,v:d.clone().multiplyScalar(2),s0:.1,s1:.7,l:.8,c:[.6,.58,.54],a:.2,dr:3});snd.far(mz);lastShot=now}
+  {const A=AMMO[this.team?'762x39':'556'];d.y+=trajectory0(A,D);fireBullet(E.addScaledVector(d.normalize(),.45),d,this.team?22:26,this.body,this,A)}puff({p:mz,v:d.clone().multiplyScalar(2),s0:.22,s1:.4,l:.05,c:[12,6,2],a:1,add:1});if(Math.random()<.5)puff({p:mz,v:d.clone().multiplyScalar(2),s0:.1,s1:.7,l:.8,c:[.6,.58,.54],a:.2,dr:3});snd.far(mz);lastShot=now}
  hurt(d,v,by,head){if(this.dead)return;this.hp-=d;this.think=Math.min(this.think,.1);this.seenT=Math.max(this.seenT,now-2);if(by&&by!==this){const e=by===P?camEye():by.eye?.();if(e&&(by===P?0:by.team)!==this.team)this.lk=e.clone()}if(this.hp<=0)this.die(v,by,head)}
  die(v,by,head){if(this.dead)return;this.dead=true;sols.splice(sols.indexOf(this),1);colMap.delete(this.c.handle);world.removeRigidBody(this.body);if(this.team){kills++;feed(by===P?(head?'Huvudträff: ':'')+'fiende utslagen':'Fiende utslagen',by===P)}else feed('Kamrat stupad');ragdoll(this,v)}}
 function ragdoll(s,v){const m=s.rig,B={},base=V(s.vx||0,0,s.vz||0),mk=(k,d)=>{const g=m[k],b=B[k]=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(g.p.x,g.p.y+.03,g.p.z).setRotation(g.q).setLinvel(base.x+v.x*(k==='torso'||k==='head'?1:.6),v.y,base.z+v.z*(k==='torso'||k==='head'?1:.6)).setAngularDamping(3.2).setLinearDamping(.12));const c=world.createCollider(d.setDensity(k==='gun'?1200:950).setFriction(.95).setCollisionGroups(G_RAG),b);const o={kind:'rag',mat:'cloth',body:b,mass:b.mass()};colMap.set(c.handle,o);(B.h||(B.h=[])).push(c.handle)};
@@ -100,19 +100,42 @@ function syncSol(dt){for(const s of sols){pose(s,dt);draw(s)}for(const r of[...r
 const me={pos:V(),vx:0,vz:0,yaw:0,pitch:0,cr:0},pObj={kind:'player',mat:'cloth',body:pBody};colMap.set(pCol.handle,pObj);let lastShot=-9;
 const camEye=()=>V(P.pos.x,P.pos.y+lerp(.72,.1,P.crouch),P.pos.z);
 function blastSol(p,r,pow,by){for(const s of[...sols]){const c=s.pos.clone().setY(s.pos.y+.8),L=c.distanceTo(p);if(L>r*1.35)continue;const f=1-L/(r*1.35),d=c.sub(p).normalize();s.hurt(pow*f*1.15,V(d.x*13*f+d.x*2,5*f+3,d.z*13*f+d.z*2),by)}for(const g of rags){if(g.baked)continue;for(const k in g.B)if(k!=='h'){const t=g.B[k].translation(),d=V(t.x-p.x,t.y-p.y+.4,t.z-p.z),L=d.length();if(L<r*1.3)g.B[k].applyImpulse(d.divideScalar(L).multiplyScalar(g.B[k].mass()*13*(1-L/(r*1.3))),true)}}}
-/* En kula: träffytor, genomslag, soldater och nära missar */
-function fireBullet(from,d,dmg,ex,by,big){const mine=by===P;let left=300,o0=from.clone(),end=null;for(let k=0;k<5&&left>1;k++){const h=cast(from,d,left,ex);if(!h)break;const p=from.clone().addScaledVector(d,h.timeOfImpact),n=V().copy(h.normal),o=h.collider&&colMap.get(h.collider.handle);left-=h.timeOfImpact;end=p;let thru=false;
-  if(!o){impact(null,p,n,d);if(n.y>.5)decal(p,n,null,.16)}
-  else if(o.kind==='sol'){if(p.y>o.eye(L_).y+.24)thru=true;else{const head=p.y>L_.y-.1,ff=!mine&&by?.team===o.team;for(let i=0;i<4;i++)puff({p,v:d.clone().multiplyScalar(R(.5,2.5)).add(V(R(-.6,.6),R(0,.8),R(-.6,.6))),s0:.06,s1:R(.25,.5),l:R(.3,.6),c:i%2?[.3,.09,.07]:[.42,.37,.3],a:.6,dr:3});snd.body(p);if(!ff){if(mine)hitM(o.hp-(head?150:dmg*1.45)<=0);o.hurt(big?(head?300:140):head?150:dmg*1.45,d.clone().multiplyScalar(big?5:2.4).add(V(0,.8,0)),by,head)}}}
-  else if(o.kind==='player'){if(P.dead)break;if(p.y>camEye().y+.22)thru=true;else{hurt(R(6,10));hitFrom(o0);break}}
-  else if(o.kind==='rag'){o.body.applyImpulseAtPoint(d.clone().multiplyScalar(9),p,true);snd.body(p)}
-  else if(o.kind==='piece'){if(o.mat==='glass'){shatter(o,d.clone().multiplyScalar(5));thru=true}else{impact(o,p,n,d);decal(p,n,o,big?.2:.13);o.hp-=mine?dmg:dmg*.45;if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,big?3.5:2);thru=(o.mat==='planks'||o.mat==='white'||o.mat==='wood'||o.mat==='corr'||big&&o.mat==='plaster')}}
-  else if(o.kind==='dyn'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar(Math.min(big?160:70,o.mass*3)),p,true);o.hp-=dmg;if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,2)}
-  else if(o.kind==='car'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar(big?500:160),p,true);o.damage(big?32:mine?5.5:2.5,p,d,'bullet')}
-  else if(o.kind==='tank'){impact(o,p,n,d);snd.pang(p);if(!mine)o.hurt(.25);}
-  else if(o.kind==='prop'){impact(o,p,n,d);o.hp-=dmg;if(o.tree&&p.y>2)leaves(o.pos,1,3);if(o.hp<=0&&o.onBreak)brk(o,d.clone().multiplyScalar(4));else{if(o.fixed&&o.hp<=0)freeProp(o);if(!o.fixed)o.body.applyImpulseAtPoint(d.clone().multiplyScalar(Math.min(60,o.body.mass()*4)),p,true)}}
-  if(!thru)break;from=p.addScaledVector(d,.35);dmg*=.7}
- if(!mine&&!P.dead&&!P.tank){const e=camEye().sub(o0),t=e.dot(d);if(t>2&&(!end||end.distanceTo(o0)>t-1)){const miss=e.addScaledVector(d,-t).length();if(miss<1.7){snd.whiz();P.sup=Math.min(1,(P.sup||0)+.22)}}}}
-/* Prickskyttekula med verklig bana: 850 m/s, tyngdkraft och luftmotstånd */
-const slugs=[];function stepSlugs(dt){for(const o of[...slugs]){const l=o.v.length(),d=o.v.clone().divideScalar(l),h=cast(o.p,d,l*dt+.1);if(h||(o.l-=dt)<0){slugs.splice(slugs.indexOf(o),1);if(h)fireBullet(o.p,d,130,pBody,P,true);continue}puff({p:o.p,s0:.05,s1:.35,l:.5,c:[.75,.74,.7],a:.1});o.p.addScaledVector(o.v,dt);o.v.multiplyScalar(1-.18*dt);o.v.y-=9.81*dt}}
+/* ── Projektiler ──
+   Varje kula är en egen punktmassa: G7-motstånd, tyngdkraft och strålkast mot Rapier-kolliderarna längs den sträcka den hinner per steg.
+   Vid träff avgör anslagsvinkel, material och kvarvarande genomslag om den studsar, går igenom eller stannar. */
+const shots=[];
+const trajectory0=(A,D)=>.5*9.81*D/(A.v0*A.v0*.8); // soldaternas uppsättning för fallet på avståndet D
+function fireBullet(from,d,dmg,ex,by,A){if(shots.length>400)shots.shift();const n=fireBullet.n=(fireBullet.n||0)+1;shots.push({p:from.clone(),o:from.clone(),v:d.clone().multiplyScalar(A.v0),A,dmg,ex,by,big:A.id==='762psg',l:2.5,hops:0,tr:A.tr&&n%A.tr===0})}
+/* godstjocklek i mm längs skottlinjen genom en rät byggdel */
+function thick(o,p,d){const M=MTRL[o.mat]||MTRL.mark;if(M.t)return M.t;const s=o.size;if(!s)return 200;const q0=o.kind==='dyn'?new THREE.Quaternion().copy(o.body.rotation()):o.q,c=o.kind==='dyn'?o.body.translation():o.pos;tQ.copy(q0).invert();const a=V(p.x-c.x,p.y-c.y,p.z-c.z).applyQuaternion(tQ),b=d.clone().applyQuaternion(tQ);let t=1e9;for(const k of['x','y','z'])if(Math.abs(b[k])>1e-5)t=Math.min(t,(Math.sign(b[k])*s[k]/2-a[k])/b[k]);return Math.max(1,t*1000*(o.light||1))}
+function stepShots(dt){let n=0;for(let i=0;i<shots.length;i++){const b=shots[i];if(moveShot(b,dt))shots[n++]=b}shots.length=n}
+function moveShot(b,dt){if((b.l-=dt)<0)return false;const A=b.A;let sp=b.v.length();if(sp<60)return false;b.v.multiplyScalar(Math.max(0,1-dragA(A,sp)/sp*dt));b.v.y-=9.81*dt;let left=b.v.length()*dt;const p0=b.p.clone();
+ for(let k=0;k<6&&left>.001;k++){sp=b.v.length();const d=b.v.clone().divideScalar(sp),h=cast(b.p,d,left,b.ex);const L=h?h.timeOfImpact:left;
+  /* vattenytan */
+  if(d.y<0&&b.p.y>WATER){const w=(b.p.y-WATER)/-d.y,x=b.p.x+d.x*w,z=b.p.z+d.z*w;if(w<L&&groundH(x,z)<WATER-.05){b.p.addScaledVector(d,w);nearMiss(b,p0);splash(b.p,.7);if(-d.y<Math.sin(MTRL.water.ric*Math.PI/180)&&b.hops<2){b.hops++;b.v.y=Math.abs(b.v.y)*.6;b.v.multiplyScalar(MTRL.water.keep);b.p.y+=.02;left=0;break}return false}}
+  if(!h){b.p.addScaledVector(d,left);break}
+  b.p.addScaledVector(d,L);left-=L;const o=h.collider&&colMap.get(h.collider.handle),nrm=V().copy(h.normal),r=strike(b,o,nrm,d,sp);if(!r){nearMiss(b,p0);return false}if(r<0){left=0;break}left=Math.max(0,left-r)}
+ nearMiss(b,p0);if(b.tr){const v=b.v.clone().multiplyScalar(.18);puff({p:p0.lerp(b.p,.5),v,s0:.026,s1:.02,l:Math.max(.05,dt*2),c:b.by!==P&&b.by?.team?[5,9,2]:[10,4,1.2],a:.9,add:1,st:.045})}return true}
+/* Träff. Ger 0 om kulan stannar, -1 vid rikoschett, annars sträckan (m) den gick genom målet */
+function strike(b,o,n,d,sp){if(o?.kind==='hus'){/* sovande hus: väck det och låt träffen gälla delen som satt där */const k=pieceAt(o.H,b.p);o.H.keep=now+20;wake(o.H,true);if(!k)return 0;const r=strike(b,k,n,d,sp);return r<0?r:0}const{A,by}=b,mine=by===P,p=b.p.clone(),en=sp/A.v0,dmg=b.dmg*Math.pow(en,1.3),big=b.big,mat=o?o.mat:'mark',M=MTRL[mat]||MTRL.mark,cosn=Math.min(1,Math.abs(n.dot(d))),graze=Math.asin(cosn)*57.3;let len=.35;
+ const soft=o&&(o.kind==='sol'||o.kind==='player'||o.kind==='rag'||mat==='glass');
+ if(!soft&&graze<M.ric*(A.rod?.4:1)&&b.hops<3&&Math.random()<1.25-graze/M.ric*.6){/* rikoschett: flackare ut än in, med spridning */
+  b.hops++;b.ex=null;const out=d.clone().addScaledVector(n,-d.dot(n)*(1+R(.35,.85))),s=.05+.05*b.hops;out.add(V(R(-s,s),R(-s,s),R(-s,s))).normalize();if(out.dot(n)<.01)out.addScaledVector(n,.03-out.dot(n)).normalize();
+  b.v.copy(out).multiplyScalar(sp*M.keep*R(.8,1));b.p.addScaledVector(n,.02);impact(o,p,n,d);if(M.k>=.09&&mat!=='mark')sparks(p,5,[9,6,2.5],7);snd.ric(p);if(o?.kind==='piece'){decal(p,n,o,.09);o.hp-=dmg*.25}return-1}
+ if(!o){impact(null,p,n,d);if(n.y>.5)decal(p,n,null,.16);return 0}
+ if(o.kind==='sol'){if(p.y>o.eye(L_).y+.24)return.35;const head=p.y>L_.y-.1,ff=!mine&&by?.team===o.team,hd=big?300:150*Math.max(.7,en),bd=big?140*en:dmg*1.45;for(let i=0;i<4;i++)puff({p,v:d.clone().multiplyScalar(R(.5,2.5)).add(V(R(-.6,.6),R(0,.8),R(-.6,.6))),s0:.06,s1:R(.25,.5),l:R(.3,.6),c:i%2?[.3,.09,.07]:[.42,.37,.3],a:.6,dr:3});snd.body(p);if(!ff){if(mine)hitM(o.hp-(head?hd:bd)<=0);o.hurt(head?hd:bd,d.clone().multiplyScalar(big?5:2.4).add(V(0,.8,0)),by,head)}return 0}
+ if(o.kind==='player'){if(P.dead)return 0;if(p.y>camEye().y+.22)return.35;hurt(R(6,10)*Math.max(.5,en));hitFrom(b.o);return 0}
+ if(o.kind==='rag'){o.body.applyImpulseAtPoint(d.clone().multiplyScalar(9*en),p,true);snd.body(p);return 0}
+ const mm=thick(o,p,d)*(M.t?1/Math.max(.17,cosn):1),after=velLeft(A,sp,mm*M.k);len=M.t?.35:mm/1000/(o.light||1)+.01;
+ if(o.kind==='piece'){if(mat==='glass')shatter(o,d.clone().multiplyScalar(5));else{impact(o,p,n,d);decal(p,n,o,big?.2:.13);o.hp-=mine?dmg:dmg*.45;if(after&&o.alive)exitDust(b,o,d,len);if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,big?3.5:2)}}
+ else if(o.kind==='dyn'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar(Math.min(big?160:70,o.mass*3)*en),p,true);o.hp-=dmg;if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,2)}
+ else if(o.kind==='car'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar((big?500:160)*en),p,true);o.damage(big?32:mine?5.5:2.5,p,d,'bullet');if(after)len=o.dead?.4:1.6}
+ else if(o.kind==='tank'){impact(o,p,n,d);snd.pang(p);if(!mine)o.hurt(.25);return 0}
+ else if(o.kind==='prop'){impact(o,p,n,d);o.hp-=dmg;if(o.tree&&p.y-o.pos.y>2)leaves(o.pos,1,3);if(o.hp<=0&&o.onBreak)brk(o,d.clone().multiplyScalar(4));else{if(o.fixed&&o.hp<=0)freeProp(o);if(!o.fixed)o.body.applyImpulseAtPoint(d.clone().multiplyScalar(Math.min(60,o.body.mass()*4)*en),p,true)}}
+ if(!after)return 0;
+ /* genomslag: kulan tappar fart och tumlar lite ur kurs */
+ const w=(1-after/sp)*.07;b.v.setLength(after).add(V(R(-w,w),R(-w,w),R(-w,w)).multiplyScalar(after));b.p.addScaledVector(d,len);b.ex=null;return len}
+function exitDust(b,o,d,len){const p=b.p.clone().addScaledVector(d,len);for(let i=0;i<3;i++)bit(p,d.clone().multiplyScalar(R(1.5,5)).add(V(R(-1,1),R(-.5,1.5),R(-1,1))),R(.01,.03),matCol[o.mat]||[.4,.4,.4]);puff({p,v:d.clone().multiplyScalar(1.6),s0:.08,s1:R(.5,.9),l:R(.4,.9),c:dustC[o.mat]||[.42,.36,.28],a:.45,dr:2.5})}
+/* Kulsmäll och nedhållande effekt när en kula passerar nära spelaren */
+function nearMiss(b,p0){if(b.by===P||b.wz||P.dead||P.tank)return;const e=camEye().sub(p0),s=b.p.clone().sub(p0),L=s.length();if(L<.01)return;s.divideScalar(L);const t=e.dot(s);if(t<0||t>L||b.o.distanceTo(camEye())<2)return;const m=e.addScaledVector(s,-t).length();if(m<1.7){b.wz=true;snd.whiz(b.v.length()>SOUND);P.sup=Math.min(1,(P.sup||0)+.22)}}
 
