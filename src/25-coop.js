@@ -11,7 +11,7 @@ const r2=v=>Math.round(v*100)/100,statisk=n=>typeof n!=='number'||n<N0,talOk=a=>
 NET.dead=(p,satt)=>{if(NET.cli)return;HIST.dead.push(p.s.nid,p.nid);if(NET.host)CO.dp.push(p.s.nid,p.nid,satt)};
 NET.krat=(x,z,r,d)=>{if(!NET.cli)HIST.krat.push(r2(x),r2(z),r2(r),r2(d))};
 /* till: adresserat till en spelare. upp: det en ansluten får skicka till värden. */
-const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord']);
+const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil']);
 NET.ev=(n,...a)=>{if(CO.tyst)return;
  if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
  for(let i=0;i<a.length;i++)if(typeof a[i]==='number')a[i]=r2(a[i]);
@@ -110,6 +110,7 @@ const PSKOTT={'762x39':24,'762psg':130,'762':30},mottagV={
  eld(p,x,z){if(now<(p.eldT||0))return;p.eldT=now+ARCHER.vila*.8;archer(x,z,p.s);note('Medspelare begärde Archer-eld')},
  redo(){starta()},
  rbs(p,a,k){CO.from=0;const w=p.s,vid=(x,z,r)=>w&&!w.dead&&Math.hypot(w.pos.x-x,w.pos.z-z)<r;if(a==='sk')rbsSkjut(w);else if(a==='ut'){if(RBS.vem===w){RBS.vem=null;RBS.h=w.yaw;rbsVisa()}}else if(a==='in'){if(!RBS.vem&&rbsKlar()&&vid(RBS.p.x,RBS.p.z,5)){RBS.vem=w;rbsVisa()}}else if(a==='tag'){if(RBS.lager>0&&vid(TGB.x,TGB.z,10)){RBS.lager--;rbsVisa()}}else if(a==='lag'){RBS.lager=Math.min(5,RBS.lager+1);rbsVisa()}else if(a==='m'&&Object.hasOwn(DELN,k)&&vid(RBS.p.x,RBS.p.z,7))rbsMont(k)},
+ bil(p,a,id,f,s,b){CO.from=0;const c=cars.find(c=>c.nid===id);if(!c||c.dead||c.gone||!p.s||p.s.dead)return;if(a==='in'){if(!c.drv&&c.pos.distanceTo(p.s.pos)<7){slappBil(c);c.drv={nr:p.nr,f:0,s:0,b:0,t:now};c.body.wakeUp()}}else if(c.drv&&c.drv.nr===p.nr){if(a==='ut')c.drv=null;else{c.drv.f=clamp(+f||0,-1,1);c.drv.s=clamp(+s||0,-1,1);c.drv.b=b?1:0;c.drv.t=now;c.body.wakeUp()}}},
  ord(p,k,x,y,z){CO.from=0;if(p.s&&!p.s.dead&&k>=1&&k<=4)order(k|0,V(x,y,z),p.s)},
  dorr(p,i,m,f,l){const D=DORR[i];if(D&&p.s&&D.pc.pos.distanceTo(p.s.pos)<8)dorrNat(i,clamp(m,-dMax(D),dMax(D)),clamp(f,.3,12),l)},
  bro(p){if(Math.hypot(p.s.pos.x-TAND.g.position.x,p.s.pos.z-TAND.g.position.z)<5){CO.from=0;sprangBro()}}};
@@ -134,7 +135,7 @@ NET.steg=dt=>{if(!NET.on)return;const t=performance.now();for(const s of sols)if
  for(const c of cars0.values())if(c.pup&&c.m&&!c.dead){const p=folj(V().copy(c.body.translation()),c.m,dt,10),q0=new THREE.Quaternion().copy(c.body.rotation()).slerp(c.m.q,1-Math.exp(-10*dt));c.body.setNextKinematicTranslation(p);c.body.setNextKinematicRotation(q0);c.wr=(c.wr||0)+Math.hypot(c.m.v.x,c.m.v.z)*dt/WR}
  for(let k=0;k<50&&CO.dpQ.length;k++){const[a,b,c]=CO.dpQ.shift(),p=delN(a,b);if(p)delBort(p,k<28?c:2)}
  if(now>(CO.kt||0)){CO.kt=now+.25;ko.length=CO.ko;krigText(CO.foes)}
- if(CO.redo&&t>CO.snapT){CO.snapT=t+50;const L=[...egenLage(),P.vel.x,P.vel.z,P.tank?tanks.indexOf(P.tank):-1],k=P.tank;if(k){const p=k.body.translation(),r=k.body.rotation();L.push(p.x,p.y,p.z,r.x,r.y,r.z,r.w,k.ty,k.tp,k.spd,keys.KeyR?1:0)}CO.conn.send({l:L.map(v=>Math.round(v*1e4)/1e4),e:packa(CO)});if(t-CO.t>12000)brutet('Kontakten med värden bröts')}};
+ if(CO.redo&&t>CO.snapT){CO.snapT=t+50;const L=[...egenLage(),P.vel.x,P.vel.z,P.tank?tanks.indexOf(P.tank):-1],k=P.tank;if(k&&k.kind!=='car'){const p=k.body.translation(),r=k.body.rotation();L.push(p.x,p.y,p.z,r.x,r.y,r.z,r.w,k.ty,k.tp,k.spd,keys.KeyR?1:0)}CO.conn.send({l:L.map(v=>Math.round(v*1e4)/1e4),e:packa(CO)});if(t-CO.t>12000)brutet('Kontakten med värden bröts')}};
 /* En flik i bakgrunden, eller ett skymt fönster, får inga bilder ritade. Då driver en arbetartråd spelet, så att medspelarna inte fryser. */
 function bakgrund(){if(CO.w)return;CO.w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'],{type:'text/javascript'})));let l=performance.now(),a=0;CO.w.onmessage=()=>{const t=performance.now(),d=Math.min(.1,(t-l)/1000);l=t;if(!NET.on||!document.hidden&&t-last<300)return;a+=d;let n=0;while(a>=1/60&&n++<3){physics(1/60);a-=1/60}if(a>.1)a=0;syncDyn(d);if(ps.length)stepP(d)}}
 
@@ -152,7 +153,7 @@ function nyGast(c){const neka=o=>{c.send({nej:o});setTimeout(()=>c.close(),800)}
   const bort=()=>tappa(p);c.on('close',bort);c.on('error',bort);
   /* från och med nu samlas händelser i kön, så att inget faller mellan stolarna medan gästen bygger upp staden */
   c.send({in:{nr,qi,fas:FS.n,rbs:[...DELAR.map(k=>RBS.del[k]),RBS.rob,RBS.lager,RBS.vem===P?1:RBS.vem?.peer||0],hist:{...HIST,dorr:DORR.filter(D=>D.mal||D.las!==D.las0).map(D=>[D.i,D.mal,D.las?1:0])},krig:warMode}});p.redoQ=true})}
-function tappa(p){if(p.s&&RBS.vem===p.s)RBS.vem=null;if(p.s&&ORD.vem===p.s)ORD.vem=null;const i=CO.peers.indexOf(p);if(i<0)return;CO.peers.splice(i,1);const s=p.s;if(s){if(s.tk){s.tk.peer=0;s.tk.frep=false;fjarrstyr(s.tk,false)}bortSoldat(s)}try{p.c.close()}catch{}if(p.redo){feed('Spelare '+p.nr+' lämnade');note('Spelare '+p.nr+' lämnade')}antal()}
+function tappa(p){for(const c of cars)if(c.drv&&c.drv.nr===p.nr)c.drv=null;if(p.s&&RBS.vem===p.s)RBS.vem=null;if(p.s&&ORD.vem===p.s)ORD.vem=null;const i=CO.peers.indexOf(p);if(i<0)return;CO.peers.splice(i,1);const s=p.s;if(s){if(s.tk){s.tk.peer=0;s.tk.frep=false;fjarrstyr(s.tk,false)}bortSoldat(s)}try{p.c.close()}catch{}if(p.redo){feed('Spelare '+p.nr+' lämnade');note('Spelare '+p.nr+' lämnade')}antal()}
 async function gaMed(txt){if(NET.on)return;const id=String(txt).toUpperCase().replace(/^.*MATCH=/,'').replace(/[^A-Z0-9]/g,'');if(id.length!==7){cSt('Koden ska ha sju tecken.');return}
  /* staden måste vara orörd, annars börjar vi om från grunden och ansluter efter omladdningen */
  if(!orord())return omstart(id);cLas(true);cSt('Ansluter …');try{const p=CO.peer=await nyPeer(),c=CO.conn=p.connect(CO.pre+id,{reliable:true,metadata:{v:CO.v,fp:COFP,qi}});const tid=setTimeout(()=>fel(null,'Värden svarar inte. Ibland stoppar ett nätverk direkta anslutningar, prova ett annat nät.'),20000),fel=(e,t)=>{clearTimeout(tid);if(NET.cli)return;CO.conn=null;p.destroy();cLas(false);cSt(t||cFel(e))};
