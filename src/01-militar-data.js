@@ -36,7 +36,8 @@ const FORDON={
 const FIENDE={
  strv:{namn:'Stridsvagn',armor:{front:430,side:85,rear:45,top:30},spd:5.2,mjuk:.1,spr:.07,last:0,lada:[1.7,1,3.2]},
  pskb:{namn:'Pansarskyttefordon',armor:{front:33,side:16,rear:10,top:8},spd:6.5,mjuk:.16,spr:.2,last:5,amf:true,lada:[1.4,.9,3.1]},
- bat:{namn:'Landstigningsbåt',armor:{front:4,side:3,rear:2,top:2},spd:9,mjuk:.11,spr:.42,last:6,lada:[1.15,.55,3.6]}};
+ bat:{namn:'Landstigningsbåt',armor:{front:4,side:3,rear:2,top:2},spd:9,mjuk:.11,spr:.42,last:6,lada:[1.15,.55,3.6]},
+ strf:{namn:'Strf 9040',armor:{front:90,side:32,rear:20,top:14},spd:0,mjuk:.12,spr:.12,last:0,lada:[1.6,1.1,3.2]}};
 /* Eldunderstöd: Archer, 155 mm. En eldstöt är skott stycken granater inom spr meter */
 const ARCHER={skott:5,spr:7,r:8,pow:330,flyg:6.5,vila:45};
 /* Material. k: mm RHA per mm material, t: verklig godstjocklek i mm när kollideraren är tjockare än plåten,

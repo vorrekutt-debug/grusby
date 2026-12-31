@@ -7,7 +7,7 @@ class Struct{
  constructor(x,z,yaw=0,y=0){this.o=V(x,y,z);this.yaw=new THREE.Quaternion().setFromAxisAngle(YAW,yaw);this.p=[];this.dirty=false;this.awake=true;this.st=[];structs.push(this)}
  add(mat,pool,p,s,o={}){const pc={kind:'piece',s:this,mat,pool:PO[pool],lp:p,size:s,q:o.q?this.yaw.clone().multiply(o.q):this.yaw,pos:p.clone().applyQuaternion(this.yaw).add(this.o),col:o.col||new THREE.Color(1,1,1),hp:HP[mat]*(o.hp||1)*clamp(s.x*s.y*s.z/.7,.35,1.6),ground:!!o.ground,shape:o.shape||0,fl:o.fl??-1,light:o.light||1,links:[],alive:true};
   const e=V(s.x/2,s.y/2,s.z/2);if(o.q){const m=new THREE.Matrix4().makeRotationFromQuaternion(o.q).elements;e.set(Math.abs(m[0])*s.x/2+Math.abs(m[4])*s.y/2+Math.abs(m[8])*s.z/2,Math.abs(m[1])*s.x/2+Math.abs(m[5])*s.y/2+Math.abs(m[9])*s.z/2,Math.abs(m[2])*s.x/2+Math.abs(m[6])*s.y/2+Math.abs(m[10])*s.z/2)}pc.e=e;
-  pc.inn=!!o.inn;pc.id=pc.inn&&!this.awake?-1:pc.pool.add(pc.pos,pc.q,s,p,pc.col);
+  pc.inn=!!o.inn;pc.id=pc.inn&&!this.awake?-1:pc.pool.add(pc.pos,pc.q,s,pc.off=o.off||p,pc.col);
   if(this.awake)pieceCol(pc);this.p.push(pc);const yb=pc.lp.y-e.y,yt=pc.lp.y+e.y;if(o.grid||yb<1.2&&yt>.62){const c=Math.abs(1-2*(this.yaw.y**2)),sn=Math.abs(2*this.yaw.w*this.yaw.y),ex=e.x*c+e.z*sn+.25,ez=e.x*sn+e.z*c+.25;pc.gr=[gc(pc.pos.x-ex),gc(pc.pos.x+ex),gc(pc.pos.z-ez),gc(pc.pos.z+ez)];gridAdd(pc,1)}return pc}
  done(){const P=this.p,E=.07;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(Math.abs(a.lp.x-b.lp.x)<a.e.x+b.e.x+E&&Math.abs(a.lp.y-b.lp.y)<a.e.y+b.e.y+E&&Math.abs(a.lp.z-b.lp.z)<a.e.z+b.e.z+E){a.links.push(b);b.links.push(a)}}
   const c=V();for(const p of P){c.add(p.pos);if(p.fl>=0)this.st[p.fl]=(this.st[p.fl]||0)+1}this.c=c.divideScalar(P.length);this.r=Math.max(...P.map(p=>p.pos.distanceTo(this.c)))+1.5}
@@ -98,29 +98,33 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
  if(!qi)fl=Math.min(fl,3);const FH=fh,t=.36,ti=.16,hb=k=>k?HALL+.06+k*CAX:HALL+t,hL=hb(nl),hR=hb(nr),w=hL+hR,hx=(hL-hR)/2,cs=Math.abs(Math.cos(yaw))>.5,fx=cs?w/2:d/2,fz=cs?d/2:w/2;
  let hi=-1e9,lo=1e9;for(let a=-1;a<=1.001;a+=.25)for(let b=-1;b<=1.001;b+=.25){const h=groundH(x+a*fx,z+b*fz);hi=Math.max(hi,h);lo=Math.min(lo,h)}
  const H=new Struct(x,z,yaw,hi-.02),F=hi-lo+.45,y0=.2,C=col(PUTS[tint]),C0=C.clone().multiplyScalar(.8),IN=col([.98,.95,.88]),W3=col([1,1,1]),RC=col(PLAT[plat]),ST=col([.86,.85,.83]),I={inn:true};H.awake=false;
- FOOT.push([x,z,fx,fz]);H.city=true;const iz=d/2-t,A=(m,p,s,l,o)=>{const r=H.add(m,m,p,s,o);r.lvl=l;return r};
+ FOOT.push([x,z,fx,fz]);H.city=true;const iz=d/2-t,gr0=ws==='sten'&&mat!=='planks',GC=col([[1.5,1.47,1.42],[1.5,1.3,1.2],[1.25,1.28,1.34]][hsh(x|0,z|0,3)*3|0]),FK=col([[1,1,1],[1,1,1],[.96,.93,.84],[.42,.2,.15],[.3,.38,.33]][hsh(x|0,z|0,7)*5|0]),SM=col([.09,.1,.1]),A=(m,p,s,l,o)=>{const r=H.add(m,o&&o.pool||m,p,s,o);r.lvl=l;return r};
  const[WW,SB,WH]={sten:[1.25,.8,1.6],gammal:[1,.75,1.4],funkis:[1.9,.85,1.35]}[ws];
  /* sockel: massiva block ner till lägsta marknivån */
- {const N=Math.max(2,Math.round(w/3.2)),K=4;for(let i=0;i<N;i++)for(let j=0;j<K;j++)A('concrete',V(-w/2+(i+.5)*w/N,(y0-F)/2,-d/2+(j+.5)*d/K),V(w/N,y0+F,d/K),-1,{ground:true,hp:3,grid:true,col:ST})}
+ {const N=Math.max(2,Math.round(w/3.2)),K=4;for(let i=0;i<N;i++)for(let j=0;j<K;j++)A('concrete',V(-w/2+(i+.5)*w/N,(y0-F)/2,-d/2+(j+.5)*d/K),V(w/N,y0+F,d/K),-1,{ground:true,hp:3,grid:true,pool:'granit',col:GC})}
  /* fasad: a = läge längs väggen, e = -1 gata / +1 gård */
- const qf=e=>new THREE.Quaternion().setFromAxisAngle(YAW,e>0?0:Math.PI);
- const fac=(e,s)=>{const y=y0+s*FH,zf=e*(d/2-t/2);let zc=zf;const c=s?C:C0,P2=(a,yy,l,h)=>A(mat,V(a,yy,zc),V(l,h,t),s,{col:c,fl:s});
-  const win=(a,l,ww,sb,wh)=>{const sw=(l-ww)/2;P2(a,y+sb/2,l,sb);P2(a,y+(sb+wh+FH)/2,l,FH-sb-wh);P2(a-l/2+sw/2,y+sb+wh/2,sw,wh);P2(a+l/2-sw/2,y+sb+wh/2,sw,wh);
+ const LJ=C.clone().lerp(W3,.55),qf=e=>new THREE.Quaternion().setFromAxisAngle(YAW,e>0?0:Math.PI);
+ const fac=(e,s)=>{const y=y0+s*FH,zf=e*(d/2-t/2);let zc=zf;const c=s?C:C0,sten=gr0&&!s,P2=(a,yy,l,h)=>h<.03||l<.03?0:A(sten?'concrete':mat,V(a,yy,zc),V(l,h,t),s,sten?{pool:'granit',col:GC,fl:s,hp:.8}:{col:c,fl:s}),
+  /* valv i överkant av en öppning */
+  valv=(a,ytop,ww,h)=>A(sten?'concrete':'plaster',V(a,ytop-h/2,zc),V(ww,h,t+.02),s,{pool:sten?'valv':'valvP',col:sten?GC:c,shape:3});
+  const win=(a,l,ww,sb,wh,va)=>{if(va)valv(a,y+sb+wh,ww,Math.min(.62,ww*.3));const sw=(l-ww)/2;P2(a,y+sb/2,l,sb);P2(a,y+(sb+wh+FH)/2,l,FH-sb-wh);P2(a-l/2+sw/2,y+sb+wh/2,sw,wh);P2(a+l/2-sw/2,y+sb+wh/2,sw,wh);
    if(hsh(a*7|0,s*5+e,x|0)<.12)return; // några fönster står öppna
-   const f=H.add('white','frame',V(a,y+sb+wh/2,zc+e*.05),V(ww,wh,.13),{q:qf(e),col:W3,shape:3});f.lvl=s;A('glass',V(a,y+sb+wh/2,zc-e*.02),V(ww-.1,wh-.1,.025),s)};
+   const f=H.add('white',va||sten||ws==='funkis'?'frameF':'frame',V(a,y+sb+wh/2,zc-e*.09),V(ww,wh,.13),{q:qf(e),col:FK,shape:3});f.lvl=s;A('glass',V(a,y+sb+wh/2,zc-e*.09),V(ww-.1,wh-.1,.025),s)};
   const open=(a,l,ww,wh)=>{const sw=(l-ww)/2;P2(a,y+(wh+FH)/2,l,FH-wh);P2(a-l/2+sw/2,y+wh/2,sw,wh);P2(a+l/2-sw/2,y+wh/2,sw,wh)};
   for(const sg of[-1,1]){const n=sg<0?nl:nr;if(!n)for(const k of[0,1])P2(hx+sg*(HALL+.06+.15),y+FH*(k+.5)/2,.3,FH/2);for(let i=0;i<n;i++){const a=hx+sg*(HALL+.06+(i+.5)*CAX);
    if(balc&&s&&e===(balc>1?1:-1)&&i===(n>>1)){open(a,CAX,1.1,2.3);A('glass',V(a,y+1.15,zc),V(1.08,2.26,.025),s);
-    A('concrete',V(a,y-.09,e*(d/2+.6)),V(2.3,.18,1.24),s,{hp:1.6,col:ST});A('metal',V(a,y+.55,e*(d/2+1.18)),V(2.3,1.05,.04),s,{hp:4,col:col([.25,.26,.27])});for(const k of[-1,1])A('metal',V(a+k*1.13,y+.55,e*(d/2+.6)),V(.04,1.05,1.16),s,{hp:4,col:col([.25,.26,.27])})}
+    A('concrete',V(a,y-.09,e*(d/2+.6)),V(2.3,.18,1.24),s,{hp:1.6,pool:'granit',col:GC});A('metal',V(a,y+.55,e*(d/2+1.18)),V(2.3,1.05,.04),s,{hp:4,pool:'smide',shape:3,col:SM});for(const k of[-1,1])A('metal',V(a+k*1.13,y+.55,e*(d/2+.6)),V(1.16,1.05,.04),s,{hp:4,pool:'smide',shape:3,col:SM,q:new THREE.Quaternion().setFromAxisAngle(YAW,T)})}
    else if(burs&&s&&e<0&&i===n-1){/* burspråk: fasadfältet flyttas ut och får sidor, golv och tak */
     const l=2,o=.75,m=(CAX-l)/2;P2(a-CAX/2+m/2,y+FH/2,m,FH);P2(a+CAX/2-m/2,y+FH/2,m,FH);zc=zf+e*o;win(a,l,1.25,SB,WH);zc=zf;for(const k of[-1,1])A(mat,V(a+k*(l/2-.1),y+FH/2,zf+e*(o/2)),V(.2,FH,o-t+.06),s,{col:c});
     if(s===1)A('concrete',V(a,y-.08,zf+e*(o/2+.09)),V(l,.16,o+.36),s,{hp:2,col:ST});if(s===fl-1)A('corr',V(a,y+FH+.05,zf+e*(o/2+.1)),V(l+.2,.1,o+.4),s,{col:RC})}
-   else if(shop&&!s&&e<0){win(a,CAX,2,.45,1.95);if(shop>1)A('corr',V(a,y+2.62,e*(d/2+.5)),V(2.3,.05,1.05),s,{q:new THREE.Quaternion().setFromAxisAngle(V(1,0,0),e*.38),col:col([[.6,.16,.12],[.16,.34,.28],[.75,.6,.3]][(shop+i+(x&3))%3])})}
+   else if(shop&&!s&&e<0){win(a,CAX,2,.45,gr0?Math.min(2.25,FH-.75):1.95,gr0||ws==='gammal');if(shop>1)A('corr',V(a,y+2.62,e*(d/2+.5)),V(2.3,.05,1.05),s,{q:new THREE.Quaternion().setFromAxisAngle(V(1,0,0),e*.38),col:col([[.6,.16,.12],[.16,.34,.28],[.75,.6,.3]][(shop+i+(x&3))%3])})}
    else win(a,CAX,WW,SB,WH)}}
-  const L=2*HALL+.12;if(e<0&&!s)open(hx,L,1.3,2.3);else if(e<0)win(hx,L,Math.min(WW,1.25),SB,WH);else win(hx,L,.9,FH-1.15,.85);
-  if(list&&s===1&&e<0)for(let i=0;i<4;i++)A('white',V(-w/2+(i+.5)*w/4,y,e*(d/2+.06)),V(w/4,.22,.14),0,{hp:2,col:C.clone().lerp(W3,.5)})};
+  const L=2*HALL+.12;if(e<0&&!s){const ph=Math.min(2.75,FH-.2);open(hx,L,1.4,ph);valv(hx,y+ph,1.4,.5)}else if(e<0)win(hx,L,Math.min(WW,1.25),SB,WH);else win(hx,L,.9,FH-1.15,.85);
+  if((list||gr0)&&s>0&&e<0&&(s===1||list||s===fl-1))for(let i=0;i<4;i++)A('white',V(-w/2+(i+.5)*w/4,y,e*(d/2+(s===1?.1:.05))),V(w/4,s===1?.3:.16,s===1?.22:.12),s,{hp:2,pool:'list',q:qf(e),col:s===1&&gr0?GC:LJ});
+  /* stuprör vid husknutarna */
+  if(e<0)for(const k of[-1,1])A('metal',V(k*(w/2-.17),y+FH/2,e*(d/2+.09)),V(.12,FH,.12),s,{hp:.6,pool:'ror',q:qf(e),col:RC})};
  /* brandgavlar */
- const gab=(e,s)=>{const y=y0+s*FH,N=4,l=2*iz/N,xc=e*(w/2-t/2);for(let i=0;i<N;i++){const a=-iz+(i+.5)*l;for(const k of[0,1])A(mat,V(xc,y+FH*(k+.5)/2,a),V(t,FH/2,l),s,{col:s?C:C0,fl:s})}};
+ const gab=(e,s)=>{const y=y0+s*FH,N=4,l=2*iz/N,xc=e*(w/2-t/2);for(let i=0;i<N;i++){const a=-iz+(i+.5)*l;for(const k of[0,1])A(gr0&&!s?'concrete':mat,V(xc,y+FH*(k+.5)/2,a),V(t,FH/2,l),s,gr0&&!s?{pool:'granit',col:GC,fl:s,hp:.8}:{col:s?C:C0,fl:s})}};
  const lifts=roof==='platt'?fl:fl-1;
  for(let s=0;s<fl;s++){const y=y0+s*FH,wh=FH-.2,tk=roof==='platt'&&s===fl-1?{}:I;fac(-1,s);fac(1,s);gab(-1,s);gab(1,s);
   for(const e of[-1,1]){const ne=e<0?nl:nr;if(!ne)continue;const ix=hb(ne)-t,wx=hx+e*(HALL+ti/2),B=(za,zb,ya,yb)=>A('plaster',V(wx,y+(ya+yb)/2,(za+zb)/2),V(ti,yb-ya,zb-za),s,{col:IN,hp:1.8,light:.38,...I});
@@ -141,22 +145,22 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
  {const g=wp(hx,-d/2-.6),gd=hi-.02+y0-groundH(g.x,g.z)-.12,k=clamp(Math.ceil(gd/.19)-1,0,9);door+=k*.32;for(let i=1;i<=k;i++){const top=y0-i*.19;A('concrete',V(hx,(top-F-.3)/2,-d/2-.32*(i-.5)),V(2.1,top+F+.3,.33),-1,{ground:true,hp:2,col:ST})}}
  const top=y0+fl*FH;
  /* taklist */
- for(const e of[-1,1])for(let i=0;i<4;i++)A('white',V(-w/2+(i+.5)*w/4,top-.14,e*(d/2+.09)),V(w/4,.28,.2),fl-1,{hp:3,col:C.clone().lerp(W3,.55)});
+ for(const e of[-1,1])for(let i=0;i<4;i++)if(roof==='gavel'||ws==='funkis')A('white',V(-w/2+(i+.5)*w/4,top-.14,e*(d/2+.09)),V(w/4,.28,.2),fl-1,{hp:3,pool:'list',q:qf(e),col:LJ});else A('white',V(-w/2+(i+.5)*w/4,top-.2,e*(d/2+.2)),V(w/4,.46,.42),fl-1,{hp:3,pool:'taklist',q:qf(e),col:LJ});
  if(roof==='platt'){for(const e of[-1,1]){const N=Math.round(w/2.8);for(let i=0;i<N;i++)A(mat,V(-w/2+(i+.5)*w/N,top+.45,e*(d/2-t/2)),V(w/N,.9,t),fl,{col:C});for(let j=0;j<4;j++)A(mat,V(e*(w/2-t/2),top+.45,-iz+(j+.5)*iz/2),V(t,.9,iz/2),fl,{col:C})}
   for(const e of[-1,1])if(e<0?nl:nr)A('corr',V(hx+e*(HALL+1.6),top+.55,1.2),V(1.6,1.1,1.2),fl,{hp:2,col:RC})}
  else{/* takprofil i segment från takfot till nock. W0 längs nocken, D0 tvärs den. 'gavel' vrider hela taket ett kvarts varv. */
   const sw=roof==='gavel',W0=sw?d:w,D0=sw?w:d,RQ=new THREE.Quaternion().setFromAxisAngle(YAW,sw?T:0),h2=D0/2,man=roof==='mansard',rise=man?2.3+h2*.72*.35:h2*(sw?1:.62),sl=rise/h2;
   const prof=v=>{v=Math.abs(v);return man?(v>h2*.72?2.3*(h2-v)/(h2*.28):2.3+(h2*.72-v)*.35):rise*(1-v/h2)},segs=man?[[h2+.2,-.15,h2*.72,2.3],[h2*.72+.1,2.27,0,rise]]:[[h2+.35,-.35*sl,0,rise]];
-  const G=(m,pool,p,sz,l,o={})=>{const r=H.add(m,pool,p.applyQuaternion(RQ),sz,{...o,q:o.q?RQ.clone().multiply(o.q):RQ});r.lvl=l;return r};
+  const G=(m,pool,p,sz,l,o={})=>{o.off=p.clone();const r=H.add(m,pool,p.applyQuaternion(RQ),sz,{...o,q:o.q?RQ.clone().multiply(o.q):RQ});r.lvl=l;return r};
   const cut=man?[-h2,-h2*.86,-h2*.72,-h2*.36,0,h2*.36,h2*.72,h2*.86,h2]:[...Array(7)].map((_,i)=>-h2+i*D0/6);
   for(const e of[-1,1])for(let i=0;i<cut.length-1;i++){const a=cut[i],b=cut[i+1],l0=Math.min(prof(a),prof(b)),h0=Math.max(prof(a),prof(b)),X0=e*(W0/2-t/2);if(l0>.06)G(mat,mat,V(X0,top+l0/2,(a+b)/2),V(t,l0,b-a),fl,{col:C});G(mat,mat+'W',V(X0,top+(l0+h0)/2,(a+b)/2),V(t,h0-l0,b-a),fl,{col:C,shape:1,q:prof(b)>prof(a)?null:new THREE.Quaternion().setFromAxisAngle(YAW,Math.PI)})}
   const nk=Math.max(2,Math.round((W0+.3)/2.75)),lr=(W0+.3)/nk;for(const[va,ya,vb,yb]of segs){const L=Math.hypot(va-vb,yb-ya),th=Math.atan2(yb-ya,va-vb),ns=Math.max(1,Math.round(L/2.2)),ls=L/ns;for(const e of[-1,1])for(let i=0;i<nk;i++)for(let j=0;j<ns;j++){const u=(j+.5)/ns;G('corr','corr',V(-W0/2-.15+(i+.5)*lr,top+lerp(ya,yb,u)+.08,e*lerp(va,vb,u)),V(lr,.1,ls),fl+1,{hp:1.4,col:RC,q:new THREE.Quaternion().setFromAxisAngle(V(1,0,0),e*th)})}}
   /* takstolar bär plåten mitt på huset */
   for(const a of sw?[-iz*.45,iz*.45]:[hx-HALL,hx+HALL,...(nl>1?[-w/2+CAX]:[]),...(nr>1?[w/2-CAX]:[])])G('wood','wood',V(a,top+rise/2,0),V(.2,rise,.2),fl,{hp:2});
   G('corr','corr',V(0,top+rise+.14,0),V(W0+.3,.08,.5),fl+1,{col:RC});
-  {const a=sw?W0*.22:hx+(nr?1:-1)*(HALL+1.2),v=h2*.27;G('brick','brick',V(a,top+prof(v)+.45,v),V(1,1.9,.7),fl+1,{hp:1.5});if(w>13&&!sw)G('brick','brick',V(2*hx-a,top+prof(v)+.45,v),V(1,1.9,.7),fl+1,{hp:1.5})}
+  {const a=sw?W0*.22:hx+(nr?1:-1)*(HALL+1.2),v=h2*.27;for(const b of w>13&&!sw?[a,2*hx-a]:[a]){G('brick','brick',V(b,top+prof(v)+.45,v),V(1,1.9,.7),fl+1,{hp:1.5});G('corr','corr',V(b,top+prof(v)+1.44,v),V(1.16,.08,.86),fl+1,{col:RC})}}
   /* takkupor mot gatan */
-  if(kupa&&!sw)for(const sg of[-1,1])for(let i=0;i<(sg<0?nl:nr);i+=2){const a=hx+sg*(HALL+.06+(i+.5)*CAX),v=-h2*(man?.86:.66),y=top+prof(v);G(mat,mat,V(a,y+.45,v+.35),V(1.4,1.5,1.3),fl+1,{col:C});G('corr','corr',V(a,y+1.24,v+.25),V(1.7,.09,1.75),fl+1,{col:RC});G('white','frame',V(a,y+.55,v-.32),V(.9,1,.1),fl+1,{shape:3,q:qf(-1),col:W3});G('glass','glass',V(a,y+.55,v-.31),V(.8,.9,.03),fl+1)}}
+  if((kupa||man)&&!sw)for(const sg of[-1,1])for(let i=0;i<(sg<0?nl:nr);i+=2){const a=hx+sg*(HALL+.06+(i+.5)*CAX),v=-h2*(man?.86:.66),y=top+prof(v);G(mat,mat,V(a,y+.45,v+.35),V(1.4,1.5,1.3),fl+1,{col:C});G('corr','kupa',V(a,y+1.42,v+.25),V(1.66,.46,1.75),fl+1,{col:RC});G('white','frameF',V(a,y+.55,v-.33),V(.95,1.1,.07),fl+1,{shape:3,q:qf(-1),col:FK});G('glass','glass',V(a,y+.55,v-.325),V(.85,1,.03),fl+1)}}
  /* brandstege på gårdssidan, från marken till en meter över takfoten */
  if(stege){const sx=hx+(nr?1:-1)*1.32,g=wp(sx,d/2+.9),gl=groundH(g.x,g.z)-H.o.y,ht=top+1-gl,N=Math.round(ht/FH),pcs=[];for(let i=0;i<N;i++)pcs.push(H.add('metal','stege',V(sx,gl+(i+.5)*ht/N,d/2+.26),V(.5,ht/N,.5),{hp:2,col:col([.3,.31,.32])}));pcs.forEach((p,i)=>p.lvl=clamp(Math.floor((p.lp.y-y0)/FH),0,fl-1));
   LAD.push({H,pcs,p:wp(sx,d/2+.93),n:V(0,0,1).applyQuaternion(H.yaw),y0:H.o.y+gl,y1:H.o.y+top+(roof==='platt'?.95:.15),ht:ht/N})}
@@ -171,14 +175,14 @@ function prox(H){const v=[],ix=[];for(const p of H.p){if(!p.alive||p.mat==='glas
 /* Bytet sprids över flera fysiksteg (jobb), utom när något träffar huset: då väcks det direkt */
 let jobb=null;const JN=90;
 function stepJobb(){const J=jobb,H=J.H;if(H.awake!==J.aw){jobb=null;return}let n=0;while(J.i<H.p.length&&n<JN){const p=H.p[J.i++];if(J.on){if(p.alive&&!p.c){pieceCol(p);n++}}else if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,false);p.c=null;n++}}if(J.i>=H.p.length){jobb=null;if(J.on)wake(H,true)}}
-function wake(H,on,mjuk){if(H.awake===on)return;H.awake=on;if(on){if(H.prox){world.removeCollider(H.prox,true);colMap.delete(H.ph);H.prox=null}for(const p of H.p)if(p.alive){if(!p.c)pieceCol(p);if(p.inn&&p.id<0)p.id=p.pool.add(p.pos,p.q,p.size,p.lp,p.col)}if(H.mk>=0){PO.mork.del(H.mk);H.mk=-1}}
+function wake(H,on,mjuk){if(H.awake===on)return;H.awake=on;if(on){if(H.prox){world.removeCollider(H.prox,true);colMap.delete(H.ph);H.prox=null}for(const p of H.p)if(p.alive){if(!p.c)pieceCol(p);if(p.inn&&p.id<0)p.id=p.pool.add(p.pos,p.q,p.size,p.off||p.lp,p.col)}if(H.mk>=0){PO.mork.del(H.mk);H.mk=-1}}
  else{if(!mjuk)for(const p of H.p)if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,false);p.c=null}if(H.core&&!H.hit){for(const p of H.p)if(p.inn&&p.id>=0){p.pool.del(p.id);p.id=-1}H.mk=PO.mork.add(H.core[0],H.yaw,H.core[1],V(),tC.setRGB(1,1,1))}prox(H)}}
 let wkT=0;function stepWake(all){if(all)jobb=null;else if(jobb){stepJobb();return}if(now<wkT&&!all)return;wkT=now+.1;let b=null,bd=15,sl=null;for(const H of structs){if(H.still||H.p.length<14)continue;if(H.touch){H.touch=false;H.keep=now+15}const D=Math.hypot(H.c.x-P.pos.x,H.c.z-P.pos.z)-H.r;if(!H.awake){if(all&&D<15)wake(H,true);else if(D<bd){b=H;bd=D}}else if(D>24&&!H.dirty&&now>(H.keep||0)){if(all)wake(H,false);else sl=sl||H}}if(b)jobb={H:b,on:true,aw:false,i:0};else if(sl){wake(sl,false,true);jobb={H:sl,on:false,aw:false,i:0}}}
 /* delen som ligger vid punkten p på en sovande byggnad */
 function pieceAt(H,p){const l=p.clone().sub(H.o).applyQuaternion(tQ.copy(H.yaw).invert());return H.p.find(k=>k.alive&&Math.abs(k.lp.x-l.x)<k.e.x+.03&&Math.abs(k.lp.y-l.y)<k.e.y+.03&&Math.abs(k.lp.z-l.z)<k.e.z+.03)}
 function blockPile(x,z,list,yaw=0,y=groundH(x,z)){const H=new Struct(x,z,yaw,y);for(const[m,p,s,g,o]of list)H.add(m,m,p,s,{ground:g,...o}).lvl=0;H.done();return H}
 
-const T=Math.PI/2;
+
 /* kyrka och torg i nordväst */
 house({x:-38,z:-34,w:16,d:10,fl:2,tint:'vit',yaw:0,pitch:1.05,big:1,seedDoor:0});
 house({x:-26.4,z:-34,w:6,d:6,fl:4,tint:'vit',roof:'spire',seedDoor:1});
@@ -208,7 +212,7 @@ const HP2=Math.PI;
  [-13.6,-43.8,0,2,4,'plaster','terra','svart','sadel',1,0],
  [18.5,-71.5,HP2,2,3,'plaster','gra','svart','sadel',0,1],[42,-71.5,HP2,2,4,'plaster','gul','rod','sadel',1,0],[-33,-71.5,HP2,2,3,'brick','tegel','svart','platt',0,0],
  [71.5,-28,T,2,3,'plaster','vit','rod','sadel',0,0],[71.5,24,T,2,4,'plaster','ockra','svart','sadel',0,1],[-71.5,-20,-T,2,3,'plaster','terra','koppar','sadel',0,0],[-71.5,30,-T,2,3,'plaster','gra','rod','platt',0,1]
-].forEach(([x,z,yaw,n,fl,mat,tint,plat,roof,shop,balc],i)=>{if(qi||i<13)cityHouse({x,z,yaw,n,fl,mat,tint,plat,shop:shop*(1+i%2),balc,roof:roof==='sadel'&&i%4===1?'mansard':roof,fh:[3,3.3,3,3.15][i%4],win:['sten','sten','funkis'][roof==='platt'?2:i%2],burs:!balc&&i%3===0?1:0,kupa:i%2,list:i%3?1:0})});
+].forEach(([x,z,yaw,n,fl,mat,tint,plat,roof,shop,balc],i)=>{if(qi||i<13)cityHouse({x,z,yaw,n,fl:fl+(qi&&i<12?1:0),mat,tint,plat,shop:shop*(1+i%2),balc,roof:roof==='sadel'&&i%4===1?'mansard':roof,fh:[3,3.3,3,3.15][i%4],win:['sten','sten','funkis'][roof==='platt'?2:i%2],burs:!balc&&i%3===0?1:0,kupa:i%2,list:i%3?1:0})});
 /* ── Nya stadsdelar ──
    rad() ställer hus vägg i vägg längs x eller z. En siffra i listan hoppar till det läget och lämnar en tvärgränd, som måste rymma minst en
    hel 2 m-ruta mellan udda kvartsmetrar för att soldaterna ska hitta igenom. Hus: [nl, nr, våningar, material, puts, plåt, tak, extra]. */
@@ -239,12 +243,15 @@ await new Promise(r=>setTimeout(r));
  for(const e of[-1,1])for(let i=0;i<19;i++){const u=e*(5.5+i*3);if(Math.abs(u)>62)continue;add(u,-61.25,3,w);add(-61.25,u,w,3);add(61.25,u,w,3);add(u,62,3,4)}
  W.c=V();W.r=100}
 /* Kajen: granitblock ner i vattnet med krönsten, avbrott för broar och båtramper */
-{const K=new Struct(0,0),g=col([.8,.77,.75]);K.flat=K.still=true;const A=(p,s,hp=3,m='concrete')=>K.add(m,m,p,s,{ground:true,hp,col:g}).lvl=0;
- for(const e of[-1,1])for(let i=-22;i<22;i++){const x=(i+.5)*3,z=71+e*6.45;if(Math.abs(x)<6.6||slip(x-1.4)||slip(x)||slip(x+1.4))continue;A(V(x,-2.35,z),V(3,4.5,1.1));A(V(x,.02,z),V(2.98,.3,1.24));if(i%3===0)A(V(x,.42,z),V(.3,.5,.3),2)}
+{const K=new Struct(0,0),g=col([1.35,1.3,1.26]);K.flat=K.still=true;const A=(p,s,hp=3,m='concrete')=>K.add(m,m==='concrete'?'granit':m,p,s,{ground:true,hp,col:g}).lvl=0,SMI=col([.09,.1,.1]);
+ for(const e of[-1,1])for(let i=-22;i<22;i++){const x=(i+.5)*3,z=71+e*6.45;if(Math.abs(x)<6.6||slip(x-1.4)||slip(x)||slip(x+1.4))continue;A(V(x,-2.35,z),V(3,4.5,1.1));A(V(x,.02,z),V(2.98,.3,1.24));if(i%3===0)K.add('metal','poll',V(x,.45,z),V(.42,.62,.42),{ground:true,hp:3,col:SMI}).lvl=0;
+  /* kajräcke i järn mellan pollarna */else for(const k of[-1,1])K.add('metal','smide',V(x+k*.74,.62,z-e*.1),V(1.48,.92,.05),{ground:true,hp:1.2,shape:3,col:SMI}).lvl=0}
  /* broar: vägbank med murade sidor, valv som mörk öppning och bröstvärn */
- const arch=new THREE.CircleGeometry(2.5,28,0,Math.PI),am=new THREE.MeshBasicMaterial({color:0x050605});
+ const arch=new THREE.CircleGeometry(2.5,28,0,Math.PI),am=new THREE.MeshBasicMaterial({color:0x050605}),ring=uvNoll(mergeGeometries([...Array(15)].map((_,i)=>{const a=(i+.5)/15*Math.PI,k=i===7?1.35:1;return new THREE.BoxGeometry(.62*k,.52,.34).rotateZ(a).translate(Math.cos(a)*(2.75+(k-1)*.3),Math.sin(a)*(2.75+(k-1)*.3),0).toNonIndexed()}))),rm=new THREE.MeshStandardMaterial({...TX.berg,color:0xd9d2ca});puv(ring,.33);
  for(const bx of[-130,0,130]){const zc=chanZ(bx),hw=chanW(bx)+(bx?3:.5),N=Math.ceil(hw*2/3),l=hw*2/N,y=landH(bx,zc);for(const e of[-1,1]){for(let i=0;i<N;i++){const z=zc-hw+(i+.5)*l;A(V(bx+e*5.25,y-2.4,z),V(.9,4.8,l));A(V(bx+e*5.3,y+.5,z),V(.4,1,l-.03),2);A(V(bx+e*5.3,y+1.04,z),V(.56,.1,l),2)}
-   const m=new THREE.Mesh(arch,am);m.position.set(bx+e*5.72,WATER-.6,zc);m.rotation.y=e*T;m.scale.y=.82;scene.add(m)}}
+   const m=new THREE.Mesh(arch,am);m.position.set(bx+e*5.72,WATER-.6,zc);m.rotation.y=e*T;m.scale.y=.82;scene.add(m);const rg=new THREE.Mesh(ring,rm);rg.position.copy(m.position);rg.rotation.y=m.rotation.y;rg.scale.y=.82;rg.castShadow=rg.receiveShadow=true;scene.add(rg);
+   /* järnräcke och lyktor på den mittersta bron, stålbågar med hängstag på de yttre */
+   if(bx){const B=new Struct(bx+e*5.3,zc,0,y+1.05),n=12,L=hw*2-1,st=col([.24,.36,.31]),Y=k=>.1+4.6*(1-(k*2/n-1)**2);for(let k=0;k<n;k++){const a=Y(k),b=Y(k+1),dz=L/n;B.add('metal','metal',V(0,(a+b)/2,-L/2+(k+.5)*dz),V(.42,.46,Math.hypot(dz,b-a)+.12),{hp:3,ground:k===0||k===n-1,col:st,q:new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-Math.atan2(b-a,dz))}).lvl=0;if(k)B.add('metal','metal',V(0,a/2,-L/2+k*dz),V(.12,a,.12),{hp:1.5,ground:true,col:st}).lvl=0}B.done()}}}
  K.c=V();K.r=200}
 /* trädgårdsmurar */
 for(const[x,z,n,yaw]of[[28,-28,5,0],[28,-24.5,3,T],[-28,28,4,T],[28,30,4,0],[-45,-14,5,0]]){const L=[];for(let i=0;i<n;i++){const a=(i-n/2+.5)*1.8,g=groundH(x+a*Math.cos(yaw),z-a*Math.sin(yaw))-groundH(x,z)-.12;for(let j=0;j<2;j++)L.push(['brick',V(a,.32+j*.62+g,0),V(1.8,.62,.32),j===0]);L.push(['concrete',V(a,1.29+g,0),V(1.8,.1,.46),0])}blockPile(x,z,L,yaw)}

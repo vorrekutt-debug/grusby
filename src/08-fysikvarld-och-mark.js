@@ -54,10 +54,10 @@ const gridB=new Uint16Array(200*200),gc=v=>clamp((v+GH)/2|0,0,199);
 for(let i=0;i<200;i++)for(let j=0;j<200;j++)if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*200+j]++;
 
 const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
-groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.gravel.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT}});
+groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.gravel.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float burn;attribute vec2 info;varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBu=burn;vI=info;vW=position;vH=position;vN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt;float kG,kV;
+ varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN;float kG,kV,kC;
  float rx(vec2 w){w=abs(w);float d=w.x;if(w.y<60.)d=min(d,abs(w.x-56.));if(w.y<134.)d=min(d,abs(w.x-130.));return d;}float pud;`)
  .replace('#include <map_fragment>',`
  vec2 w=vW.xz;float n=texture2D(nt,w*.031).r,n2=texture2D(nt,w*.13).g;vec2 rr=vec2(rx(w),rx(w.yx));float mw=max(abs(w.x),abs(w.y));float r=min(rr.x,rr.y);
@@ -80,8 +80,11 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  pud=smoothstep(.565,.6,texture2D(nt,w*.052+.37).r+(1.-vH.y*0.)*.0)*step(.985,vN.y)*(road*.95+kV*.9)*(1.-smoothstep(.1,.3,vBu));float damp=smoothstep(.5,.6,texture2D(nt,w*.052+.37).r)*(road+kV);c*=1.-.42*damp;c=mix(c,c*vec3(.3,.29,.27),pud);
  c=mix(c,vec3(.115,.085,.06)*(.5+n2*1.2),smoothstep(.35,.75,vBu+n2*.25-.1));c*=1.-.62*smoothstep(.02,.5,vBu+(n2-.5)*.2)*(1.-smoothstep(.55,1.,vBu)*.6);
  /* kullersten i gamla stan: förskjutna rader med mörka fogar */
- float cob=smoothstep(.35,.6,-vI.x)*(1.-road);{vec2 cq=w*vec2(4.6,6.2);cq.x+=.5*mod(floor(cq.y),2.);vec2 cf=abs(fract(cq)-.5);float ce=smoothstep(.5,.36,max(cf.x,cf.y)),ch=texture2D(nt,(floor(cq)+.5)*.113).r;
- vec3 cs=mix(vec3(.05,.047,.043),mix(vec3(.17,.165,.16),vec3(.25,.215,.185),ch)*(.65+.7*n2),ce);c=mix(c,cs,cob);kG*=1.-cob;kV*=1.-cob;pud*=1.-.6*cob;}
+ float torg=(1.-road)*smoothstep(-4.,-5.,max(w.x,w.y))*smoothstep(-51.,-50.,min(w.x,w.y));
+ float cob=max(smoothstep(.35,.6,-vI.x)*(1.-road),torg);{vec3 cs=texture2D(cA,w*.5).rgb*(.72+.6*n2);
+ /* Sergels torg: trekantsmönstret i ljus och mörk sten */
+ vec2 tq=(w+vec2(19.,13.))/2.4;float pl=step(max(abs(w.x+19.)*.8,abs(w.y+13.)),9.)*torg;float tri=step(fract(tq.y),1.-2.*abs(fract(tq.x+.5*floor(tq.y))-.5));cs=mix(cs,cs*mix(.42,1.75,tri),pl);
+ c=mix(c,cs,cob);kG*=1.-cob;kV*=1.-cob;pud*=1.-.45*cob;kC=cob;}
  /* granit: grårosa med sprickor, mossa och lavar på flackare ytor */
  float gk=clamp(max(vI.x*smoothstep(.35,.6,vI.x+(n-.5)*.7),smoothstep(.86,.76,vN.y)*step(4.8,r)*step(vI.y-.4,vH.y)),0.,1.)*(1.-road);
  float gn1=texture2D(nt,w*.09+vH.y*.05).r,gn2=texture2D(nt,w*.6).g,cr=smoothstep(.03,.0,abs(texture2D(nt,w*.045+vH.y*.02).r-.5));
@@ -91,8 +94,10 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  float wetk=smoothstep(-1.55,-1.95,vH.y);c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),wetk);
  diffuseColor.rgb*=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.25).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);')
- .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.25).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG)*2.-1.;
- mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=1.-pud*.985;normal=normalize(tb*vec3(gn.xy,gn.z));`)};
+ .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.25).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG);gn=mix(gn,texture2D(cN,vW.xz*.5).xyz,kC)*2.-1.;
+ mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=1.-pud*.985;normal=normalize(tb*vec3(gn.xy,gn.z));`)
+ /* alfakanalen bär hur mycket ytan speglar: blanka pölar, läses i 22 */
+ .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};
 const gg=new THREE.BufferGeometry(),gPos=new Float32Array((GN+1)**2*3),gNor=new Float32Array((GN+1)**2*3),gUv=new Float32Array((GN+1)**2*2);
 {const ix=new Uint32Array(GN*GN*6);let k=0;for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){const a=gi(i,j);gPos[a*3]=i-GH;gPos[a*3+1]=heights[a];gPos[a*3+2]=j-GH;gNor[a*3+1]=1;if(i<GN&&j<GN){const b=gi(i+1,j);ix.set([a,a+1,b,b,a+1,b+1],k);k+=6}}
  gg.setIndex(new THREE.BufferAttribute(ix,1));gg.setAttribute('position',new THREE.BufferAttribute(gPos,3));gg.setAttribute('normal',new THREE.BufferAttribute(gNor,3));gg.setAttribute('uv',new THREE.BufferAttribute(gUv,2));gg.setAttribute('burn',new THREE.BufferAttribute(burn,1));gg.setAttribute('info',new THREE.BufferAttribute(gInfo,2))}
@@ -122,10 +127,10 @@ const keepIn=p=>{const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
 {const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 /* Vattnet: Mälarvatten i strömmen, små vågor i normalen */
 const watU={value:0};
-{const g=new THREE.PlaneGeometry(GN-8,72,1,1).rotateX(-Math.PI/2).translate(0,WATER,78),m=new THREE.MeshStandardMaterial({color:0x1a2523,roughness:.07,metalness:.0,envMapIntensity:1.5});
+{const g=new THREE.PlaneGeometry(GN-8,72,1,1).rotateX(-Math.PI/2).translate(0,WATER,78),m=new THREE.MeshStandardMaterial({color:0x0e1b1e,roughness:.06,metalness:.0,envMapIntensity:1.5});
  m.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.uniforms.wt=watU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float wt;float wh(vec2 p){return texture2D(nt,p*.055+vec2(wt*.011,wt*.004)).r*1.3+texture2D(nt,p*.17+vec2(-wt*.013,wt*.019)).g*.45+texture2D(nt,p*.47+vec2(wt*.03,-wt*.021)).g*.12;}')
-  .replace('#include <normal_fragment_maps>','{vec2 p=vW.xz;float e=.12,h0=wh(p);float f=.32/(1.+length(vViewPosition)*.02);vec3 wn=normalize(vec3((h0-wh(p+vec2(e,0.)))/e*f,1.,(h0-wh(p+vec2(0.,e)))/e*f));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}')};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float wt;float wh(vec2 p){return texture2D(nt,p*.018+vec2(-wt*.004,wt*.006)).r*2.2+texture2D(nt,p*.055+vec2(wt*.011,wt*.004)).r*1.3+texture2D(nt,p*.17+vec2(-wt*.013,wt*.019)).g*.45+texture2D(nt,p*.47+vec2(wt*.03,-wt*.021)).g*.12;}')
+  .replace('#include <normal_fragment_maps>','{vec2 p=vW.xz;float e=.12,h0=wh(p);float f=.32/(1.+length(vViewPosition)*.02);vec3 wn=normalize(vec3((h0-wh(p+vec2(e,0.)))/e*f,1.,(h0-wh(p+vec2(0.,e)))/e*f));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}').replace('#include <dithering_fragment>','gl_FragColor.a=0.;')};
  const w=new THREE.Mesh(g,m);w.receiveShadow=true;scene.add(w)}
 /* Plask när något slår i ytan */
 function splash(p,k=1){for(let i=0;i<6+k*6;i++)puff({p:V(p.x,WATER+.05,p.z),v:V(R(-.9,.9)*k,R(1.5,5)*Math.sqrt(k),R(-.9,.9)*k),s0:.07*k,s1:R(.3,.7)*k,l:R(.35,.8),c:[.62,.66,.67],a:.5,g:9.8,dr:.6})}

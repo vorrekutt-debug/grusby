@@ -17,10 +17,10 @@ function starta(){if(NET.cli)NET.ev('redo');else if(warMode&&fas==='prep'&&!fall
 const spelare=()=>[...(P.dead?[]:[P]),...sols.filter(s=>s.pup&&!s.team&&!s.dead)];
 const crewN=()=>qi?3:2,postN=()=>qi?3:2;
 function vanSoldat(x,z){for(let i=0;i<20;i++){const X=x+R(-7,7),Zz=z+R(-7,7);if(gridB[gc(X)*200+gc(Zz)]||groundH(X,Zz)<WATER+.2)continue;const s=new Soldier(0,X,Zz);const m=sols.find(o=>!o.team&&!o.pup&&o!==s&&!o.mate&&o.pos.distanceTo(s.pos)<30);if(m){m.mate=s;s.mate=m}return s}return null}
-function nyttKrig(){for(const v of[...vehs]){for(const s of v.ombord)s.ride=null;v.remove()}for(const d of[...drones])d.bort();for(const s of[...sols])if(s.team&&!s.dead)s.die(V(),null);ko.length=0;for(const k of PUNKT){k.hall=100;k.tagen=false}wave=0;fas='prep';prepT=60;fallT=0;fyllForrad();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead}
+function nyttKrig(){for(const v of[...vehs]){for(const s of v.ombord)s.ride=null;v.remove()}for(const d of[...drones])d.bort();for(const s of[...sols])if(s.team&&!s.dead)s.die(V(),null);ko.length=0;for(const k of PUNKT){k.hall=100;k.tagen=false}wave=0;fas='prep';prepT=60;stepWar.st=false;fallT=0;fyllForrad();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead}
 for(const k of PUNKT){k.hall=100;k.tagen=false}
 /* Nyckelpunkterna: fler anfallare än försvarare inne i ringen gör att punkten faller, försvarare utan fiender tar tillbaka den */
-function stepPunkt(dt){for(const k of PUNKT){let a=0,d=0;const inne=(p,r)=>Math.hypot(p.x-k.x,p.z-k.z)<r;for(const s of sols)if(!s.dead&&!s.ride&&inne(s.pos,k.r))s.team?a++:d++;for(const v of vehs)if(v.aktiv&&v.ty!=='bat'&&inne(v.pos,k.r+3))a+=2;if(!P.dead&&inne(P.pos,k.r))d+=2;
+function stepPunkt(dt){for(const k of PUNKT){let a=0,d=0;const inne=(p,r)=>Math.hypot(p.x-k.x,p.z-k.z)<r;for(const s of sols)if(!s.dead&&!s.ride&&inne(s.pos,k.r))s.team?a++:d++;for(const v of vehs)if(v.aktiv&&v.ty!=='bat'&&inne(v.pos,k.r+3))v.team?a+=2:d++;if(!P.dead&&inne(P.pos,k.r))d+=2;
   k.a=a;k.d=d;const h=k.hall;if(a>d)k.hall-=Math.min(7,(a-d)*1.5)*dt;else if(!a&&(d||!k.tagen))k.hall+=(d?7:2.5)*dt;k.hall=clamp(k.hall,0,100);
   if(k.hall<=0&&!k.tagen){k.tagen=true;feed(k.namn+' har fallit');note(k.namn+' har fallit',3500);snd.radio();NET.ev('txt',k.namn+' har fallit')}else if(k.tagen&&k.hall>=60){k.tagen=false;feed(k.namn+' återtagen',true);snd.radio();NET.ev('txt',k.namn+' återtagen')}
   else if(h>=70&&k.hall<70&&!k.tagen){note(k.namn+' är under anfall',2500);NET.ev('txt',k.namn+' är under anfall')}}
@@ -33,9 +33,9 @@ function stepWar(dt){for(const s of[...sols])if(!s.dead&&!s.pup)s.step(dt);stepS
  if(grupp.length<crewN()&&now>(stepWar.a||0)&&slots.length>8&&!P.tank&&!P.dead){stepWar.a=now+(wave?18:0);const s=vanSoldat(P.pos.x+(wave?Math.sin(P.yaw)*14:0),P.pos.z+(wave?Math.cos(P.yaw)*14:0));if(s)s.yaw=P.yaw}
  if(now>(stepWar.p||0)&&slots.length>8){stepWar.p=now+(fas==='prep'?.4:16);const i=post.findIndex((n,i)=>n<postN()&&!PUNKT[i].tagen);if(i>=0){const k=PUNKT[i],s=vanSoldat(k.x,k.z);if(s){s.post=k;s.off=V(R(-k.r,k.r)*.6,0,R(-k.r,k.r)*.6);if(post[i]===0)s.at=3;s.yaw=Math.PI}}}
  stepPunkt(dt);
- if(fas==='prep'){if(!fallT)prepT-=dt;if(prepT<=0)spawnWave()}
+ if(fas==='prep'){if(!stepWar.st){stepWar.st=true;stallStod()}if(!fallT)prepT-=dt;if(prepT<=0)spawnWave()}
  else{if(ko.length&&now>=ko[0][0]&&(slots.length>ko[0][1]+3&&foes+ko[0][1]<=FOEMAX+4||!ko[0][1])){const k=ko.shift();k[2]();if(ko.length)ko[0][0]=Math.max(ko[0][0],now+1.5)}
-  const aktiv=vehs.some(v=>v.aktiv||v.ombord.length);if(!ko.length&&!foes&&!aktiv){fas='prep';prepT=60;fyllForrad();for(const d of[...drones])d.born=-99;note('Våg '+wave+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio();NET.ev('klart',wave)}
+  const aktiv=vehs.some(v=>v.team&&(v.aktiv||v.ombord.length));if(!ko.length&&!foes&&!aktiv){fas='prep';prepT=60;stepWar.st=false;fyllForrad();for(const d of[...drones])d.born=-99;note('Våg '+wave+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio();NET.ev('klart',wave)}
   else if(!ko.length&&foes<3&&now>(stepWar.h||0)){stepWar.h=now+7;const L=spelare();for(const s of sols)if(s.team&&!s.tg&&!s.dead&&!s.ride&&L.length){const p=L[Math.random()*L.length|0].pos;s.goal=null;s.lk=p.clone();s.goto(p,true);s.st='adv';s.t=now+7}}}
  /* spanade fiender syns på kartan */
  if(now>(stepWar.k||0)){stepWar.k=now+.5;for(const s of sols)if(!s.team&&s.tg&&s.tg.team)s.tg.sedd=now;const E=camEye(),d=aimDir();for(const o of[...sols,...vehs])if(o.team&&!o.dead&&!(now-(o.sedd||-9)<3)){const p=o.eye(),v=p.clone().sub(E),L=v.length();if(L<170&&v.dot(d)>L*.8&&clearLine(E,p,pBody,o))o.sedd=now}}
