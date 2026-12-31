@@ -85,7 +85,7 @@ function house({x,z,y=groundH(x,z)-.02,w=12,d=8,fl=2,mat='plaster',tint='gul',ya
   H.add('roof','roof',V(0,top+rise+.2,0),V(w+.8,.12,.4)).lvl=fl+1;
   if(!big){const cxx=w*.22*(seedDoor%2?1:-1);H.add('brick','brick',V(cxx,top+rise*.75+.7,d*.13),V(.9,rise*.5+1.4,.7),{hp:1.5}).lvl=fl+1}}
  else if(roof==='spire'){H.add('concrete','concrete',V(0,top+.15,0),V(w+.7,.3,d+.7)).lvl=fl;H.add('roof','roofP',V(0,top+.3+w*1.05,0),V(w+.5,w*2.1,d+.5),{shape:2,col:col([.45,.62,.55]),hp:3}).lvl=fl+1}
- H.done();return H}
+ if(!big)furnOpen(H,w-.6,d-.6,Math.min(fl,2),3,.25);H.done();return H}
 /* ── Stadshus i skandinavisk stenstadsstil ──
    Bärande fasader, hjärtväggar kring trapphallen, bjälklag i paneler och trappor i två lopp. Allt är delar i samma bärighetsgraf,
    så ett skott genom en hjärtvägg kan fälla bjälklaget ovanför. Porten sitter i sida -z, gården ligger åt +z.
@@ -127,7 +127,6 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
    B(-iz,-3.3,0,wh);B(-3.3,-2.2,2.15,wh);B(-2.2,0,0,wh);B(0,2.4,0,wh);B(2.4,iz,0,wh);
    /* tvärvägg med dörröppning mellan rum åt gatan och rum åt gården */
    const x0=HALL+ti,Lr=ix-x0,X=(a,b,ya,yb)=>A('plaster',V(hx+e*(x0+(a+b)/2),y+(ya+yb)/2,0),V(b-a,yb-ya,ti),s,{col:IN,hp:1.6,light:.38,...I});X(0,.5,0,wh);X(.5,1.6,2.15,wh);if(ne>1){const m=(1.6+Lr)/2;X(1.6,m,0,wh);X(m,Lr,0,wh)}else X(1.6,Lr,0,wh);
-   if(qi&&rnd()<.75){const f=ne<2||rnd()<.5;A('wood',f?V(hx+e*(ix-.3),y+.95,rnd(1.2,iz-1.5)):V(hx+e*(ix-1.9),y+.38,-iz+rnd(1.6,2.6)),f?V(.45,1.9,1.1):V(1.5,.76,.8),s+.2,{hp:.6,col:col([.8,.72,.62]),...I})}
    /* bjälklag över rummen */
    const fw=(ix-HALL)/ne;for(let i=0;i<ne;i++)for(let j=0;j<4;j++)A('wood',V(hx+e*(HALL+(i+.5)*fw),y+FH-.1,-iz+(j+.5)*iz/2),V(fw,.2,iz/2),s+.5,{hp:1.6,...tk})}
   const z0=.9,hole=s<lifts;/* hallens bjälklag, öppet över trappan */
@@ -160,7 +159,7 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
  /* brandstege på gårdssidan, från marken till en meter över takfoten */
  if(stege){const sx=hx+(nr?1:-1)*1.32,g=wp(sx,d/2+.9),gl=groundH(g.x,g.z)-H.o.y,ht=top+1-gl,N=Math.round(ht/FH),pcs=[];for(let i=0;i<N;i++)pcs.push(H.add('metal','stege',V(sx,gl+(i+.5)*ht/N,d/2+.26),V(.5,ht/N,.5),{hp:2,col:col([.3,.31,.32])}));pcs.forEach((p,i)=>p.lvl=clamp(Math.floor((p.lp.y-y0)/FH),0,fl-1));
   LAD.push({H,pcs,p:wp(sx,d/2+.93),n:V(0,0,1).applyQuaternion(H.yaw),y0:H.o.y+gl,y1:H.o.y+top+(roof==='platt'?.95:.15),ht:ht/N})}
- H.done();H.N={hx,nl,nr,d,iz,fl,FH,y0,lifts,roof,door,w};HUS.push(H);H.core=[V(0,(y0+top)/2,0).add(H.o),V(Math.max(.5,w-2*t-2.6),top-y0-.3,d-2*t-2.7)];H.mk=PO.mork.add(H.core[0],H.yaw,H.core[1],V(),W3);H.prox=null;prox(H);return H}
+ H.done();H.N={hx,nl,nr,d,iz,fl,FH,y0,lifts,roof,door,w,shop};furnCity(H);HUS.push(H);H.core=[V(0,(y0+top)/2,0).add(H.o),V(Math.max(.5,w-2*t-2.6),top-y0-.3,d-2*t-2.7)];H.mk=PO.mork.add(H.core[0],H.yaw,H.core[1],V(),W3);H.prox=null;prox(H);return H}
 /* ── Sovande byggnader ──
    Fysikstegets kostnad växer med antalet kolliderare. Byggnader långt från spelaren sover därför med ett enda triangelnät (kind 'hus')
    som har samma form som delarna, hål och fönster inräknade. Inredningen ritas bara i vakna eller skadade hus. */

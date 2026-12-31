@@ -11,7 +11,7 @@ function boomFx(p,r){const k=r/6,n=Math.round(10+r*2.2);
 function explode(p,r,pow,o={}){
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));
  const gh=groundH(p.x,p.z);if(p.y-gh<r*.28&&!o.car){crater(p,Math.max(1.3,r*.36),r*.13);burnGrass(p,r*.62)}else if(o.car)burnGrass(p,r*.4);
- blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.blast(p,pow,1-Math.max(0,L)/(r*.6))}
+ blastAir(p,r,pow);noise(p,55+r*9,o.by===null?{team:1}:P);if(o.by!==null)lastShot=now;blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.blast(p,pow,1-Math.max(0,L)/(r*.6))}
  if(!o.car&&p.y>groundH(p.x,p.z)-1){/* splitter: egna projektiler med samma ballistik som kulorna */const n=Math.min(40,Math.round((qi?4:2.2)*r)),by=o.by===undefined?P:o.by;for(let i=0;i<n;i++){const a=(i+Math.random())/n*6.283,e=R(.02,.75),d=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));fireBullet(V(p.x+d.x*.25,p.y+.25,p.z+d.z*.25),d,15,null,by,AMMO.splitter);const b=shots[shots.length-1];b.l=.35;b.v.multiplyScalar(R(.55,1.1))}}
  if(typeof charges!=='undefined')for(const c of charges)if(!c.fired&&c.e.some(e=>e.p.distanceTo(p)<r*.42))detonate(c,R(.02,.09));
  let budget=o.small?16:r>10?70:34;const vp=Math.min(pow,260);blastBaked(p,r*.8);
