@@ -60,7 +60,7 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  for(let a=0;a<UN;a+=S0)for(let b=0;b<UN;b+=S0){const ix=[];let lo=99,hi=-99;for(let i=a;i<a+S0;i++)for(let j=b;j<b+S0;j++){const x=i*UC-UH+4,z=j*UC-UH+4;if(Math.abs(x)<GH&&Math.abs(z)<GH)continue;const q0=ui(i,j),r=ui(i+1,j),m=Math.max(UT[q0],UT[r],UT[q0+1],UT[r+1]);if(m<-6)continue;lo=Math.min(lo,UT[q0]);hi=Math.max(hi,m);ix.push(q0,q0+1,r,r,q0+1,r+1)}if(!ix.length)continue;
   const g=new THREE.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(ix);const cx=(a+S0/2)*UC-UH,cz=(b+S0/2)*UC-UH;g.boundingSphere=new THREE.Sphere(V(cx,(lo+hi)/2,cz),S0*UC*.72+(hi-lo)/2);const m=new THREE.Mesh(g,uteM);m.receiveShadow=true;scene.add(m);UTR.push({m,x:cx,z:cz,r:1500})}
  const c=world.createCollider(RAPIER.ColliderDesc.heightfield(UN,UN,UT,{x:UN*UC,y:1,z:UN*UC}).setTranslation(UN*UC/2-UH,0,UN*UC/2-UH).setFriction(.95));grH.add(c.handle)}
-{const w=new THREE.Mesh(mergeGeometries(VATT.map(([a,b,c,d])=>new THREE.PlaneGeometry(c-a,d-b).rotateX(-T).translate((a+c)/2,WATER,(b+d)/2))),watMat);w.receiveShadow=true;scene.add(w)}
+/* vattnet ritas i 08-fysikvarld */
 
 /* ── Fasader ──
    Husen är lådor i världens axlar. Fönster, nischer, butiker och listverk räknas fram i shadern, i meter. */
@@ -176,7 +176,8 @@ const BROAR=[
   const mid=(b.a+b.b)/2,x=b.ax?mid:b.p,z=b.ax?b.p:mid;for(const[l,mt]of[[A,deckM],[B,betM]]){const m=mesh(l,mt);scene.add(m);UTR.push({m,x,z,r:1500})}}}
 
 /* ── Kajer: granitmur längs alla raka stränder ── */
-{const L=[],tex=[],kaj=(x0,z0,x1,z1,ut)=>{/* ut: riktning mot vattnet */const len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(len/48)),lz=x0===x1;for(let i=0;i<n;i++){const a=(i+.5)/n,x=lerp(x0,x1,a)+ut[0]*1.75,z=lerp(z0,z1,a)+ut[1]*1.75,l=len/n,g=puv(new THREE.BoxGeometry(lz?3.7:l,7,lz?l:3.7),.25);g.translate(x,UK+.06-3.5,z);L.push(g);ufA(x,UK+.06-3.5,z,lz?1.85:l/2,3.5,lz?l/2:1.85);for(let j=0;j<3;j++){const t=(j+.5)/3-.5;tex.push(part(cyl(.16,.55,10,.2),0x1c1d1e,x+(lz?ut[0]*1.2:t*l),UK+.3,z+(lz?t*l:ut[1]*1.2)))}}};
+/* kajkanter: [x, z, riktning mot vattnet] */const KAJS=[];
+{const L=[],tex=[],kaj=(x0,z0,x1,z1,ut)=>{/* ut: riktning mot vattnet */const len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(len/48)),lz=x0===x1;for(let i=0;i<n;i++){const a=(i+.5)/n,x=lerp(x0,x1,a)+ut[0]*1.75,z=lerp(z0,z1,a)+ut[1]*1.75,l=len/n,g=puv(new THREE.BoxGeometry(lz?3.7:l,7,lz?l:3.7),.25);g.translate(x,UK+.06-3.5,z);L.push(g);ufA(x,UK+.06-3.5,z,lz?1.85:l/2,3.5,lz?l/2:1.85);/* stege ner i vattnet, så att den som fallit i kommer upp */{const X=x+ut[0]*2.2,Z=z+ut[1]*2.2;KAJS.push([x+ut[0]*1.85,z+ut[1]*1.85,...ut]);for(const s of[-.24,.24])tex.push(part(cyl(.025,4.6,8),0xb8902a,x+ut[0]*2+(lz?0:s),UK-2,z+ut[1]*2+(lz?s:0)));for(let q=0;q<13;q++)tex.push(part(box(lz?.03:.48,.03,lz?.48:.03),0xb8902a,x+ut[0]*2,UK-4.1+q*.33,z+ut[1]*2));LAD.push({p:V(X+ut[0]*.16,0,Z+ut[1]*.16),n:V(ut[0],0,ut[1]),y0:-3.6,y1:UK+.1,ht:9,pcs:[{alive:true}]})}for(let j=0;j<3;j++){const t=(j+.5)/3-.5;tex.push(part(cyl(.16,.55,10,.2),0x1c1d1e,x+(lz?ut[0]*1.2:t*l),UK+.3,z+(lz?t*l:ut[1]*1.2)))}}};
  kaj(-2044,340,332,340,[0,1]);kaj(332,60,332,340,[1,0]);kaj(332,60,2044,60,[0,1]);kaj(-1004,708,900,708,[0,-1]);kaj(-1004,708,-1004,1556,[-1,0]);kaj(900,708,900,1556,[1,0]);kaj(-1004,1556,900,1556,[0,1]);kaj(-2044,1764,2044,1764,[0,-1]);
  const m=mesh(L,new THREE.MeshStandardMaterial({...TX.granit}));scene.add(m);const p=mesh(tex,M.metal);p.castShadow=false;scene.add(p);UTR.push({m:p,x:0,z:700,r:9999})}
 

@@ -146,13 +146,42 @@ rebuildGround();
 /* Gränsen sköts med keepIn() i stället för väggar: kolliderare längs hela kanten gjorde fysiksteget dubbelt så dyrt */
 const keepIn=(p,ute)=>{const m=ute?2034:GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
 {const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
-/* Vattnet: Mälarvatten i strömmen, små vågor i normalen */
-const watU={value:0},vatU={value:0};let watMat;
-{const g=mergeGeometries([[GN-8,72,0,78],[64,300,-200,-108]].map(a=>new THREE.PlaneGeometry(a[0],a[1],1,1).rotateX(-Math.PI/2).translate(a[2],WATER,a[3]))),m=new THREE.MeshStandardMaterial({color:0x0e1b1e,roughness:.06,metalness:.0,envMapIntensity:1.5});
- m.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.uniforms.wt=watU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float wt;float wh(vec2 p){return texture2D(nt,p*.018+vec2(-wt*.004,wt*.006)).r*2.2+texture2D(nt,p*.055+vec2(wt*.011,wt*.004)).r*1.3+texture2D(nt,p*.17+vec2(-wt*.013,wt*.019)).g*.45+texture2D(nt,p*.47+vec2(wt*.03,-wt*.021)).g*.12;}')
-  .replace('#include <normal_fragment_maps>','{vec2 p=vW.xz;float e=.12,h0=wh(p);float f=.32/(1.+length(vViewPosition)*.02);vec3 wn=normalize(vec3((h0-wh(p+vec2(e,0.)))/e*f,1.,(h0-wh(p+vec2(0.,e)))/e*f));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}').replace('#include <dithering_fragment>','gl_FragColor.a=0.;')};
- watMat=m;const w=new THREE.Mesh(g,m);w.receiveShadow=true;scene.add(w)}
+/* ── Vattnet ──
+   Gerstnervågor i fem längder. Samma vågor räknas i skuggaren och i vag(x, z), så att båtar och simmare följer ytan som syns.
+   Ytan ritas av ett cirkelrunt nät kring kameran, tätast närmast. Strömmen i kärnan är smal och har lägre vågor än fjärdarna. */
+const watU={value:0},vatU={value:0},vagK={value:1},hYt={value:null},hKa={value:null};let watMat,watMesh;
+const VLG=[[19,.17,.35,.94],[11.5,.11,-.5,.87],[7.1,.07,.8,.6],[4.4,.042,-.94,.34],[2.7,.024,.1,-1]].map(([L,a,x,z])=>{const k=6.28318/L,l=Math.hypot(x,z);return{k,a,x:x/l,z:z/l,w:Math.sqrt(9.81*k)}});
+const vagA=(x,z)=>vagK.value*lerp(.24,1,sstep(300,370,Math.max(Math.abs(x),Math.abs(z))));
+/* vattenytans höjd just nu */
+function vag(x,z){const A=vagA(x,z);let y=0;for(const v of VLG)y+=v.a*Math.sin(v.k*(v.x*x+v.z*z)-v.w*watU.value);return WATER+y*A}
+{const N=112,S=168,p=[],ix=[],rr=[0];for(let i=1;i<N;i++)rr.push(.7*(Math.pow(1.0725,i)-1)/.0725*.62);for(let i=0;i<N;i++)for(let j=0;j<=S;j++){const a=j/S*6.28318;p.push(Math.cos(a)*rr[i],0,Math.sin(a)*rr[i])}for(let i=0;i<N-1;i++)for(let j=0;j<S;j++){const a=i*(S+1)+j,b=a+S+1;ix.push(a,a+1,b,b,a+1,b+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setIndex(ix);
+ const m=watMat=new THREE.MeshStandardMaterial({color:0x0e1b1e,roughness:.06,metalness:0,envMapIntensity:1.5,side:THREE.DoubleSide}),f=v=>v.toFixed(4);
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nt:{value:noiseT},wt:watU,vk:vagK,hYt,hKa});
+  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
+  varying vec3 vW,vWN;varying float vKam;uniform float wt,vk;`).replace('#include <begin_vertex>',`vec3 transformed=position;vec2 wp=(modelMatrix*vec4(position,1.)).xz;float rd=length(position.xz),AM=vk*mix(.24,1.,smoothstep(300.,370.,max(abs(wp.x),abs(wp.y))));vec3 dp=vec3(0.);vec2 dn=vec2(0.);float kam=0.;
+  ${VLG.map(v=>`{vec2 D=vec2(${f(v.x)},${f(v.z)});float A=${f(v.a)}*AM*(1.-smoothstep(${f(6.28318/v.k*9)},${f(6.28318/v.k*24)},rd)),ph=${f(v.k)}*dot(D,wp)-${f(v.w)}*wt,S=sin(ph),C=cos(ph);dp+=vec3(-D.x*C*A*.5,A*S,-D.y*C*A*.5);dn-=D*${f(v.k)}*A*C;kam+=A*S;}`).join('')}
+  transformed+=dp;vW=vec3(wp.x,(modelMatrix*vec4(transformed,1.)).y,wp.y);vWN=vec3(dn.x,1.,dn.y);vKam=kam/max(AM,.05);`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+  varying vec3 vW,vWN;varying float vKam;uniform sampler2D nt,hYt,hKa;uniform float wt,vk;float skum;
+  float wh(vec2 p){return texture2D(nt,p*.018+vec2(-wt*.004,wt*.006)).r*2.2+texture2D(nt,p*.055+vec2(wt*.011,wt*.004)).r*1.3+texture2D(nt,p*.17+vec2(-wt*.013,wt*.019)).g*.45+texture2D(nt,p*.47+vec2(wt*.03,-wt*.021)).g*.12;}
+  float rk(vec2 p,float a,float b,float c,float d){return max(max(a-p.x,p.x-c),max(b-p.y,p.y-d));}
+  /* botten: höjdkartan i kärnan (1 m) och utanför (8 m) */
+  float bot(vec2 p){return max(abs(p.x),abs(p.y))<299.?texture2D(hKa,(p.yx+300.5)/601.).r:texture2D(hYt,((p.yx+2044.)/8.+.5)/513.).r;}`)
+  .replace('#include <map_fragment>',`{vec2 p=vW.xz;float d=min(rk(p,-296.,42.,296.,114.),rk(p,-232.,-258.,-168.,42.));
+  ${VATT.map(r=>`d=min(d,rk(p,${r.map(v=>v.toFixed(1)).join()}));`).join('')}if(d>0.)discard;
+  float h=bot(p),djup=${WATER.toFixed(1)}-h,n1=texture2D(nt,p*.11+vec2(wt*.02,-wt*.013)).r,n2=texture2D(nt,p*.43-vec2(wt*.031,wt*.017)).g;
+  /* skum: mot kajkant och strand i takt med dyningen, och på de högsta kammarna */
+  float sl=smoothstep(2.1+.7*sin(wt*1.1+p.x*.13+p.y*.17),.1,djup)*smoothstep(.36,.62,n1*.6+n2*.5);
+  float km=smoothstep(.19,.34,vKam+(n1-.5)*.16)*smoothstep(.5,.72,n2+.12*vk)*smoothstep(.5,1.,vk);
+  skum=clamp(sl*.9+km*.75,0.,1.)*(1.-smoothstep(160.,420.,length(vViewPosition)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.062,.042),smoothstep(2.6,.2,djup)*.7)+vec3(.0,.016,.014)*smoothstep(-.1,.35,vKam);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.66),skum);}`)
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.85,skum);')
+  .replace('#include <normal_fragment_maps>','{vec2 p=vW.xz;float e=.12,h0=wh(p);float f=.3/(1.+length(vViewPosition)*.02);vec3 wn=normalize(vec3(vWN.x+(h0-wh(p+vec2(e,0.)))/e*f,1.,vWN.z+(h0-wh(p+vec2(0.,e)))/e*f));normal=normalize((viewMatrix*vec4(wn,0.)).xyz)*(gl_FrontFacing?1.:-1.);}')
+  .replace('#include <dithering_fragment>','gl_FragColor.a=skum*.8;')};
+ watMesh=new THREE.Mesh(g,m);watMesh.position.y=WATER;watMesh.receiveShadow=true;watMesh.frustumCulled=false;scene.add(watMesh)}
+const hoTex=(H,n)=>{const d=new Uint16Array(n*n);for(let i=0;i<n*n;i++)d[i]=THREE.DataUtils.toHalfFloat(H[i]);const t=new THREE.DataTexture(d,n,n,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
+hKa.value=hoTex(heights,GN+1);
 /* Plask när något slår i ytan */
 function splash(p,k=1){for(let i=0;i<6+k*6;i++)puff({p:V(p.x,WATER+.05,p.z),v:V(R(-.9,.9)*k,R(1.5,5)*Math.sqrt(k),R(-.9,.9)*k),s0:.07*k,s1:R(.3,.7)*k,l:R(.35,.8),c:[.62,.66,.67],a:.5,g:9.8,dr:.6})}
 

@@ -78,7 +78,7 @@ function stepTom(o,dt){const to=o.t.clone().sub(o.p),hd=Math.hypot(to.x,to.z);le
 let pipHold=0;
 let seenF=true;
 function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}
-function useW(dt){const w=W[P.cur];if(P.dead||P.lad||P.man||P.band||P.rbs||P.bar||KIK.on)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.mg();if(keys.Space)t.shoot();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;if(w.t==='bolt'&&w.tom)repetera();if(w.pump){w.bt=now;snd.pump(0)}hudW()}
+function useW(dt){const w=W[P.cur];if(P.dead||P.sim||P.lad||P.man||P.band||P.rbs||P.bar||KIK.on)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.mg();if(keys.Space)t.shoot();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;if(w.t==='bolt'&&w.tom)repetera();if(w.pump){w.bt=now;snd.pump(0)}hudW()}
  if(w.bt&&now-w.bt>(w.pump?.62:1.2)){w.bt=0;w.open=false;if(w.rq)reload()}
  for(const x of W)if(x.t==='nade'&&x.mag<x.max&&now>(x.reg||0)){x.mag++;x.reg=now+7;hudW()}
  if(w.t==='nade'&&firing)charge=Math.min(1,charge+dt*1.3);
