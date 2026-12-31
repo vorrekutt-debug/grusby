@@ -1,21 +1,26 @@
 /* ───────────── Byggnader: delar + bärighetsgraf ───────────── */
+/* Dörrar: en del i husets bärighetsgraf som kan vridas kring gångjärnet eller skjutas i sidled. Rörelsen sköts i 16-dorrar.
+   x,y,z: gångjärn vid golvet, a: bladets riktning när dörren är stängd, las: låst, skjut: skjutgrind (löper längs bladet) */
+const DORR=[];
+function dorr(H,x,y,z,a,w,h,o={}){const D={H,x,y,z,a0:a,w,h,a:0,mal:0,v:0,las:!!o.las,las0:!!o.las,skjut:o.skjut||0,i:DORR.length,hogg:0};const c=Math.cos(a),s=-Math.sin(a);
+ D.pc=H.add(o.mat||'wood',o.pool||'dorr',V(x+c*w/2,y+h/2,z+s*w/2),V(w,h,o.th||.06),{q:new THREE.Quaternion().setFromAxisAngle(YAW,a),hp:o.hp||2.4,col:o.col,dorr:D,inn:o.inn});D.pc.lvl=o.lvl||0;DORR.push(D);return D}
 const HP={plaster:120,brick:160,planks:75,roof:60,wood:70,concrete:260,paving:200,metal:200,white:30,glass:1,sand:85,corr:55};
 const YAW=new THREE.Vector3(0,1,0);
-function gridAdd(p,d){const g=p.gr;if(!g)return;for(let i=g[0];i<=g[1];i++)for(let j=g[2];j<=g[3];j++)gridB[i*200+j]+=d}
-function pieceCol(p){p.c=world.createCollider(shapeDesc(p).setTranslation(p.pos.x,p.pos.y,p.pos.z).setRotation(p.q).setFriction(.8));colMap.set(p.c.handle,p)}
+function gridAdd(p,d){const g=p.gr;if(!g)return;for(let i=g[0];i<=g[1];i++)for(let j=g[2];j<=g[3];j++)gridB[i*GB+j]+=d}
+function pieceCol(p){p.c=world.createCollider(shapeDesc(p).setTranslation(p.pos.x,p.pos.y,p.pos.z).setRotation(p.q).setFriction(.8));if(p.dorr)p.c.setCollisionGroups((32<<16)|0xffff);colMap.set(p.c.handle,p)}
 class Struct{
  constructor(x,z,yaw=0,y=0){this.o=V(x,y,z);this.yaw=new THREE.Quaternion().setFromAxisAngle(YAW,yaw);this.p=[];this.dirty=false;this.awake=true;this.st=[];this.nid=structs.length;this.nn=0;structs.push(this)}
  add(mat,pool,p,s,o={}){const pc={kind:'piece',s:this,mat,pool:PO[pool],lp:p,size:s,q:o.q?this.yaw.clone().multiply(o.q):this.yaw,pos:p.clone().applyQuaternion(this.yaw).add(this.o),col:o.col||new THREE.Color(1,1,1),hp:HP[mat]*(o.hp||1)*clamp(s.x*s.y*s.z/.7,.35,1.6),ground:!!o.ground,shape:o.shape||0,fl:o.fl??-1,light:o.light||1,links:[],alive:true,nid:this.nn++};
   const e=V(s.x/2,s.y/2,s.z/2);if(o.q){const m=new THREE.Matrix4().makeRotationFromQuaternion(o.q).elements;e.set(Math.abs(m[0])*s.x/2+Math.abs(m[4])*s.y/2+Math.abs(m[8])*s.z/2,Math.abs(m[1])*s.x/2+Math.abs(m[5])*s.y/2+Math.abs(m[9])*s.z/2,Math.abs(m[2])*s.x/2+Math.abs(m[6])*s.y/2+Math.abs(m[10])*s.z/2)}pc.e=e;
   pc.inn=!!o.inn;pc.id=pc.inn&&!this.awake?-1:pc.pool.add(pc.pos,pc.q,s,pc.off=o.off||p,pc.col);
-  if(this.awake)pieceCol(pc);this.p.push(pc);const yb=pc.lp.y-e.y,yt=pc.lp.y+e.y;if(o.grid||yb<1.2&&yt>.62){const c=Math.abs(1-2*(this.yaw.y**2)),sn=Math.abs(2*this.yaw.w*this.yaw.y),ex=e.x*c+e.z*sn+.25,ez=e.x*sn+e.z*c+.25;pc.gr=[gc(pc.pos.x-ex),gc(pc.pos.x+ex),gc(pc.pos.z-ez),gc(pc.pos.z+ez)];gridAdd(pc,1)}return pc}
+  if(this.awake)pieceCol(pc);this.p.push(pc);pc.dorr=o.dorr;const yb=pc.lp.y-e.y,yt=pc.lp.y+e.y;if(!o.dorr&&(o.grid||yb<1.2&&yt>.62)){const c=Math.abs(1-2*(this.yaw.y**2)),sn=Math.abs(2*this.yaw.w*this.yaw.y),ex=e.x*c+e.z*sn+.25,ez=e.x*sn+e.z*c+.25;pc.gr=[gc(pc.pos.x-ex),gc(pc.pos.x+ex),gc(pc.pos.z-ez),gc(pc.pos.z+ez)];gridAdd(pc,1)}return pc}
  done(){const P=this.p,E=.07;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(Math.abs(a.lp.x-b.lp.x)<a.e.x+b.e.x+E&&Math.abs(a.lp.y-b.lp.y)<a.e.y+b.e.y+E&&Math.abs(a.lp.z-b.lp.z)<a.e.z+b.e.z+E){a.links.push(b);b.links.push(a)}}
   const c=V();for(const p of P){c.add(p.pos);if(p.fl>=0)this.st[p.fl]=(this.st[p.fl]||0)+1}this.c=c.divideScalar(P.length);this.r=Math.max(...P.map(p=>p.pos.distanceTo(this.c)))+1.5}
  /* Lastvägar från grunden: det som saknar väg till marken, eller kragar ut för långt, faller. En våning som tappat >60 % av väggarna ger vika. */
  check(quiet){this.dirty=false;if(NET.cli&&!quiet){this.p=this.p.filter(p=>p.alive);return}const n=this.st.map(()=>0);for(const p of this.p)if(p.alive&&p.fl>=0)n[p.fl]++;let weak=99;this.st.forEach((t,i)=>{if(t&&n[i]/t<(this.wk||.42))weak=Math.min(weak,i)});
   for(const p of this.p)p.ok=false;/* Kostnad = utkragning: 0 rakt upp från bärande del, +1 per steg i sidled, +1,5 hängande. Över SPAN brister det. */
   const SPAN=3.2,Qe=[];for(const p of this.p){p.k=9;if(p.alive&&p.ground){p.k=0;p.ok=true;Qe.push(p)}}
-  for(let h=0;h<Qe.length;h++){const p=Qe[h];for(const b of p.links){if(!b.alive||b.lvl>weak)continue;const dy=b.lp.y-p.lp.y,k=p.k+(dy>.12?0:dy<-.3?1.5:1);if(k<=SPAN&&k<b.k-.01){b.k=k;b.ok=true;Qe.push(b)}}}
+  for(let h=0;h<Qe.length;h++){const p=Qe[h];if(p.dorr)continue;for(const b of p.links){if(!b.alive||b.lvl>weak)continue;const dy=b.lp.y-p.lp.y,k=p.k+(dy>.12?0:dy<-.3?1.5:1);if(k<=SPAN&&k<b.k-.01){b.k=k;b.ok=true;Qe.push(b)}}}
   let k=0;if(quiet){for(const p of this.p)if(p.alive&&!p.ok){detach(p);p.pool.del(p.id)}this.dirty=false;this.p=this.p.filter(p=>p.alive);return}for(const p of this.p)if(p.alive&&!p.ok){k++;todo.push({t:now+Math.min(1.1,p.lp.y*.03+R(0,.12)),f:()=>release(p)})}
   this.p=this.p.filter(p=>p.alive);if(k>25){NET.ev('ras',this.c.x,this.c.y,this.c.z,this.r,k);dustCloud(this.c,this.r*.6,Math.min(26,k/5));snd.crash(this.c,3);todo.push({t:now+.7,f:()=>snd.boom(this.c,.7)})}}}
 const wedgePts=(s)=>{const a=[];for(const x of[-.5,.5])for(const[z,y]of[[-.5,-.5],[.5,-.5],[.5,.5]])a.push(x*s.x,y*s.y,z*s.z);return new Float32Array(a)};
@@ -39,8 +44,8 @@ function trimDyn(){let n=0;for(const o of dyns)if(!o.dead&&!o.fade)n++;n-=q.dyn;
 function blastBaked(p,r){for(let i=baked.length-1;i>=0;i--){const b=baked[i];if(b.pos.distanceTo(p)<r){b.pool.del(b.id);if(i%2)bitsFrom(b,3,b.pos.clone().sub(p).setLength(7));baked.splice(i,1)}}}
 const matCol={plaster:[.74,.71,.65],brick:[.42,.2,.14],planks:[.5,.42,.34],roof:[.4,.2,.13],wood:[.44,.32,.2],concrete:[.5,.49,.46],paving:[.45,.44,.41],white:[.8,.78,.74],metal:[.35,.35,.36],glass:[.55,.68,.7],sand:[.5,.42,.3],corr:[.4,.4,.4]};
 const dustC={plaster:[.66,.63,.57],brick:[.52,.4,.33],roof:[.5,.38,.3],concrete:[.56,.55,.52],paving:[.54,.53,.5],sand:[.6,.51,.37]};
-function bitsFrom(p,n,v,pos=p.pos){const c=matCol[p.mat],s=p.size,g=p.mat==='glass',tc=p.col||{r:1,g:1,b:1},tint=p.mat==='plaster'||p.mat==='planks';for(let i=0;i<n;i++){const k=R(.6,1.1)*(1);tP.set(R(-.5,.5)*s.x,R(-.5,.5)*s.y,R(-.5,.5)*s.z).applyQuaternion(p.q||p.body.rotation());bit(tP.add(pos),tS.set((v?.x||0)*R(.4,1.3)+R(-1.6,1.6),(v?.y||0)*R(.4,1.2)+R(-.4,2.4),(v?.z||0)*R(.4,1.3)+R(-1.6,1.6)),g?R(.02,.07):R(.03,.11),tint&&i%2?[c[0]*k*tc.r,c[1]*k*tc.g,c[2]*k*tc.b]:[c[0]*k,c[1]*k,c[2]*k],g?.12:p.mat==='planks'||p.mat==='wood'?.3:1)}}
-function shatter(p,v){if(!detach(p))return;p.pool.del(p.id);bitsFrom(p,16,v||V());snd.glass(p.pos)}
+function bitsFrom(p,n,v,pos=p.pos){const c=matCol[p.mat],s=p.size,g=p.mat==='glass',tc=p.col||{r:1,g:1,b:1},tint=p.mat==='plaster'||p.mat==='planks';for(let i=0;i<n;i++){const k=R(.6,1.1)*(1);tP.set(R(-.5,.5)*s.x,R(-.5,.5)*s.y,R(-.5,.5)*s.z).applyQuaternion(p.q||p.body.rotation());const b=bit(tP.add(pos),tS.set((v?.x||0)*R(.4,1.3)+R(-1.6,1.6),(v?.y||0)*R(.4,1.2)+R(-.4,2.4),(v?.z||0)*R(.4,1.3)+R(-1.6,1.6)),g?R(.02,.07):R(.03,.11),tint&&i%2?[c[0]*k*tc.r,c[1]*k*tc.g,c[2]*k*tc.b]:[c[0]*k,c[1]*k,c[2]*k],g?.12:p.mat==='planks'||p.mat==='wood'?.3:1);b.H=p.s?.N?p.s:null;if(b.H)b.gy=b.H.o.y+b.H.N.y0+Math.max(0,Math.floor((p.lp.y-b.H.N.y0)/b.H.N.FH))*b.H.N.FH}}
+function shatter(p,v){if(!detach(p))return;p.pool.del(p.id);bitsFrom(p,Math.round(clamp(p.size.x*p.size.y*Math.max(1,p.size.z*2)*14,12,qi?46:24)),v||V());snd.glass(p.pos)}
 function dust(p,mat,s=1,n=1,v){const c=dustC[mat];if(!c)return;for(let i=0;i<n;i++)puff({p:V(p.x+R(-.3,.3)*s,p.y+R(-.2,.3)*s,p.z+R(-.3,.3)*s),v:V(R(-.7,.7)*s+(v?.x||0)*.12,R(.1,.9)*s,R(-.7,.7)*s+(v?.z||0)*.12),s0:.4*s,s1:R(1.6,2.8)*s,l:R(1.6,3.4)*Math.sqrt(s),c,a:.42,dr:1.3})}
 function dustCloud(c,r,n){for(let i=0;i<n;i++){const a=R(0,6.28),d=R(.2,1.1)*r;puff({p:V(c.x+Math.cos(a)*d,groundH(c.x+Math.cos(a)*d,c.z+Math.sin(a)*d)+R(.4,3.5),c.z+Math.sin(a)*d),v:V(Math.cos(a)*R(1,5),R(.3,2),Math.sin(a)*R(1,5)),s0:2,s1:R(6,10),l:R(5,10),c:[.6,.56,.5],a:.5,dr:.8})}}
 /* Spräck en del i oregelbundna bitar */
@@ -131,7 +136,7 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
   for(const e of[-1,1]){const ne=e<0?nl:nr;if(!ne)continue;const ix=hb(ne)-t,wx=hx+e*(HALL+ti/2),B=(za,zb,ya,yb)=>A('plaster',V(wx,y+(ya+yb)/2,(za+zb)/2),V(ti,yb-ya,zb-za),s,{col:IN,hp:1.8,light:.38,...I});
    B(-iz,-3.3,0,wh);B(-3.3,-2.2,2.15,wh);B(-2.2,0,0,wh);B(0,2.4,0,wh);B(2.4,iz,0,wh);
    /* tvärvägg med dörröppning mellan rum åt gatan och rum åt gården */
-   const x0=HALL+ti,Lr=ix-x0,X=(a,b,ya,yb)=>A('plaster',V(hx+e*(x0+(a+b)/2),y+(ya+yb)/2,0),V(b-a,yb-ya,ti),s,{col:IN,hp:1.6,light:.38,...I});X(0,.5,0,wh);X(.5,1.6,2.15,wh);if(ne>1){const m=(1.6+Lr)/2;X(1.6,m,0,wh);X(m,Lr,0,wh)}else X(1.6,Lr,0,wh);
+   const x0=HALL+ti,Lr=ix-x0,X=(a,b,ya,yb)=>A('plaster',V(hx+e*(x0+(a+b)/2),y+(ya+yb)/2,0),V(b-a,yb-ya,ti),s,{col:IN,hp:1.6,light:.38,...I});{const lk=k=>hsh(x*3|0,z*3|0,s*9+e+k),dc=[[.42,.3,.2],[.3,.36,.33],[.5,.12,.1],[.82,.79,.7]][lk(5)*4|0];dorr(H,wx,y,-3.27,-T,1.04,2.12,{lvl:s,inn:true,las:lk(1)<.38,col:col(dc)});dorr(H,hx+e*(x0+.53),y,0,e>0?0:Math.PI,1.04,2.12,{lvl:s,inn:true,las:lk(2)<.12,col:col([.88,.86,.8]),hp:1.4})}X(0,.5,0,wh);X(.5,1.6,2.15,wh);if(ne>1){const m=(1.6+Lr)/2;X(1.6,m,0,wh);X(m,Lr,0,wh)}else X(1.6,Lr,0,wh);
    /* bjälklag över rummen */
    const fw=(ix-HALL)/ne;for(let i=0;i<ne;i++)for(let j=0;j<4;j++)A('wood',V(hx+e*(HALL+(i+.5)*fw),y+FH-.1,-iz+(j+.5)*iz/2),V(fw,.2,iz/2),s+.5,{hp:1.6,...tk})}
   const z0=.9,hole=s<lifts;/* hallens bjälklag, öppet över trappan */
@@ -140,7 +145,7 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
    A('concrete',V(hx,y+FH/2-.1,(zl+iz)/2),V(2*HALL,.2,iz-zl),s+.3,{hp:2,col:ST,...I});
    if(s===lifts-1)A('metal',V(hx+.7,y+FH+.5,z0-.04),V(1.36,1,.05),s+1,{hp:3,col:col([.25,.26,.27])})}}
  /* port på glänt och yttertrappa ner till trottoaren */
- A('wood',V(hx-.62,y0+1.12,-iz+.62),V(.07,2.2,1.1),0,{col:col([.42,.36,.3])});
+ for(const k of[-1,1])dorr(H,hx+k*.69,y0,-iz-t*.4,k<0?0:Math.PI,.68,Math.min(2.72,FH-.23),{lvl:0,th:.07,las:hsh(x|0,z|0,91)<.25,col:col([.42,.34,.27]),pool:'port',hp:4});
  const wp=(a,b)=>V(a,0,b).applyQuaternion(H.yaw).add(H.o);let door=1.4;
  {const g=wp(hx,-d/2-.6),gd=hi-.02+y0-groundH(g.x,g.z)-.12,k=clamp(Math.ceil(gd/.19)-1,0,9);door+=k*.32;for(let i=1;i<=k;i++){const top=y0-i*.19;A('concrete',V(hx,(top-F-.3)/2,-d/2-.32*(i-.5)),V(2.1,top+F+.3,.33),-1,{ground:true,hp:2,col:ST})}}
  const top=y0+fl*FH;
@@ -169,7 +174,7 @@ function cityHouse({x,z,yaw=0,n=3,nl=n,nr=n,fl=4,d=11,fh=3,mat='plaster',tint='o
    Fysikstegets kostnad växer med antalet kolliderare. Byggnader långt från spelaren sover därför med ett enda triangelnät (kind 'hus')
    som har samma form som delarna, hål och fönster inräknade. Inredningen ritas bara i vakna eller skadade hus. */
 const BOXT=[0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3],WEDT=[0,2,1,3,4,5,0,1,4,0,4,3,1,2,5,1,5,4,2,0,3,2,3,5],PYRT=[0,1,2,0,2,3,0,4,1,1,4,2,2,4,3,3,4,0];
-function prox(H){const v=[],ix=[];for(const p of H.p){if(!p.alive||p.mat==='glass')continue;const b=v.length/3,s=p.size;let a,tr=BOXT;if(p.shape===1){a=wedgePts(s);tr=WEDT}else if(p.shape===2){a=pyrPts(s);tr=PYRT}else{const hy=p.shape===3?.035:s.y/2;a=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])a.push(x*s.x/2,y*hy,z*s.z/2)}
+function prox(H){const v=[],ix=[];for(const p of H.p){if(!p.alive||p.mat==='glass'||p.dorr)continue;const b=v.length/3,s=p.size;let a,tr=BOXT;if(p.shape===1){a=wedgePts(s);tr=WEDT}else if(p.shape===2){a=pyrPts(s);tr=PYRT}else{const hy=p.shape===3?.035:s.y/2;a=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])a.push(x*s.x/2,y*hy,z*s.z/2)}
   for(let i=0;i<a.length;i+=3){tP.set(a[i],a[i+1],a[i+2]).applyQuaternion(p.q).add(p.pos);v.push(tP.x,tP.y,tP.z)}for(const i of tr)ix.push(b+i)}
  if(!ix.length)return;H.prox=world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(v),new Uint32Array(ix)).setFriction(.8));H.ph=H.prox.handle;colMap.set(H.ph,{kind:'hus',mat:H.p[0].mat==='sand'?'sand':'plaster',H})}
 /* Bytet sprids över flera fysiksteg (jobb), utom när något träffar huset: då väcks det direkt */

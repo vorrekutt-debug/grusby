@@ -8,14 +8,14 @@ function boomFx(p,r){const k=r/6,n=Math.round(10+r*2.2);
  sparks(p,Math.min(70,n*2),[13,6,1.6],11*Math.sqrt(k));
  for(let i=0;i<n*1.6;i++)bit(p.clone().add(V(R(-1,1)*k,.2,R(-1,1)*k)),V(R(-1,1)*8,R(5,15),R(-1,1)*8).multiplyScalar(Math.sqrt(k)),R(.02,.085),p.y-gy0<2.2?[.12,.09,.06]:[.4,.36,.32]);
  const l=boomL[0].intensity<boomL[1].intensity?boomL[0]:boomL[1];l.position.copy(p).y+=1;l.intensity=330*Math.min(k*k,2.6);l.userData.r=k}
-function explode(p,r,pow,o={}){if(!netOk())return;NET.ev('ex',p.x,p.y,p.z,r,pow,(o.small?1:0)|(o.car?2:0));
+function explode(p,r,pow,o={}){if(!netOk())return;NET.ev('ex',p.x,p.y,p.z,r,pow,(o.small?1:0)|(o.car?2:0));vackNara(p,r*2.2+8);
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));
  const gh=groundH(p.x,p.z);if(p.y-gh<r*.28&&!o.car){crater(p,Math.max(1.3,r*.36),r*.13);burnGrass(p,r*.62)}else if(o.car)burnGrass(p,r*.4);
  blastAir(p,r,pow);noise(p,55+r*9,o.by===null?{team:1}:P);if(o.by!==null)lastShot=now;blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.blast(p,pow,1-Math.max(0,L)/(r*.6))}
  for(const v of[...vehs]){const L=v.pos.distanceTo(p)-1.8;if(L<r*.7&&v.body!==o.ex&&!o.car)v.blast(p,pow,1-Math.max(0,L)/(r*.7),o.by===undefined?P:o.by)}for(const d of[...drones])if(d.pos.distanceTo(p)<r)d.hurt(99,o.by===undefined?P:o.by);
  if(!o.car&&p.y>groundH(p.x,p.z)-1){/* splitter: egna projektiler med samma ballistik som kulorna */const n=Math.min(40,Math.round((qi?4:2.2)*r)),by=o.by===undefined?P:o.by;for(let i=0;i<n;i++){const a=(i+Math.random())/n*6.283,e=R(.02,.75),d=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));fireBullet(V(p.x+d.x*.25,p.y+.25,p.z+d.z*.25),d,15,null,by,AMMO.splitter);const b=shots[shots.length-1];b.l=.35;b.v.multiplyScalar(R(.55,1.1))}}
  if(typeof charges!=='undefined')for(const c of charges)if(!c.fired&&c.e.some(e=>e.p.distanceTo(p)<r*.42))detonate(c,R(.02,.09));
- let budget=o.small?16:r>10?70:34;const vp=Math.min(pow,260);blastBaked(p,r*.8);
+ let budget=o.small?16:r>10?70:34;if(inHouse(p.x,p.z)&&p.y>gh+.1)/* damm fyller rummet och ligger kvar */for(let i=0;i<(qi?16:8);i++){const a=R(0,6.28);puff({p:p.clone().add(V(Math.cos(a)*.6,R(-.4,.6),Math.sin(a)*.6)),v:V(Math.cos(a)*R(1,5),R(-.2,.8),Math.sin(a)*R(1,5)),s0:.6,s1:R(2.2,3.6),l:R(6,12),c:[.5,.46,.4],a:.4,dr:2.4})}for(const d of objs)if((d.ft==='tavla'||d.ft==='gardin')&&d.fixed&&!d.dead&&d.g.position.distanceTo(p)<r*2.6&&!NET.cli)freeProp(d);const vp=Math.min(pow,260);blastBaked(p,r*.8);
  for(const s of structs){if(!s.flat&&s.c.distanceTo(p)>s.r+r*2.6)continue;const near=[];for(const pc of s.p){if(!pc.alive)continue;let d=pc.pos.distanceTo(p)-Math.min(1,Math.max(pc.size.x,pc.size.y,pc.size.z)*.34);if(d>r*2.6)continue;near.push([Math.max(0,d),pc])}
   near.sort((a,b)=>a[0]-b[0]);for(const[d,pc]of near){if(!pc.alive)continue;if(pc.mat==='glass'){if(d<r*1.5||Math.random()<1.6-d/r*.55)shatter(pc,pc.pos.clone().sub(p).setLength(6*r/(r+d)));continue}if(d>r)continue;
    const f=(1-d/r)**1.35,dm=pow*f*R(.8,1.25);pc.hp-=dm;if(pc.hp>0)continue;const dir=pc.pos.clone().sub(p);dir.setLength(Math.max(.1,dir.length()));const v=dir.clone().normalize().multiplyScalar(vp*.045*f+1.5);

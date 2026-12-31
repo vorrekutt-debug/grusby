@@ -53,7 +53,7 @@ class Car{
   const toStop=(this.stopAt-this.pi)*1.5;if(toStop>-1&&toStop<11&&occ[this.b]!==this){const o=occ[this.b];if(!o||o.dead||o.gone)occ[this.b]=this;else tgt=Math.min(tgt,Math.max(0,toStop-1.5)*.9)}
   if(this.pi>this.stopAt-5&&this.turn||this.pi<2&&sp>7)tgt=Math.min(tgt,4.6);
   if(this.tick++%3===0){this.gap=99;const y=this.pos.y+.25+dy*this.t.L/2,sx=-f.z,sz=f.x,L=this.t.L/2+.1,rng=5+sp*1.5;const st=clamp(this.steer*1.3,-.5,.5),dx=f.x*Math.cos(st)+f.z*Math.sin(st),dz=f.z*Math.cos(st)-f.x*Math.sin(st);
-   for(const s of[-.8,0,.8]){const h=world.castRay(new RAPIER.Ray({x:p.x+f.x*L+sx*s,y,z:p.z+f.z*L+sz*s},{x:dx,y:dy,z:dz}),rng,true,undefined,undefined,undefined,b);if(h&&h.collider!==groundCol&&h.timeOfImpact<this.gap){this.gap=h.timeOfImpact;this.ob=colMap.get(h.collider.handle)}}}
+   for(const s of[-.8,0,.8]){const h=world.castRay(new RAPIER.Ray({x:p.x+f.x*L+sx*s,y,z:p.z+f.z*L+sz*s},{x:dx,y:dy,z:dz}),rng,true,undefined,undefined,undefined,b);if(h&&!isGround(h.collider)&&h.timeOfImpact<this.gap){this.gap=h.timeOfImpact;this.ob=colMap.get(h.collider.handle)}}}
   if(this.gap<90)tgt=Math.min(tgt,Math.max(0,(this.gap-1.6)*1.15));
   if(this.gap<5&&sp<.8){this.wait+=dt;const other=this.ob;if(this.wait>1.6&&this.side===0&&!(other?.kind==='car'&&!other.dead)){this.side=-3.7;this.sideT=now+5}}else if(sp>2)this.wait=0;
   if(this.side&&now>this.sideT)this.side=0;if(this.side&&this.gap>2.2)tgt=Math.max(Math.min(tgt,3.4),1.5);

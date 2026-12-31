@@ -6,14 +6,14 @@ const CO={v:1,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:
 /* Facit över stadens grundskick. Bara likadana städer kan spela ihop. */
 const COFP=(()=>{let a=structs.length*7+N0*13,b=0;for(const s of structs){a=(a*31+s.nn)%1000003;b=(b*31+Math.round((s.o.x+s.o.z*3)*10)+1e6)%1000003}return a+'.'+b})();
 /* Vad som har hänt med staden sedan start, för den som ansluter sent */
-const HIST={dead:[],pd:[],pf:[],bygg:[],krat:[]},orord=()=>!P.started&&!camp.on&&!HIST.dead.length&&!HIST.pd.length&&!HIST.pf.length&&!HIST.bygg.length;
+const HIST={dead:[],pd:[],pf:[],bygg:[],krat:[],strom:[],bro:0},orord=()=>!P.started&&!camp.on&&!HIST.dead.length&&!HIST.pd.length&&!HIST.pf.length&&!HIST.bygg.length;
 const r2=v=>Math.round(v*100)/100,statisk=n=>typeof n!=='number'||n<N0,talOk=a=>a.every(v=>typeof v!=='number'||Number.isFinite(v)&&Math.abs(v)<1e6);
 NET.dead=(p,satt)=>{if(NET.cli)return;HIST.dead.push(p.s.nid,p.nid);if(NET.host)CO.dp.push(p.s.nid,p.nid,satt)};
 NET.krat=(x,z,r,d)=>{if(!NET.cli)HIST.krat.push(r2(x),r2(z),r2(r),r2(d))};
 /* till: adresserat till en spelare. upp: det en ansluten får skicka till värden. */
-const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo']);
+const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro']);
 NET.ev=(n,...a)=>{if(CO.tyst)return;
- if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
+ if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
  for(let i=0;i<a.length;i++)if(typeof a[i]==='number')a[i]=r2(a[i]);
  if(NET.host){const till=TILL.has(n)?a.shift():0;for(const p of CO.peers)if((p.redo||p.redoQ)&&(till?p.nr===till:p.nr!==CO.from))p.q.push([n,...a])}
  else if(NET.cli&&UPP.has(n))CO.q.push([n,...a])};
@@ -87,6 +87,7 @@ const mottag={
  gr(x,y,z,a,b,c,f,foe){spawnNade(V(x,y,z),V(a,b,c),f,!!foe)},
  gl(x,y,z,a,b,c,ap){spawnGl(V(x,y,z),V(a,b,c),!!ap);if(ap)snd.boom(V(x,y,z),1.1)},
  tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},
+ dorr(i,m,f,l){dorrNat(i,m,f,l)},bro(){sprangBro()},strom(s){strombort(String(s))},
  bygg(ty,x,z,yw,id){byggUt(ty,x,z,yw,id)},minb(id){const m=mines.find(m=>m.id===id);if(m)minaBort(m)},
  fall(x,z){snd.faller(V(x,groundH(x,z),z))},feed(t,me0){feed(String(t),me0===CO.nr)},txt(t){note(String(t),2800);snd.radio()},not(t){note(String(t),1500)},tr(k){hitM(!!k)},sag(t){note(String(t),3500);snd.beep()},
  vag(w){note('Våg '+w+': drönare i luften, landstigning och pansar på väg',4500);snd.radio()},klart(w){fyllForrad();note('Våg '+w+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio()},
@@ -103,7 +104,10 @@ const PSKOTT={'762x39':24,'762psg':130,'762':30,'50ae':62},mottagV={
  ramp(p,id){const o=propNr(id);if(!o||o.dead||!p.s.tk||V().copy(o.body.translation()).distanceTo(p.s.tk.pos)>9)return;CO.from=0;freeProp(o,p.s.tk.fwd.clone().multiplyScalar(600))},
  bygg(p,ty,x,z,yw){if(!BYGG.some(b=>b.id===ty)||!byggOk(ty,x,z))return;CO.from=0;const id='b'+byggNr++;byggUt(ty,x,z,yw,id);NET.ev('bygg',ty,x,z,yw,id)},
  eld(p,x,z){if(now<(p.eldT||0))return;p.eldT=now+ARCHER.vila*.8;archer(x,z,p.s);note('Medspelare begärde Archer-eld')},
- redo(){starta()}};
+ redo(){starta()},
+ dorr(p,i,m,f,l){const D=DORR[i];if(D&&p.s&&D.pc.pos.distanceTo(p.s.pos)<8)dorrNat(i,clamp(m,-dMax(D),dMax(D)),clamp(f,.3,12),l)},
+ bro(p){if(Math.hypot(p.s.pos.x-TAND.g.position.x,p.s.pos.z-TAND.g.position.z)<5){CO.from=0;sprangBro()}}};
+function dorrNat(i,m,f,l){const D=DORR[i];if(!D)return;if(D.las&&!l)brytUpp(D);dorrTill(D,m,f,!!l)}
 /* Läget från en ansluten: [x,y,z,yaw,pitch,huk,vapen,flaggor,vx,vz, vagn (-1 = ingen), vagnens läge …] */
 function lagePeer(p,L){if(!Array.isArray(L)||!talOk(L)||L.length<11)return;const[x,y,z,yw,pt,cr,wp,f,vx,vz,ti]=L;let s=p.s;if(!s){s=p.s=dockaSoldat(0,x,z);if(!s)return;s.peer=p.nr;s.pos.set(x,y,z)}
  mal(s,clamp(x,-GH,GH),y,clamp(z,-GH,GH),vx,0,vz);s.vx=vx;s.vz=vz;s.my=yw;s.mp=clamp(pt,-1.5,1.5);s.mc=clamp(cr,0,1);s.aim=!!(f&2);vapenval(s,clamp(wp|0,0,7));const d=!!(f&16);if(d&&!s.dead){feed('Kamrat stupad');kropp(s)}s.dead=d?s.dead||now||1:0;
@@ -139,7 +143,7 @@ function nyGast(c){const neka=o=>{c.send({nej:o});setTimeout(()=>c.close(),800)}
   c.on('data',d=>{p.t=performance.now();if(!d||typeof d!=='object')return;if(d.redo&&!p.redo){p.redo=true;feed('Spelare '+nr+' har anslutit',true);note('Spelare '+nr+' har anslutit');antal();return}if(!p.redo)return;if(d.l)lagePeer(p,d.l);if(Array.isArray(d.e)&&p.s)for(const e of d.e.slice(0,200)){if(!Array.isArray(e)||!Object.hasOwn(mottagV,e[0])||!talOk(e))continue;CO.from=nr;try{mottagV[e[0]](p,...e.slice(1))}catch(x){console.warn('co-op',e[0],x)}CO.from=0}});
   const bort=()=>tappa(p);c.on('close',bort);c.on('error',bort);
   /* från och med nu samlas händelser i kön, så att inget faller mellan stolarna medan gästen bygger upp staden */
-  c.send({in:{nr,qi,hist:HIST,krig:warMode}});p.redoQ=true})}
+  c.send({in:{nr,qi,hist:{...HIST,dorr:DORR.filter(D=>D.mal||D.las!==D.las0).map(D=>[D.i,D.mal,D.las?1:0])},krig:warMode}});p.redoQ=true})}
 function tappa(p){const i=CO.peers.indexOf(p);if(i<0)return;CO.peers.splice(i,1);const s=p.s;if(s){if(s.tk){s.tk.peer=0;s.tk.frep=false;fjarrstyr(s.tk,false)}bortSoldat(s)}try{p.c.close()}catch{}if(p.redo){feed('Spelare '+p.nr+' lämnade');note('Spelare '+p.nr+' lämnade')}antal()}
 async function gaMed(txt){if(NET.on)return;const id=String(txt).toUpperCase().replace(/^.*MATCH=/,'').replace(/[^A-Z0-9]/g,'');if(id.length!==7){cSt('Koden ska ha sju tecken.');return}
  /* staden måste vara orörd, annars börjar vi om från grunden och ansluter efter omladdningen */
@@ -153,7 +157,7 @@ function anslut(d){NET.cli=NET.on=true;CO.nr=d.nr;CO.q=[];CO.t=performance.now()
  for(const t of tanks){fjarrstyr(t,true);for(let i=0;i<t.body.numColliders();i++)t.body.collider(i).setCollisionGroups((8<<16)|0xffff)}
  const h=d.hist;CO.tyst=true;for(const b of h.bygg)byggUt(...b);for(let i=0;i<h.krat.length;i+=4)crater(V(h.krat[i],0,h.krat[i+1]),h.krat[i+2],h.krat[i+3]);
  for(let i=0;i<h.dead.length;i+=2){const p=delN(h.dead[i],h.dead[i+1]);if(p){NET.app=true;if(detach(p))p.pool.del(p.id);NET.app=false}}
- for(const id of h.pd){const o=propNr(id);if(o)killProp(o)}for(const id of h.pf){const o=propNr(id);if(o&&!o.dead&&o.fixed){NET.app=true;freeProp(o);NET.app=false}}CO.tyst=false;
+ if(h.bro)sprangBro(true);for(const s of h.strom||[])strombort(String(s),true);for(const[i,a,l]of h.dorr||[]){const D=DORR[i];if(D){D.a=D.mal=a;D.las=!!l;dorrPose(D)}}for(const id of h.pd){const o=propNr(id);if(o)killProp(o)}for(const id of h.pf){const o=propNr(id);if(o&&!o.dead&&o.fixed){NET.app=true;freeProp(o);NET.app=false}}CO.tyst=false;
  bakgrund();$('cForm').hidden=true;cSt('Ansluten som spelare '+d.nr+'. Tryck Spela.');history.replaceState(null,'',location.pathname+location.search);CO.redo=true;CO.conn.send({redo:1})}
 function brutet(t){if(!NET.cli||CO.slut)return;CO.slut=true;CO.redo=false;NET.on=false;try{CO.peer.destroy()}catch{}document.exitPointerLock?.();pause();$('play').disabled=true;cSt(t+'. Tryck Bygg upp staden igen för att börja om.')}
 $('cSkapa').onclick=skapaMatch;$('cGa').onclick=()=>{$('cForm').hidden=!$('cForm').hidden;if(!$('cForm').hidden)$('cIn').focus()};$('cForm').onsubmit=e=>{e.preventDefault();gaMed($('cIn').value)};

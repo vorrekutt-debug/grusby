@@ -33,11 +33,11 @@ function stepP(dt){const cp=camera.position,cr=camera.matrixWorldInverse;let n=0
   pC.setXYZW(i,L,p.sd,r,p.a*(p.add?1-t*t:Math.min(1,t*9)*(1-t)**1.3))}
  pg.instanceCount=n;pA.needsUpdate=pB.needsUpdate=pC.needsUpdate=true}
 /* Småskräp med ballistik (inte stelkroppar): flisor, glassplitter, hylsor */
-const BN=1100,bits=[],bitM=new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1),new THREE.MeshStandardMaterial({roughness:.55,metalness:.1,flatShading:true}),BN);
+const BN=qi?2600:1100,bits=[],bitM=new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1),new THREE.MeshStandardMaterial({roughness:.55,metalness:.1,flatShading:true}),BN);
 bitM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(BN*3).fill(1),3);bitM.frustumCulled=false;bitM.castShadow=true;bitM.receiveShadow=true;bitM.count=BN;for(let i=0;i<BN;i++){bitM.setMatrixAt(i,ZERO);bits.push({on:false})}scene.add(bitM);let bi=0;
-function bit(p,v,s,c,flat=1){const b=bits[bi];b.on=true;b.p=(b.p||V()).copy(p);b.v=(b.v||V()).copy(v);b.q=b.q||new THREE.Quaternion().random();b.w=(b.w||V()).set(R(-14,14),R(-14,14),R(-14,14));b.s=(b.s||V()).set(s,s*flat,s*R(.6,1.2));b.t=0;b.r=false;bitM.setColorAt(bi,tC.setRGB(...c));bitM.instanceColor.needsUpdate=true;bi=(bi+1)%BN}
+function bit(p,v,s,c,flat=1){const b=bits[bi];b.on=true;b.p=(b.p||V()).copy(p);b.v=(b.v||V()).copy(v);b.q=b.q||new THREE.Quaternion().random();b.w=(b.w||V()).set(R(-14,14),R(-14,14),R(-14,14));b.s=(b.s||V()).set(s,s*flat,s*R(.6,1.2));b.t=0;b.r=false;bitM.setColorAt(bi,tC.setRGB(...c));bitM.instanceColor.needsUpdate=true;bi=(bi+1)%BN;b.H=null;return b}
 function stepBits(dt){let any=false;for(let i=0;i<BN;i++){const b=bits[i];if(!b.on)continue;b.t+=dt;if(b.r&&b.t<16)continue;any=true;if(b.t>16){b.on=false;bitM.setMatrixAt(i,ZERO);continue}
- b.v.y-=9.81*dt;b.v.multiplyScalar(1-.25*dt);b.p.addScaledVector(b.v,dt);const g=groundH(b.p.x,b.p.z)+b.s.y*.3+(onWalk(b.p.x,b.p.z)?.12:0);if(b.p.y<g){b.p.y=g;b.v.y*=-.32;b.v.x*=.6;b.v.z*=.6;b.w.multiplyScalar(.5);if(b.v.lengthSq()<.12)b.r=true}
+ b.v.y-=9.81*dt;b.v.multiplyScalar(1-.25*dt);b.p.addScaledVector(b.v,dt);let g=groundH(b.p.x,b.p.z)+b.s.y*.3+(onWalk(b.p.x,b.p.z)?.12:0);if(b.H&&b.gy>g){/* splitter som faller inåt stannar på våningens golv */const H=b.H,x=b.p.x-H.o.x,z=b.p.z-H.o.z,s=2*H.yaw.w*H.yaw.y,c=1-2*H.yaw.y**2;if(Math.abs(x*s+z*c)<H.N.d/2-.12&&b.p.y>b.gy-.4)g=b.gy+b.s.y*.3}if(b.p.y<g){b.p.y=g;b.v.y*=-.32;b.v.x*=.6;b.v.z*=.6;b.w.multiplyScalar(.5);if(b.v.lengthSq()<.12)b.r=true}
  tQ.setFromEuler(tE.set(b.w.x*dt,b.w.y*dt,b.w.z*dt));b.q.multiply(tQ);bitM.setMatrixAt(i,tM.compose(b.p,b.q,b.s))}if(any)bitM.instanceMatrix.needsUpdate=true}
 const tE=new THREE.Euler();
 

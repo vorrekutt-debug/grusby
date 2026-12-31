@@ -91,3 +91,9 @@ PO.stege=new DPool((()=>{const b=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).tra
 /* mörk kärna som står i stället för inredningen i hus långt bort */
 PO.mork=new Pool(boxG,new THREE.MeshBasicMaterial({color:0x0a0908}),160,false);
 
+/* dörrblad: speglar, ram och trycke på båda sidor. Bladet är 1 x 1 x 1, gångjärnet ligger vid x=-.5 */
+{const W0=0xffffff,b=(x,y,w,h,d,z,c=W0)=>vfg(new THREE.BoxGeometry(w,h,d).translate(x,y,z),c),D=0x9a9a9a,S=0x55504a,mk=(sp,glas)=>{const a=[b(0,0,1,1,.62,0)];for(const e of[-1,1]){for(const[y,h]of sp){a.push(b(0,y,.66,h,.1,e*.36,D),b(0,y,.56,h-.05,.1,e*.4))}a.push(b(.41,-.02,.045,.09,.2,e*.42,S),b(.36,0,.13,.012,.5,e*.95,0xb8b2a2));if(glas)a.push(b(0,.32,.62,.2,.06,e*.44,0x1b2329))}return uvNoll(mergeGeometries(a))};
+ PO.dorr=new DPool(mk([[.22,.42],[-.27,.32]]),MAT.del,2600,46);PO.port=new DPool(mk([[.0,.26],[-.32,.24]],1),MAT.del,260,200)}
+/* gunnebostängsel med taggtråd överst */
+PO.berg=new Pool(boxG,MAT.berg,160);PO.panel=new Pool(boxG,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.42,metalness:.25,envMapIntensity:1.2}),2600);
+PO.nat=new DPool((()=>{const g=new THREE.PlaneGeometry(1,1).toNonIndexed(),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*8,u.getY(i)*4);return g})(),new THREE.MeshStandardMaterial({alphaTest:.35,side:THREE.DoubleSide,roughness:.5,metalness:.6,map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='#a7adb0';x.lineWidth=5;x.beginPath();x.moveTo(0,0);x.lineTo(64,64);x.moveTo(64,0);x.lineTo(0,64);x.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})()}),420,190);

@@ -75,8 +75,8 @@ class Fordon{
  remove(){if(this.gone)return;this.gone=true;for(const c of this.cs)colMap.delete(c.handle);world.removeRigidBody(this.body);scene.remove(this.g);vehs.splice(vehs.indexOf(this),1)}}
 const EUL=new THREE.Euler();
 /* närmaste torra, fria punkt i riktning f från (x,z) */
-function landPunkt(x,z,f){for(let i=0;i<14;i++){const a=x+f.x*i*.8,b=z+f.z*i*.8;if(groundH(a,b)>WATER+.3&&!gridB[gc(a)*200+gc(b)])return V(a,0,b)}return V(x,0,z)}
-function nyFiende(x,z,goal){if(slots.length<2)return null;if(gridB[gc(x)*200+gc(z)]){let ok=false;for(let i=0;i<16&&!ok;i++){const a=i*.9,r=1.5+i*.35,X=x+Math.cos(a)*r,Zz=z+Math.sin(a)*r;if(!gridB[gc(X)*200+gc(Zz)]){x=X;z=Zz;ok=true}}if(!ok)return null}
+function landPunkt(x,z,f){for(let i=0;i<14;i++){const a=x+f.x*i*.8,b=z+f.z*i*.8;if(groundH(a,b)>WATER+.3&&!gridB[gc(a)*GB+gc(b)])return V(a,0,b)}return V(x,0,z)}
+function nyFiende(x,z,goal){if(slots.length<2)return null;if(gridB[gc(x)*GB+gc(z)]){let ok=false;for(let i=0;i<16&&!ok;i++){const a=i*.9,r=1.5+i*.35,X=x+Math.cos(a)*r,Zz=z+Math.sin(a)*r;if(!gridB[gc(X)*GB+gc(Zz)]){x=X;z=Zz;ok=true}}if(!ok)return null}
  const s=new Soldier(1,x,z);s.goal=goal;s.t=now+R(0,.6);const m=sols.find(o=>o!==s&&o.team&&!o.mate&&!o.dead&&o.pos.distanceTo(s.pos)<25);if(m){m.mate=s;s.mate=m}if(wave>1&&Math.random()<.22)s.at=2;s.flank=Math.random()<.3?(Math.random()<.5?1:-1):0;return s}
 /* Strf 9040 i stödställning: på kajen vid Slussen och på Sergels torg */
 const STOD=[[9,59.9,0],[-7.5,-6,0]];

@@ -1,4 +1,6 @@
 /* ───────────── Rekvisita ───────────── */
+/* allt som lyser på elnätet: {mesh, sek} eller mesh.userData.sek */
+const NATLJUS=[];
 const vc=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 const M={matte:vc({roughness:.8}),metal:vc({roughness:.38,metalness:.75}),glossy:vc({roughness:.35,metalness:.1}),lamp:new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc98a,emissiveIntensity:1.6})};
 function part(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);g.applyMatrix4(tM.compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(1,1,1)));const n=g.attributes.position.count,a=new Float32Array(n*3);tC.set(c);for(let i=0;i<n;i++)a.set([tC.r,tC.g,tC.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
@@ -9,7 +11,7 @@ let propN=0;function prop(o){o.nid=propN++;const g=o.g,b=world.createRigidBody((
  o.cs=o.cols.map(d=>{const c=world.createCollider(d.setFriction(.7).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(o.fixed?9000:2500),b);colMap.set(c.handle,o);return c});
  Object.assign(o,{kind:'prop',body:b,hp:o.hp??100,rad:o.rad||1});o.pos=g.position;g.position.copy(b.translation());g.quaternion.copy(b.rotation());if(o.inst)instSet(o);else scene.add(g);objs.push(o);return o}
 function instSet(o,zero){o.g.updateMatrix();for(const m of o.inst){m.setMatrixAt(o.ii,zero?ZERO:o.g.matrix);m.instanceMatrix.needsUpdate=true}}
-function freeProp(o,j,at){if(o.dead)return;if(o.fixed){if(!netOk())return;NET.ev('pf',o.nid);o.fixed=false;o.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);o.onFree?.()}if(j)o.body.applyImpulseAtPoint(j,at||o.body.worldCom(),true)}
+function freeProp(o,j,at){vack(o);if(o.dead)return;if(o.fixed){if(!netOk())return;NET.ev('pf',o.nid);o.fixed=false;o.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);o.onFree?.()}if(j)o.body.applyImpulseAtPoint(j,at||o.body.worldCom(),true)}
 function killProp(o){if(o.dead)return;o.dead=true;NET.ev('pd',o.nid);for(const c of o.cs)colMap.delete(c.handle);world.removeRigidBody(o.body);if(o.inst)instSet(o,true);else scene.remove(o.g)}
 const CD=RAPIER.ColliderDesc;
 {/* stockholmsk gatlykta: räfflad gjutjärnsstolpe med krökt arm och skärm */

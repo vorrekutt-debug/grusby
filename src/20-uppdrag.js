@@ -3,7 +3,7 @@
    patruller på bestämda rundor och en eldledning (stepCmd) som bara vet det som soldaterna har sett eller hört. */
 const SEC=[{id:'A',name:'Bron',x:0,z:58,r:17},{id:'B',name:'Korsningen',x:0,z:0,r:16},{id:'C',name:'Torget',x:-21,z:-17,r:15},{id:'D',name:'Industriområdet',x:-20,z:-92,r:21},{id:'E',name:'Höghuset',x:78,z:-57,r:17},{id:'F',name:'Vattentornet',x:112,z:-60,r:18}].map(s=>({...s,own:1,cap:0,al:-99,n0:0}));
 const CMD={c:null,hot:0,tick:0,res:null,qrf:null,tick2:[],tickets:15,dt:0},camp={on:false,t0:0,won:false,spawn:V(2.6,0,166),bravo:null,alfa:null};
-const freeAt=(x,z)=>{for(let r=0;r<6;r++)for(let i=0;i<(r?8:1);i++){const a=x+Math.cos(i*.785)*r*1.6,b=z+Math.sin(i*.785)*r*1.6;if(!gridB[gc(a)*200+gc(b)])return[a,b]}return[x,z]};
+const freeAt=(x,z)=>{for(let r=0;r<6;r++)for(let i=0;i<(r?8:1);i++){const a=x+Math.cos(i*.785)*r*1.6,b=z+Math.sin(i*.785)*r*1.6;if(!gridB[gc(a)*GB+gc(b)])return[a,b]}return[x,z]};
 const secAt=(x,z)=>SEC.reduce((a,s)=>Math.hypot(s.x-x,s.z-z)<Math.hypot(a.x-x,a.z-z)?s:a);
 function alarm(s,q0,seen){const e=s.sec||secAt(s.pos.x,s.pos.z);if(seen&&now-e.al>25&&e.own){snd.siren(s.pos);e.lk=q0.clone()}if(seen)e.al=now;CMD.c={p:q0.clone(),t:now,seen}}
 const cityAt=(x,z)=>structs.find(H=>(H.N||H.hog)&&Math.abs(H.o.x-x)<.1&&Math.abs(H.o.z-z)<.1);
