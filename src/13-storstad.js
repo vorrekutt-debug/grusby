@@ -5,18 +5,18 @@ const utEl={value:1},UTR=[];/* UTR: {m, x, z, r} som visas inom avståndet r */
 /* fasta kolliderare: [x, y, z, hx, hy, hz, vridning, lutning runt x, material] */
 const UF=[],ufA=(x,y,z,hx,hy,hz,yaw=0,lut=0,mat='concrete')=>UF.push([x,y,z,hx,hy,hz,yaw,lut,mat]);
 /* ── Mask: R stenlagt, G gångväg, B banvall ── */
-const MK=2048,maskC=document.createElement('canvas'),maskX=maskC.getContext('2d',{willReadFrequently:true});maskC.width=maskC.height=MK;
+const MKN=2048,maskC=document.createElement('canvas'),maskX=maskC.getContext('2d',{willReadFrequently:true});maskC.width=maskC.height=MKN;
 const mk=v=>(v+2048)/2;
 const RALS=(()=>{const P0=[];for(let x=-2040;x<-60;x+=10)P0.push([x,331]);for(let i=0;i<=12;i++){const a=-T+i/12*T;P0.push([-60+Math.cos(a)*38,369+Math.sin(a)*38])}for(let z=377;z<=728;z+=9)P0.push([-22,z]);const s=[0];for(let i=1;i<P0.length;i++)s.push(s[i-1]+Math.hypot(P0[i][0]-P0[i-1][0],P0[i][1]-P0[i-1][1]));return{P:P0,s,L:s[s.length-1]}})();
 const RY=UK+.32;/* rälsöverkant */
 function ralsVid(s,o,ut){s=clamp(s,0,RALS.L-.01);let a=0,b=RALS.s.length-1;while(b-a>1){const m=(a+b)>>1;if(RALS.s[m]<=s)a=m;else b=m}const p=RALS.P[a],q0=RALS.P[a+1],L=RALS.s[a+1]-RALS.s[a],t=(s-RALS.s[a])/L,dx=(q0[0]-p[0])/L,dz=(q0[1]-p[1])/L;ut.x=lerp(p[0],q0[0],t)-dz*o;ut.z=lerp(p[1],q0[1],t)+dx*o;ut.y=RY;ut.h=Math.atan2(dx,dz);return ut}
-{const c=maskX;c.fillStyle='#000';c.fillRect(0,0,MK,MK);c.globalCompositeOperation='lighter';c.lineCap='round';
+{const c=maskX;c.fillStyle='#000';c.fillRect(0,0,MKN,MKN);c.globalCompositeOperation='lighter';c.lineCap='round';
  c.fillStyle='#f00';for(const k of KV)if(k.typ!=='park')c.fillRect(mk(k.x0),mk(k.z0),(k.x1-k.x0)/2,(k.z1-k.z0)/2);
  c.strokeStyle='#0f0';for(const k of KV)if(k.typ==='park'){c.lineWidth=1.6;c.beginPath();const xm=(k.x0+k.x1)/2,zm=(k.z0+k.z1)/2;c.moveTo(mk(k.x0),mk(k.z0));c.quadraticCurveTo(mk(xm+9),mk(zm),mk(k.x1),mk(k.z1));c.moveTo(mk(k.x1),mk(k.z0));c.quadraticCurveTo(mk(xm),mk(zm+9),mk(k.x0),mk(k.z1));c.stroke()}
  /* stigar på Gärdet, Djurgården och i Solna */
  c.lineWidth=1.8;for(const L of[[[966,-1000],[1150,-900],[1400,-760],[1700,-600],[2040,-520]],[[1400,-300],[1430,-100],[1300,20],[966,30]],[[1700,-600],[1640,-250],[1500,30]],[[960,215],[1100,260],[1300,350],[1650,400]],[[-1506,-900],[-1700,-700],[-1900,-300],[-2040,-60]],[[-1506,30],[-1800,120],[-2040,260]],[[484,260],[590,255],[680,270]],[[0,1764],[40,1850],[0,1950],[-60,2040]],[[0,1790],[400,1860],[900,1800],[1900,1880]],[[0,1790],[-600,1850],[-1300,1810],[-2000,1900]]]){c.beginPath();c.moveTo(mk(L[0][0]),mk(L[0][1]));for(let i=1;i<L.length;i++)c.lineTo(mk(L[i][0]),mk(L[i][1]));c.stroke()}
  c.strokeStyle='#00f';c.lineWidth=5.2;c.beginPath();RALS.P.forEach((p,i)=>i?c.lineTo(mk(p[0]),mk(p[1])):c.moveTo(mk(p[0]),mk(p[1])));c.stroke();c.fillStyle='#f00';c.fillRect(mk(-300),mk(300),300,20);c.fillRect(mk(-2044),mk(318),1190,11);c.globalCompositeOperation='source-over'}
-const maskD=maskX.getImageData(0,0,MK,MK).data,maskVid=(x,z)=>(clamp(mk(z)|0,0,MK-1)*MK+clamp(mk(x)|0,0,MK-1))*4;
+const maskD=maskX.getImageData(0,0,MKN,MKN).data,maskVid=(x,z)=>(clamp(mk(z)|0,0,MKN-1)*MKN+clamp(mk(x)|0,0,MKN-1))*4;
 const arGras=(x,z)=>{const i=maskVid(x,z);return maskD[i]<60&&maskD[i+1]<60&&maskD[i+2]<60};
 uteYta=(x,z)=>{if(uteHojd(x,z)<WATER)return'vat';if(gataVid(x,z)[0]<4.1)return'asf';const i=maskVid(x,z);return maskD[i+2]>90||maskD[i+1]>90?'gru':maskD[i]>90?'asf':'gra'};
 const maskT=new THREE.CanvasTexture(maskC);maskT.flipY=false;maskT.anisotropy=4;
