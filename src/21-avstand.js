@@ -2,7 +2,7 @@
    Kartan delas i rutor om 40 m. Föremål och fasta delar i rutor utan spelare, soldater, fordon eller projektiler stängs av i fysiken
    och små föremål långt bort ritas inte. De väcks innan något når dem. */
 const RUT=40,RUN=Math.ceil(GN/RUT)+1,rutA=new Uint8Array(RUN*RUN),rutI=(x,z)=>clamp((x+GH)/RUT|0,0,RUN-1)*RUN+clamp((z+GH)/RUT|0,0,RUN-1);let naT=0,FAST=null;
-function rutPa(p,r){for(let x=p.x-r;;x+=RUT){x=Math.min(x,p.x+r);for(let z=p.z-r;;z+=RUT){z=Math.min(z,p.z+r);rutA[rutI(x,z)]=1;if(z>=p.z+r)break}if(x>=p.x+r)break}}
+function rutPa(p,r){if(!(Math.abs(p.x)<GN&&Math.abs(p.z)<GN))return;for(let x=p.x-r;;x+=RUT){x=Math.min(x,p.x+r);for(let z=p.z-r;;z+=RUT){z=Math.min(z,p.z+r);rutA[rutI(x,z)]=1;if(z>=p.z+r)break}if(x>=p.x+r)break}}
 function vack(o){if(o.on===0){o.on=1;o.body.setEnabled(true)}}
 function stepNara(){if(now<naT)return;naT=now+.35;rutA.fill(0);rutPa(P.pos,95);for(const s of sols)if(!s.dead)rutPa(s.pos,s.pup&&!s.team?80:12);for(const L of[cars,tanks,vehs])for(const v of L)if(!v.gone&&!v.dead)rutPa(v.pos,22);for(const s of shells)rutPa(s.g.position,60);for(const s of toms)rutPa(s.p,45);
  const cx=camera.position.x,cz=camera.position.z;

@@ -20,6 +20,7 @@ function garrison(){const S=Math.PI,put=(i,L)=>{const sec=i===null?null:SEC[i],s
  put(null,[[37,94,S],[64,95.5,S],[-36,92,S],[-44,91,S]]);CMD.res=put(null,[[-95,-27,S],[-92,-23,S],[-99,-24,T],[-90,-34,S],[-97,-36,0]]);
  for(const s of SEC)s.n0=s.sq.m.length;
  CMD.tech=[technical(4,5,.3,[5,2,1,4]),technical(3,4,.2,[4,7,6,3])];const Qf=technical(12,3,.35,null);Qf.hold=true;CMD.qrf=Qf;CMD.tech.push(Qf);
+ /* röj platsen: en vagn som ställs på en bil spränger fysiken */for(const c of[...cars])if(!c.foe&&[[2,-34],[100,-50],[-6,-104]].some(([x,z])=>Math.hypot(c.pos.x-x,c.pos.z-z)<10))c.remove();
  const t1=new Tank(2,-34,0,true),t2=new Tank(100,-50,-T*.8,true);t1.road=true;CMD.tanks=[t1,t2];if(qi){const t3=new Tank(-6,-104,.2,true);CMD.tanks.push(t3)}
  aaSite(62,-72,1.9);aaSite(-20,-107,.3)}
 function ally(i,sqn){const p=camp.on&&camp.t0<now-3?camp.spawn:V(2.6,0,166),[x,z]=freeAt(p.x+R(-5,5),p.z+R(-3,5));return new Garnison(0,x,z,{role:sqn===camp.alfa?'ally':'guard',fi:i,sq:sqn,yaw:0})}
