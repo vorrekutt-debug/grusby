@@ -14,4 +14,4 @@ $('armS').onclick=e=>{const b=e.target.closest('button');if(b){armS=+b.dataset.i
 $('armL').onclick=e=>{const b=e.target.closest('button');if(!b)return;equip(armS,ARS[b.dataset.k]);snd.magin();armDraw()};
 $('armL').onmouseover=e=>{const b=e.target.closest('button');if(b)armInfo(ARS[b.dataset.k])};$('armL').onmouseleave=()=>armInfo(W[armS]);
 $('armB').onclick=openArm;$('armC').onclick=closeArm;$('armX').onclick=()=>{LOAD0.forEach((k,i)=>equip(i,ARS[k]));armDraw()};
-addEventListener('keydown',e=>{if(e.repeat)return;if(armOpen){if(e.code==='KeyG'||e.code==='Escape')closeArm();else if(/^Digit[1-7]$/.test(e.code)){armS=+e.code[5]-1;armDraw()}}else if(play&&e.code==='KeyG'&&!P.dead)openArm()});
+addEventListener('keydown',e=>{if(e.repeat)return;if(armOpen){if(e.code==='KeyJ'||e.code==='Escape')closeArm();else if(/^Digit[1-7]$/.test(e.code)){armS=+e.code[5]-1;armDraw()}}else if(play&&e.code==='KeyJ'&&!P.dead)openArm()});
