@@ -50,7 +50,7 @@ function impact(o,p,n,d,mat){const m=o?mat||o.mat:'mark';snd.hit(p,m==='planks'|
 /* Siktet är inskjutet på A.zero meter: pipan pekar lite över siktlinjen */
 const zeroed=(d,A)=>d.clone().addScaledVector(V(0,1,0).applyQuaternion(camera.quaternion),A.el).normalize();
 const eyeP=()=>P.tp?camEye():camera.position.clone();
-function shoot(){const w=W[0];w.mag--;lastShot=now;P.shots=(P.shots||0)+1;const d=aimDir((P.ads>.5?.0022:.011)*(1+P.sp*.12)+(P.sup||0)*.006);fireBullet(camera.position.clone().addScaledVector(d,P.tp?2.7:0),zeroed(d,AMMO['762x39']),24,pBody,P,AMMO['762x39']);me.rk=1;
+function shoot(){const w=W[0];w.mag--;lastShot=now;P.shots=(P.shots||0)+1;const d=aimDir((P.ads>.5?.0022:.011)*(1+P.sp*.12)+(P.sup||0)*.006+(P.arm?.007:0));fireBullet(camera.position.clone().addScaledVector(d,P.tp?2.7:0),zeroed(d,AMMO['762x39']),24,pBody,P,AMMO['762x39']);me.rk=1;
  const mz=P.tp?rot(me.rig.gun.q,0,.006,-.7).add(me.rig.gun.p):V(.12,-.1,-.95).applyQuaternion(camera.quaternion).add(camera.position);if(P.tp)puff({p:mz,v:V(),s0:.24,s1:.4,l:.05,c:[12,6,2],a:1,add:1});puff({p:mz,v:d.clone().multiplyScalar(2.5),s0:.05,s1:.5,l:.7,c:[.62,.6,.57],a:.13,dr:3});
  bit(V(.15,-.09,-.35).applyQuaternion(camera.quaternion).add(camera.position),V(R(1.8,2.8),R(1,2),R(-.3,.5)).applyQuaternion(camera.quaternion).add(P.vel),.012,[.72,.5,.18],.5);
  P.rx+=P.ads>.5?.55:1;P.pitch+=(P.ads>.5?.0062:.0105);P.yaw+=R(-.005,.005);mzT=.045;flashL.position.copy(mz);snd.shot();shake=Math.min(1.6,shake+.05)}
@@ -68,7 +68,7 @@ function stepTom(o,dt){const to=o.t.clone().sub(o.p),hd=Math.hypot(to.x,to.z);le
 let pipHold=0;
 let seenF=true;
 function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}
-function useW(dt){const w=W[P.cur];if(P.dead)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.shoot();if(zH||keys.Space)t.mg();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;hudW()}
+function useW(dt){const w=W[P.cur];if(P.dead||P.lad||P.man||P.band)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.shoot();if(zH||keys.Space)t.mg();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;hudW()}
  if(W[1].mag<W[1].max&&now>(W[1].reg||0)){W[1].mag++;W[1].reg=now+7;hudW()}
  if(P.cur===1&&firing){charge=Math.min(1,charge+dt*1.3)}
  if(P.cur===3){const h=(zoom||firing)&&cast(camera.position,aimDir(),400);laser.visible=!!h&&P.cur===3;if(h){laser.position.copy(aimDir().multiplyScalar(h.timeOfImpact).add(camera.position)).addScaledVector(h.normal,.06);laser.quaternion.setFromUnitVectors(tP.set(0,0,1),h.normal);laser.scale.setScalar(1+.12*Math.sin(now*9))}}
@@ -80,7 +80,7 @@ function useW(dt){const w=W[P.cur];if(P.dead)return;if(P.tank){const t=P.tank;co
  else if(P.cur===4){firing=false;if(w.mag>0){shootPSG();w.nx=now+w.rate}else{snd.click();reload()}hudW()}
  else if(P.cur===3){firing=false;if((w.cd||0)>now)note('Nästa robot om '+Math.ceil(w.cd-now)+' s');else callTom();w.nx=now+.5}}
 function releaseFire(){if(P.cur===1&&firing&&!P.dead&&!P.tank){if(W[1].mag>0&&now>(W[1].nx||0)){throwNade(9+charge*13);W[1].nx=now+.55;P.thr=now;hudW()}else if(!W[1].mag)note('Slut på handgranater, nya kommer strax')}charge=0;firing=false}
-function stepShells(dt){for(const o of[...shells]){let hit=null;if(o.sh){o.v.y-=9.81*dt;o.v.multiplyScalar(1-.05*dt);const l=o.v.length(),d=o.v.clone().divideScalar(l),h=cast(o.p,d,l*dt+.05,o.ex);if(h){const c=h.collider&&colMap.get(h.collider.handle);if(o.ap&&c?.kind==='car')c.damage(300,o.p,d,'x')}if(h)hit=o.p.clone().addScaledVector(d,Math.max(0,h.timeOfImpact-.05));o.p.addScaledVector(o.v,dt);o.g.position.copy(o.p);o.g.quaternion.setFromUnitVectors(tP.set(0,0,-1),d);if((o.life-=dt)<0)hit=o.p;puff({p:o.p,s0:.08,s1:.5,l:.7,c:[.7,.69,.66],a:.22,dr:1})}
+function stepShells(dt){for(const o of[...shells]){let hit=null;if(o.sh){o.v.y-=9.81*dt;o.v.multiplyScalar(1-.05*dt);const l=o.v.length(),d=o.v.clone().divideScalar(l),h=cast(o.p,d,l*dt+.05,o.ex);if(h){const c=h.collider&&colMap.get(h.collider.handle);if(o.ap&&c?.kind==='car')c.damage(300,o.p,d,'x');if(o.ap&&c?.kind==='tank'){c.strikeAt(o.p.clone().addScaledVector(d,h.timeOfImpact),V().copy(h.normal),d,520);o.ex=c.body}}if(h)hit=o.p.clone().addScaledVector(d,Math.max(0,h.timeOfImpact-.05));o.p.addScaledVector(o.v,dt);o.g.position.copy(o.p);o.g.quaternion.setFromUnitVectors(tP.set(0,0,-1),d);if((o.life-=dt)<0)hit=o.p;puff({p:o.p,s0:.08,s1:.5,l:.7,c:[.7,.69,.66],a:.22,dr:1})}
   else{o.g.position.copy(o.body.translation());o.g.quaternion.copy(o.body.rotation());const v=o.body.linvel(),s=Math.hypot(v.x,v.y,v.z);if(o.ls-s>1.6)snd.hit(o.g.position,'metal');o.ls=s;if(now>o.fuse){hit=o.g.position.clone().add(V(0,.12,0));world.removeRigidBody(o.body)}}
   if(hit){scene.remove(o.g);shells.splice(shells.indexOf(o),1);explode(hit,o.ap?6.8:o.sh?5.6:6.4,o.ap?330:o.sh?205:230,{by:o.foe?null:P,ex:o.ex})}}}
 

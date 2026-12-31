@@ -11,7 +11,15 @@ const AMMO={
  '40x365':{name:'40x365 mm pilprojektil',v0:1465,m:.2,d:.012,cd:.35,pen:130,zero:800,tr:1,rod:true},
  '120pil':{name:'120 mm pilprojektil',v0:1650,m:4.6,d:.022,cd:.35,pen:650,zero:1200,tr:1,rod:true},
  '120sgr':{name:'120 mm spränggranat',v0:1000,m:16,d:.12,cd:.3,pen:60,zero:800,tr:1,he:{r:9,pow:420}},
- 'at4':{name:'84 mm pansarskott',v0:285,m:1.8,d:.084,cd:.3,pen:420,zero:200,tr:1,he:{r:5.5,pow:330},heat:true}};
+ 'at4':{name:'84 mm pansarskott',v0:285,m:1.8,d:.084,cd:.3,pen:420,zero:200,tr:1,he:{r:5.5,pow:330},heat:true},
+ 'splitter':{name:'Granatsplitter',v0:900,m:.004,d:.009,cd:1.2,pen:5,zero:50,tr:0}};
+/* Träffzoner. k: skadefaktor, blod: blödning i hälsa per sekund, chock: sekunder ur stridbart skick */
+const ZON={
+ huvud:{k:4.2,blod:0,chock:2,namn:'huvud'},bal:{k:1.25,blod:5,chock:.9,namn:'bål'},buk:{k:1.1,blod:6,chock:1.1,namn:'buk'},
+ arm:{k:.5,blod:2,chock:.5,namn:'arm'},ben:{k:.65,blod:3,chock:.6,namn:'ben'}};
+const PLATTA={pen:8.5,slag:3,k:.45}; // skyddsplatta: stoppar allt under pen mm RHA tills den tagit slag träffar
+/* Stridsvagnens moduler: [namn, mittpunkt x,y,z, halva mått] i chassits koordinater, +z framåt, +x vänster */
+const MODUL={motor:['Motor',0,.1,-2.1,1,.45,.9],ammo:['Ammunition',0,.9,-1.1,.9,.3,.5],torn:['Tornkrans',0,.55,.1,1,.15,.9],kanon:['Kanon',0,.9,1.4,.3,.3,.9],sikte:['Sikte',-.5,1.2,.4,.25,.2,.3],larvV:['Vänster band',1.42,-.45,0,.3,.5,3],larvH:['Höger band',-1.42,-.45,0,.3,.5,3]};
 /* Vapen och fordon. rpm: eldhastighet, mag: magasin/band, moa: spridning i bågminuter, rec: rekyl [upp, sidled] i grader per skott */
 const VAPEN={
  ak5c:{name:'Ak 5C',ammo:'556',rpm:700,mag:30,moa:3,rec:[.42,.2],kg:3.9},
