@@ -65,18 +65,28 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
 /* ── Fasader ──
    Husen är lådor i världens axlar. Fönster, nischer, butiker och listverk räknas fram i shadern, i meter. */
 const fasM=new THREE.MeshStandardMaterial({map:TX.plaster.map,roughness:.9});/* putsens och teglets normaler läggs på i väggens plan */
-fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{value:TX.plaster.normalMap},bn:{value:TX.brick.normalMap},nt:{value:noiseT},el:utEl,natt:nattU,vat:vatU});
+fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{value:TX.plaster.normalMap},bn:{value:TX.brick.normalMap},nt:{value:noiseT},el:utEl,natt:nattU,vat:vatU,wt:watU});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 hi;varying vec3 vL,vS,vH,vO,vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=vec3(instanceMatrix[0].x,instanceMatrix[1].y,instanceMatrix[2].z);vL=position*vS;vH=hi;vO=normal;vWp=(instanceMatrix*vec4(position,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt,pn,bn;uniform float el,natt,vat;float glas,lys;vec3 lysC;vec2 lut;
- float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`)
+ varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt,pn,bn;uniform float el,natt,vat,wt;float glas,lys,rg;vec3 rumC;vec3 lysC;vec2 lut;
+ float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ /* rum bakom fönstret: strålen följs till väggar, golv och tak i ett inrett rum. p läge i fönsterplanet, h halv bredd och höjd, D djup */
+ vec3 rum(vec2 p,vec2 dv,vec2 h,float D,float s){float tx=((dv.x>0.?h.x:-h.x)-p.x)/(abs(dv.x)<1e-4?1e-4:dv.x),ty=((dv.y>0.?h.y:0.)-p.y)/(abs(dv.y)<1e-4?1e-4:dv.y),t=min(D,min(tx,ty));vec3 q=vec3(p+dv*t,t),v=hh(vec2(s,1.))<.5?mix(vec3(.62,.55,.42),vec3(.42,.5,.46),hh(vec2(s,2.))):mix(vec3(.66,.63,.58),vec3(.55,.3,.24),hh(vec2(s,3.))*.6),c=v;
+  if(t==ty)c=dv.y>0.?vec3(.72,.7,.66):vec3(.34,.22,.12)*(.8+.4*step(.5,fract(q.x*3.3)));
+  else{float tp=step(.965,fract(q.x*2.2+q.z*2.2));c*=1.-.12*tp;c=mix(c,vec3(.7,.68,.62),step(q.y,.12));if(t==D){float dx=(hh(vec2(s,4.))-.5)*h.x;vec2 m=abs(vec2(q.x-dx,q.y-1.65))-vec2(.38,.28);float r=max(m.x,m.y);c=r<0.?mix(vec3(.12,.2,.3),vec3(.5,.35,.15),hh(floor(q.xy*7.)+s)):r<.04?vec3(.1,.07,.04):c;if(abs(q.x+dx*1.6-.2)<.45&&q.y<2.05)c=vec3(.3,.2,.12)*(.7+.3*step(.06,abs(abs(q.x+dx*1.6-.2)-.4)));}}
+  /* möbler på två djup */
+  float t2=D*.78;vec2 f=p+dv*t2;if(t2<t){float ox=(hh(vec2(s,5.))-.5)*h.x*.9,k=hh(vec2(s,6.));if(k<.55){vec2 m=vec2(abs(f.x-ox),f.y);if(m.x<1.&&m.y<.45||m.x<1.05&&m.y<.85&&m.y>.4||m.x>.85&&m.x<1.08&&m.y<.62)c=mix(vec3(.16,.24,.22),vec3(.36,.14,.1),hh(vec2(s,7.)))*(m.y>.45?.8:1.1);}else if(abs(f.x-ox)<.55&&f.y<2.){float hy=fract(f.y/.4);c=hy<.08?vec3(.35,.24,.13):vec3(hh(vec2(floor(f.x*16.),floor(f.y/.4)+s)),hh(vec2(floor(f.x*16.)+9.,floor(f.y/.4)+s)),.2)*.45;}}
+  float t3=D*.42;f=p+dv*t3;if(t3<t&&hh(vec2(s,8.))<.4){float ox=(hh(vec2(s,9.))-.5)*h.x;if(abs(f.x-ox)<.5&&abs(f.y-.74)<.03||abs(abs(f.x-ox)-.45)<.03&&f.y<.74)c=vec3(.3,.19,.1);}
+  /* någon som rör sig i rummet */
+  if(hh(vec2(s,10.))<.22){float t4=D*.58;f=p+dv*t4;if(t4<t){float px=sin(wt*.23+s*7.)*h.x*.55;f.x-=px;float b=max(abs(f.x)-.2-.05*sin(f.y*3.),f.y-1.42);if(b<0.&&f.y>.02&&(f.y>.8||abs(f.x)>.03)||length(vec2(f.x,(f.y-1.6)*.85))<.12)c=f.y>1.48?vec3(.42,.28,.2):mix(vec3(.08,.1,.13),vec3(.3,.12,.1),hh(vec2(s,11.)));}}
+  vec3 L=vec3(0.,h.y-.5,D*.5);float l=1.5/(1.+.32*dot(q-L,q-L));c*=l;vec3 w=L-vec3(p,0.),rd=normalize(vec3(dv,1.));float a=dot(w,rd),e=length(w-rd*a);if(a<t*length(vec3(dv,1.)))c+=vec3(1.7)*smoothstep(.17,.13,e)+vec3(.05)*smoothstep(.9,.1,e);return c;}`)
  .replace('#include <map_fragment>',`
  bool fx=abs(vO.x)>.5;float W=fx?vS.z:vS.x,u=(fx?vL.z:vL.x)+.5*W,v=vL.y-vH.y,top=vS.y-vH.y,sd=vH.x*97.+(fx?3.:0.)+step(0.,vO.x+vO.z)*5.;
  vec3 d=normalize(vWp-cameraPosition);vec2 dv=vec2(fx?d.z:d.x,d.y)/max(.12,abs(fx?d.x:d.z));float dst=length(vWp-cameraPosition);
  vec3 c=diffuseColor.rgb;float st=vH.z;float nt1=texture2D(nt,vec2(u*.05+sd,v*.03)).r,nt2=texture2D(nt,vec2(u*.4+sd,v*.03)).g;
- glas=0.;lys=0.;lut=vec2(0.);vec3 g=vec3(.02,.026,.03);
+ glas=0.;lys=0.;rg=0.;rumC=vec3(1.);lut=vec2(0.);vec3 g=vec3(.02,.026,.03);
  if(st>1.5){/* glasfasad med band och poster */
-  vec2 q=vec2(u/1.6,v/3.4),i=floor(q),f=fract(q);float br=step(f.y,.3),po=step(abs(f.x-.5),.46);float gd=po*(1.-br)*step(1.,v)*step(v,top-1.2);c=mix(c*(.85+.2*nt1),g*1.6,gd);glas=gd;c*=1.-.25*br*(1.-gd);if(hh(i+sd)<.16+.3*natt)lys=gd;lut=(vec2(hh(i+sd),hh(i-sd))-.5)*.02;
+  vec2 q=vec2(u/1.6,v/3.4),i=floor(q),f=fract(q);float br=step(f.y,.3),po=step(abs(f.x-.5),.46);float gd=po*(1.-br)*step(1.,v)*step(v,top-1.2);c=mix(c*(.85+.2*nt1),g*1.6,gd);glas=gd;c*=1.-.25*br*(1.-gd);if(hh(i+sd)<.16+.3*natt)lys=gd;if(gd>.5&&dst<520.){rumC=rum(vec2((f.x-.5)*1.6,(f.y)*3.4),dv,vec2(.8+.8*step(.5,hh(i.yx+sd)),3.4),5.5,hh(i+sd)*91.);rg=1.;}lut=(vec2(hh(i+sd),hh(i-sd))-.5)*.02;
  }else{
   vec2 tuv=vec2(u,v)*.25;vec3 wl=st>.5?texture2D(bk,vec2(u,v)*.45).rgb*1.5:mix(texture2D(map,tuv).rgb,texture2D(map,tuv.yx*.37+sd).rgb,.45);c*=wl*(1.-.28*smoothstep(.45,.75,nt2)*smoothstep(0.,top,v)-.12*(1.-nt1));
   float nb=max(1.,floor(W/2.9)),bw=W/nb,ci=floor(u/bw),cu=(fract(u/bw)-.5)*bw;bool bot=v<4.2;float fl=bot?0.:1.+floor((v-4.2)/3.3),cv=bot?v:mod(v-4.2,3.3);
@@ -91,7 +101,7 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{v
     else{if(but>.5&&bot){kr=max(kr,step(abs(p2.y-2.55),.04));kf=vec3(.05);}else{kr=max(kr,step(abs(p2.x),.035));kr=max(kr,step(abs(p2.y-(a.y+(b.y-a.y)*.68)),.03));}
      float r=hh(vec2(ci+sd*3.,fl+sd));glas=1.-kr;vec2 pi=p2+dv*.9;float gar=bot?0.:smoothstep(.2,.32,abs(pi.x))*step(.3,r);g=mix(g*(1.+1.5*r),vec3(.16,.15,.13)*(.5+r),gar*.6);
      /* krossade rutor närmast striden */
-     float kro=step(.93-.2*smoothstep(900.,320.,length(vWp.xz)),hh(vec2(ci*5.+sd,fl)));g=mix(g,vec3(.004),kro);c=mix(g,kf,kr);glas*=1.-kro;lys=glas*step(r,bot?.35+.3*natt:.05+.42*natt)*(1.-.5*gar);lut=(vec2(r,hh(vec2(fl,ci+sd)))-.5)*.05;}}
+     float kro=step(.93-.2*smoothstep(900.,320.,length(vWp.xz)),hh(vec2(ci*5.+sd,fl)));g=mix(g,vec3(.004),kro);c=mix(g,kf,kr);glas*=1.-kro;lys=glas*step(r,bot?.35+.3*natt:.05+.42*natt)*(1.-.5*gar);if(dst<520.){rumC=rum(p2,dv,vec2(bw*.5,bot?4.:3.25),bot?6.5:4.4,r*91.+sd);rg=(1.-gar)*(1.-kro);rumC=mix(rumC,vec3(.5),gar);}lut=(vec2(r,hh(vec2(fl,ci+sd)))-.5)*.05;}}
   }else if(ok>.5){float fo=step(o,.13)*(bot?0.:1.);c=mix(c,c*1.3+.03,fo);c*=1.-.35*step(abs(p.y-a.y+.09),.045)*step(abs(p.x),b.x+.1);float so=step(.9,hh(vec2(ci*5.+sd,fl)))*step(length(vWp.xz),800.);c*=1.-so*.75*smoothstep(b.x+.7,0.,abs(p.x))*smoothstep(-.1,.1,p.y-b.y+.1);}
   /* listverk */
   float li=max(step(abs(v-4.05),.14),step(abs(v-top+.35),.36));c=mix(c,c*1.28+.02,li);c*=1.-.5*smoothstep(.0,.22,v-3.68)*step(v,3.91)*(bot?1.:0.)-.55*smoothstep(-1.15,-.72,v-top)*step(v,top-.71);
@@ -100,7 +110,7 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{v
  lysC=mix(vec3(1.,.62,.28),vec3(.8,.85,1.),step(.85,hh(vec2(sd,floor(v/3.3)))));diffuseColor.rgb=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.9-.25*vat,.07,glas);')
  .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(fx?0.:lut.x,lut.y,fx?lut.x:0.,0.)).xyz*glas);if(glas<.5&&length(vWp-cameraPosition)<90.){bool fx=abs(vO.x)>.5;vec2 tu=vec2(fx?vL.z:vL.x,vL.y);vec3 nn=(vH.z>.5&&vH.z<1.5?texture2D(bn,tu*.45).xyz:texture2D(pn,tu*.5).xyz)*2.-1.;normal=normalize(normal+(viewMatrix*vec4(fx?0.:nn.x,nn.y,fx?nn.x:0.,0.)).xyz*.8);}')
- .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=lysC*lys*el*(.35+1.5*natt);')};
+ .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=lysC*lys*rumC*el*(.35+1.5*natt)+rumC*glas*rg*.075*(1.-natt);')};
 const uTakM=new THREE.MeshStandardMaterial({roughness:.5,metalness:.35});
 uTakM.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vOn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(instanceMatrix*vec4(position,1.)).xyz;vOn=mat3(instanceMatrix)*normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vOn;uniform sampler2D nt;').replace('#include <map_fragment>','float k=abs(vOn.x)>abs(vOn.z)?vWp.z:vWp.x,f=abs(fract(k/.6)-.5);float r1=texture2D(nt,vWp.xz*.11+vWp.y*.07).r;diffuseColor.rgb*=(.65+.7*r1)*(1.-.45*smoothstep(.45,.5,f)*(1.-smoothstep(60.,160.,length(vWp-cameraPosition))));')};
