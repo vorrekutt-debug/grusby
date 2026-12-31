@@ -29,7 +29,7 @@ const coneG=mergeGeometries([part(cyl(.17,.62,16,.03),0xe2571c,0,.34),part(cyl(.
 const cone=(x,z)=>prop({g:mesh(coneG,M.matte),x,y:groundH(x,z)+.02,z,mat:'plast',hp:1e4,rad:.4,cols:[CD.cone(.32,.17).setTranslation(0,.34,0).setDensity(60),CD.cuboid(.21,.025,.21).setTranslation(0,.025,0).setDensity(500)]});
 for(const[x,z]of[[28,-20],[29.2,-20.4],[28.6,-19],[-29,30],[-30,29],[31,33],[-14,52.8],[8,-30]]){if(inHouse(x,z,.6))continue;const y=groundH(x,z);crate(x,y+.56,z,rnd(-.2,.2));if(rnd()>.4)crate(x+.05,y+1.6,z,rnd(-.3,.3))}
 for(const[x,z]of[[26,-22],[26.8,-21.6],[26.3,-21],[-26,26],[-26.8,26.4],[33,28],[33.6,28.5],[-34,-13],[8.3,30],[8.3,30.8],[-8.4,-46],[47.4,9]])if(!inHouse(x,z,.4))barrel(x,z,groundH(x,z)+(road2(x,z)<6.5?.6:.5));
-bench(-23,-20,2.3);bench(-15,-20,-2.3);bench(-23,-11.5,.8);bench(-15,-11.5,-.8);bench(-28,-9,0);
+bench(-20,-20.5,2.3);bench(-15,-20,-2.3);bench(-23,-11.5,.8);bench(-12,-6.2,-.8);bench(-28,-9,0);
 bin(-12,-8.2,0);bin(5.6,22);bin(-5.6,-22);bin(22,5.6);bin(5.6,-40);
 for(let i=0;i<5;i++)cone(4.6-.9,-13-i*1.4);
 {const t=canvasTex(512,220,(c,w,h)=>{c.fillStyle='#00559f';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=9;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#fff';c.font='800 104px Overpass,Arial';c.textAlign='center';c.fillText('Grusby',w/2,148)});

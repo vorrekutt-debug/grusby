@@ -182,7 +182,24 @@ const T=Math.PI/2;
 /* kyrka och torg i nordväst */
 house({x:-38,z:-34,w:16,d:10,fl:2,tint:'vit',yaw:0,pitch:1.05,big:1,seedDoor:0});
 house({x:-26.4,z:-34,w:6,d:6,fl:4,tint:'vit',roof:'spire',seedDoor:1});
-{const L=[];for(let k=0;k<3;k++)L.push(['concrete',V(0,.2+k*.35,0),V(4-k*1,.38,4-k*1),k===0]);for(let k=0;k<5;k++)L.push(['concrete',V(0,1.6+k*1,0),V(1.1-k*.09,1,1.1-k*.09),0]);blockPile(-19,-15.5,L)}
+/* glasobelisken på Sergels torg */
+{const L=[];for(let k=0;k<2;k++)L.push(['concrete',V(0,.2+k*.35,0),V(4-k*1.2,.38,4-k*1.2),k===0]);for(let k=0;k<7;k++){L.push(['metal',V(0,1.35+k*1.2,0),V(.22,1.2,.22),0,{hp:2,col:col([.7,.74,.78])}]);for(const[a,b]of[[.4,0],[-.4,0],[0,.4],[0,-.4]])L.push(['glass',V(a,1.35+k*1.2,b),a?V(.1,1.16,.9):V(.7,1.16,.1),0])}blockPile(-15.5,-12.5,L)}
+/* Tunnelbanenedgångar: betongväggar runt sänkan, tjockt tak över rummet */
+for(const[x,z,yaw]of TBANA){const y=landH(x,z),H=new Struct(x,z,yaw,y),bl=col([.42,.55,.72]),gr=col([.8,.8,.78]),A=(p,s,o={})=>H.add('concrete','concrete',p,s,{hp:4,col:gr,...o}).lvl=0;H.still=true;
+ {const c=Math.abs(Math.cos(yaw))>.5;FOOT.push([x,z,c?3.3:4.9,c?4.9:3.3])}
+ for(const e of[-1,1]){for(let i=0;i<3;i++)A(V(e*2.45,-.45,.3+i*1.6),V(.9,3.4,1.6),{ground:true,col:bl});for(let i=0;i<2;i++)A(V(e*2.45,-.6,-3.6+i*2),V(.9,2.9,2),{ground:true});for(let i=0;i<5;i++)A(V(e*3.1,-.3,-3.6+i*2),V(.5,.9,2),{ground:true})}
+ for(let i=0;i<3;i++)A(V((i-1)*1.95,-.45,4.6),V(1.95,3.4,1),{ground:true,col:bl});for(let i=0;i<3;i++)A(V(0,1.55,.1+i*1.65),V(5.8,.55,1.65),{hp:6});A(V(0,2.05,-.62),V(5.8,.75,.2),{hp:2,col:col([.2,.34,.62])});H.done()}
+/* Stadshuset: rött tegel, koppartak och tornet med tre kronor mot vattnet */
+cityHouse({x:-69,z:46,yaw:T,nl:2,nr:2,fl:3,d:10,mat:'brick',tint:'tegel',plat:'koppar',roof:'sadel',win:'sten',list:1,fh:3.4});
+{const x=-68,z=57.2,H=new Struct(x,z,0,groundH(x,z)-.05),te=col([1,.94,.92]),ko=col([.38,.56,.48]),gu=col([1,.74,.16]),A=(m,p,s,o)=>H.add(m,m,p,s,o),w=2.5,fh=3;FOOT.push([x,z,2.8,2.8]);
+ for(let i=0;i<4;i++)A('concrete',V((i%2-.5)*2.6,.15,((i>>1)-.5)*2.6),V(2.6,.3,2.6),{ground:true,hp:3}).lvl=-1;
+ for(let s=0;s<6;s++){const y=.3+s*fh+fh/2;for(const e of[-1,1])for(const k of[-1,1]){if(!(s===0&&e<0&&k>0))A('brick',V(k*w/2,y,e*(w-.2)),V(w,fh,.4),{fl:s,hp:1.8,col:te}).lvl=s;A('brick',V(e*(w-.2),y,k*(w-.4)/2),V(.4,fh,w-.4),{fl:s,hp:1.8,col:te}).lvl=s}for(const k of[-1,1])A('wood',V(k*1.05,.3+(s+1)*fh-.1,0),V(2.1,.2,4.2)).lvl=s+.5}
+ const t=.3+6*fh;A('concrete',V(0,t+.12,0),V(5.6,.24,5.6),{hp:2}).lvl=6;for(const a of[-1,1])for(const b of[-1,1])A('metal',V(a*1.7,t+1.44,b*1.7),V(.4,2.4,.4),{hp:2,fl:6,col:ko}).lvl=6;A('metal',V(0,t+2.8,0),V(4.4,.3,4.4),{hp:2,col:ko}).lvl=7;A('metal',V(0,t+3.7,0),V(1.6,1.5,1.6),{hp:2,col:ko}).lvl=7;A('metal',V(0,t+5.2,0),V(.24,1.6,.24),{hp:2,col:gu}).lvl=7;
+ for(let i=0;i<3;i++){const a=i*2.094,q1=new THREE.Quaternion().setFromAxisAngle(YAW,-a);A('metal',V(Math.cos(a)*.42,t+5.75,Math.sin(a)*.42),V(.7,.1,.1),{q:q1,col:gu}).lvl=7;for(let k=0;k<3;k++)A('metal',V(Math.cos(a)*(.55+(k-1)*.2),t+5.95,Math.sin(a)*(.55+(k-1)*.2)),V(.08,.32,.08),{q:q1,col:gu}).lvl=7}H.done()}
+/* Katarinahissen vid Slussen: gallertorn, gångbro och utsiktsplan söder om strömmen */
+{const x=11,z=84,H=new Struct(x,z,0,groundH(x,z)-.05),st=col([.34,.42,.4]),A=(p,s,o={})=>H.add('metal','metal',p,s,{hp:1.8,col:st,...o});for(const c of[0,8]){for(let k=0;k<4;k++){const y=k*3.2+1.6;for(const a of[-1,1])for(const b of[-1,1])A(V(a*1.1,y,c+b*1.1),V(.28,3.2,.28),{ground:!k,fl:k}).lvl=k;for(const e of[-1,1]){A(V(0,y+1.5,c+e*1.1),V(2.2,.18,.18)).lvl=k;A(V(e*1.1,y+1.5,c),V(.18,.18,2.2)).lvl=k}}}
+ for(let i=0;i<5;i++)A(V(0,12.95,-1.4+i*2.6),V(3,.22,2.6)).lvl=4;for(const e of[-1,1])for(let i=0;i<5;i++)A(V(e*1.45,13.55,-1.4+i*2.6),V(.06,1,2.55)).lvl=4;A(V(0,15,0),V(2.4,.2,2.6)).lvl=5;for(const a of[-1,1])for(const b of[-1,1])A(V(a*1.05,14,b*1.1),V(.14,1.9,.14)).lvl=4;H.done()}
+
 /* kvarteren: [x, z, vridning, axlar, våningar, material, puts, plåt, tak, butik, balkonger]. Porten vetter mot gatan. */
 const HP2=Math.PI;
 [[17,-43.6,0,3,4,'plaster','ockra','svart','sadel',1,0],[39.6,-43.6,0,3,5,'plaster','terra','rod','sadel',0,2],[17,-12.6,HP2,3,3,'brick','tegel','koppar','sadel',1,0],[39.6,-12.6,HP2,3,4,'plaster','gul','svart','sadel',0,1],

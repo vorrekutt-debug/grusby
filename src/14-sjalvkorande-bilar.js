@@ -97,5 +97,5 @@ const paints=[0x1d3557,0xb9bec2,0x8c1c13,0xe9e8e2,0x23272a,0x44614d,0xc98a1b,0x5
 function spawnCar(any){const t=rnd()<.42?'sedan':rnd()<.6?'hatch':'van';for(let k=0;k<30;k++){const a=Math.random()*17|0,b=Math.random()*17|0;if(!nb(a,b))continue;const A=node(a),B=node(b),d=B.clone().sub(A).normalize(),p=A.addScaledVector(d,R(10,40)).add(V(-d.z*2,0,d.x*2));p.y=groundH(p.x,p.z)+.7;if(cars.some(c=>c.pos.distanceTo(p)<11))continue;const dc=p.clone().sub(camera.position),far=dc.length();if(!any&&(far<45||dc.dot(camera.getWorldDirection(V()))>0&&far<90))continue;if(any&&far<9)continue;
  const c=new Car(t,paints[pcI++%8],p.x,p.z,Math.atan2(d.x,d.z),true);c.setEdge(a,b);return c}}
 const NCAR=qi?9:6;for(let i=0;i<NCAR;i++)spawnCar(true);
-new Car('hatch',0x6d7f86,-34,-17,.4,false);new Car('sedan',0x9b2a1c,19,-33,1.5,false);new Car('van',0xdfe0da,28,13,3.1,false);new Car('sedan',0x3c4348,-20,26,1.7,false);
+new Car('hatch',0x6d7f86,-41,-10,.4,false);new Car('sedan',0x9b2a1c,19,-33,1.5,false);new Car('van',0xdfe0da,28,13,3.1,false);new Car('sedan',0x3c4348,-20,26,1.7,false);
 

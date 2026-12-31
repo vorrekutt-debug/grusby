@@ -45,7 +45,7 @@ const PO={};
 for(const k of['plaster','brick','planks','roof','wood','concrete','paving','white','metal'])PO[k]=new Pool(boxG,MAT[k],({plaster:19000,brick:9000,concrete:9000,wood:7000,white:7000,planks:6000}[k]||2400));
 for(const k of['plaster','brick','planks','roof','concrete','paving'])PO[k+'C']=new Pool(chunkG,MAT[k],1200);
 for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],1300);
-PO.sand=new Pool(bagG,MAT.sand,900);PO.corr=new Pool(boxG,MAT.corr,5200);
+PO.sand=new Pool(bagG,MAT.sand,2000);PO.corr=new Pool(boxG,MAT.corr,5200);
 PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new Pool(frameG,MAT.white,5200);PO.glass=new Pool(boxG,MAT.glass,5200,false);
 /* brandstege: en enhet är en våning, med stag in mot väggen på -z-sidan */
 PO.stege=new Pool((()=>{const b=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),a=[b(-.46,0,.46,.06,1,.05),b(.46,0,.46,.06,1,.05)];for(let i=0;i<10;i++)a.push(b(0,-.45+i*.1,.46,.9,.011,.06));for(const x of[-.46,.46])a.push(b(x,.2,0,.06,.014,1));return mergeGeometries(a)})(),MAT.metal,520);

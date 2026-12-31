@@ -61,7 +61,15 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent min(43vh,43vw),#000 min(43.6vh,43.6vw))}#scope svg{position:absolute;left:50%;top:50%;width:min(87vh,87vw);height:min(87vh,87vw);transform:translate(-50%,-50%)}
 #brl{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid var(--yellow);border-radius:50%;display:none}.intank #brl{display:block}.intank #bar{display:none}
 #tkh{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:none;background:var(--panel);border-radius:6px;padding:10px 18px 7px;font-weight:600;white-space:pre}.intank #tkh{display:block}
-@media(max-width:1420px){#hp{bottom:112px}.slot small{display:none}}@media(max-width:760px){#hp{bottom:112px}.slot small{display:none}}
+#pkt{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:18px;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000;white-space:nowrap}
+#pkt b{font-weight:800;color:var(--yellow);margin-right:6px}#pkt i{display:block;height:5px;background:#0009;border-radius:2px}#pkt u{display:block;height:100%;background:#fff;border-radius:2px}
+#pkt .hot u{background:var(--yellow)}#pkt .tagen{opacity:.75}#pkt .tagen u{background:#e8442f}
+#mk span{position:absolute;left:0;top:0;margin:-16px;width:32px;height:32px;padding-top:4px;border-radius:50%;background:var(--blue);border:2px solid #fff;text-align:center;font-weight:800;font-size:16px;line-height:1.4;opacity:.85}
+#mk small{position:absolute;left:-20px;right:-20px;top:32px;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000}#mk .hot{background:var(--yellow);color:#14181c}#mk .hot small{color:#fff}#mk .tagen{background:#b3281a}
+#sek{position:absolute;left:24px;bottom:78px;font-size:15px;font-weight:600;text-shadow:0 1px 3px #000}
+#bygg{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;background:var(--panel);border-radius:6px;padding:9px 16px 6px;font-weight:600;font-size:15px;width:max-content;max-width:92vw}#bygg span{opacity:.7}#bygg .on{opacity:1;color:var(--yellow)}#bygg em{font-style:normal;flex-basis:100%;text-align:center;font-weight:400}
+#karta{position:absolute;left:50%;top:50%;width:min(78vh,92vw);height:min(78vh,92vw);transform:translate(-50%,-50%);border:3px solid #fff;border-radius:6px}
+@media(max-width:1420px){#sek{bottom:162px}#hp{bottom:112px}.slot small{display:none}}@media(max-width:760px){#hp{bottom:112px}.slot small{display:none}}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -72,8 +80,8 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <canvas id="c"></canvas>
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Grusby</h1></div>
-  <p>Fronten har nått Grusby. Håll byn mot anfallsvågorna tillsammans med din grupp, eller slå av fienden och testa fysiken i lugn och ro.</p>
-  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
+  <p>Invasionen har nått Stockholm. Håll Slussen, Stadshuset och Ledningscentralen mot landstigning, pansar och drönare, eller slå av fienden och testa fysiken i lugn och ro.</p>
+  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>X</dt><dd>bygg hinder och lägg minor</dd><dt>G</dt><dd>karta och Archer-eld</dd><dt>Enter</dt><dd>starta vågen direkt</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Krig</button><button id="m0" type="button">Fri lek</button></div>
   <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
@@ -82,6 +90,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="scope" hidden><svg viewBox="-100 -100 200 200" stroke="#0a0a0a" fill="none"><path stroke-width=".35" d="M-100 0H100M0-100V100"/><path stroke-width="1.8" d="M-100 0H-46M46 0H100M0 46V100"/><path stroke-width=".5" d="M-40-1.6V1.6M-30-1.6V1.6M-20-1.6V1.6M-10-1.6V1.6M10-1.6V1.6M20-1.6V1.6M30-1.6V1.6M40-1.6V1.6M-2 10H2M-2 20H2M-2 30H2M-2 40H2M-1.6-10H1.6M-1.6-20H1.6"/></svg></div>
   <div id="comp"></div><div id="war"></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>F: kör stridsvagnen</div>
+  <div id="pkt"></div><div id="mk"></div><div id="sek"></div><div id="bygg" hidden></div><canvas id="karta" hidden></canvas>
   <div id="note" role="status"></div>
   <div id="hp">Hälsa<div><i style="width:100%"></i></div></div>
   <div id="bar"></div>

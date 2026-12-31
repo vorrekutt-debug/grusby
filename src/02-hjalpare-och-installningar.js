@@ -5,6 +5,8 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let seed=7;const rnd=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
 const R=(a,b)=>a+Math.random()*(b-a);
+/* Co-op: cli = ansluten spelare, host = värd. Fylls i av 25-coop.js, men frågas av tidigare filer. */
+const NET={cli:false,host:false,ev(){}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const Q=[{shadow:1024,ao:false,msaa:0,taa:false,dyn:220,grass:3000,px:1,rays:false,forest:110},{shadow:2048,ao:true,msaa:0,taa:true,dyn:340,grass:9000,px:1.25,rays:true,forest:200},{shadow:4096,ao:true,msaa:2,taa:true,dyn:520,grass:17000,px:1.75,rays:true,forest:280}];

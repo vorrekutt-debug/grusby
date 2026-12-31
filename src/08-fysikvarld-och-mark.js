@@ -11,7 +11,17 @@ function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
 const WATER=-2.1,BED=-4.4;
 const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[108,-71,8],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,5],[36,118,0]];
+const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[108,-71,8],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,5],[36,118,0],[-69,50,10],[-71,15,7],[11,88,7]];
+/* Tunnelbanenedgångar som skyddsrum: [x, z, vridning, namn]. En ramp leder ner till ett rum två meter under gatan, öppningen vetter mot lokala -z */
+const TBANA=[[-26,-18,0,'Sergels torg'],[28,22,0,'Östermalmstorg'],[38,-28,Math.PI/2,'Hötorget'],[-36,28,-Math.PI/2,'Gamla stan'],[-71,15,Math.PI,'Rådhuset']];
+const tbL=(t,x,z)=>{const c=Math.cos(t[2]),s=Math.sin(t[2]),a=x-t[0],b=z-t[1];return[a*c-b*s,a*s+b*c]};
+const tbDjup=(x,z)=>{let d=0;for(const t of TBANA){if(Math.abs(x-t[0])>7||Math.abs(z-t[1])>7)continue;const[a,b]=tbL(t,x,z);if(Math.abs(a)<2.5&&b>-4.5&&b<4.5)d=Math.max(d,2*clamp((b+4)/4,0,1))}return d};
+/* i skyddsrum: under taket och nere i rummet */
+const iSkydd=p=>TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);return Math.abs(a)<2.2&&b>-1.2&&b<4.4&&p.y<landH(p.x,p.z)+1});
+/* Sektorer [namn, x0, z0, x1, z1] och de tre nyckelpunkterna */
+const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Södra fronten',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10]];
+const sektor=p=>SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';
+const PUNKT=[{id:'A',namn:'Slussen',x:0,z:50,r:13},{id:'B',namn:'Stadshuset',x:-59,z:48,r:13},{id:'C',namn:'Ledningscentralen',x:-18,z:-12,r:14}];
 /* granithällar [x, z, radie, höjd] */
 const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
 /* stadsdelar utanför kärnan [x0, z0, x1, z1, kullersten]: marken jämnas till gatunivå */
@@ -31,7 +41,7 @@ function terrain(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),L=landH(x,z),rd=
  let h=L+(fbm((x+GH)/GN,(z+GH)/GN,8,4,400)-.46)*13*k*(z>66&&m<126?.45:1);const g=rockAt(x,z)*sstep(0,14,GH-3-m);if(g>0)h+=g+(fbm((x+GH)/GN,(z+GH)/GN,60,3,410)-.44)*3.2*clamp(g/3,0,1);
  for(const p of PADS){const w=(1-sstep(p[2],p[2]+8,Math.hypot(x-p[0],z-p[1])))*sstep(6.5,11,rd);if(w>0)h=lerp(h,landH(p[0],p[1]),w)}
  if(z>78&&x>8){const d=Math.min(segD(x,z,TRENCH),segD(x,z,TR2));h=lerp(L,h,sstep(2,9,d))-1.75*(1-sstep(.75,1.9,d))+.42*sstep(1.6,2.4,d)*(1-sstep(2.8,4.6,d))}
- return lerp(h,BED,chan(x,z))}
+ return lerp(h,BED,chan(x,z))-tbDjup(x,z)}
 /* gInfo: [granit 0-1, marknivå före kratrar och gravar] */
 const base=new Float32Array((GN+1)**2),gInfo=new Float32Array((GN+1)**2*2);
 for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){const a=gi(i,j),x=i-GH,z=j-GH;base[a]=heights[a]=terrain(x,z);gInfo[a*2]=clamp(rockAt(x,z)/2.2,0,1)-sstep(2,-1,distD(x,z,1));gInfo[a*2+1]=landH(x,z)}

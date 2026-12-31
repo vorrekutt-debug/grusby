@@ -12,6 +12,9 @@ const AMMO={
  '120pil':{name:'120 mm pilprojektil',v0:1650,m:4.6,d:.022,cd:.35,pen:650,zero:1200,tr:1,rod:true},
  '120sgr':{name:'120 mm spränggranat',v0:1000,m:16,d:.12,cd:.3,pen:60,zero:800,tr:1,he:{r:9,pow:420}},
  'at4':{name:'84 mm pansarskott',v0:285,m:1.8,d:.084,cd:.3,pen:420,zero:200,tr:1,he:{r:5.5,pow:330},heat:true},
+ '125sgr':{name:'125 mm spränggranat',v0:850,m:23,d:.125,cd:.3,pen:60,zero:300,tr:1,he:{r:5.5,pow:215}},
+ '125pil':{name:'125 mm pilprojektil',v0:1700,m:4.8,d:.025,cd:.35,pen:450,zero:800,tr:1,rod:true},
+ '30sgr':{name:'30x165 mm spränggranat',v0:960,m:.39,d:.03,cd:.3,pen:18,zero:300,tr:1,he:{r:1.5,pow:46}},
  'splitter':{name:'Granatsplitter',v0:900,m:.004,d:.009,cd:1.2,pen:5,zero:50,tr:0}};
 /* Träffzoner. k: skadefaktor, blod: blödning i hälsa per sekund, chock: sekunder ur stridbart skick */
 const ZON={
@@ -29,13 +32,20 @@ const VAPEN={
 const FORDON={
  strv122:{name:'Stridsvagn 122',kg:62500,kmh:72,gun:'120 mm slätborrad L/55',ammo:['120pil','120sgr'],coax:'762',reload:6,armor:{front:700,side:90,rear:45,top:40}},
  strf9040:{name:'Stridsfordon 9040',kg:26000,kmh:70,gun:'40 mm automatkanon',ammo:['40x365'],coax:'762',rpm:300,armor:{front:40,side:20,rear:14,top:10}}};
+/* Fiendens fordon. spd: marschfart m/s, mjuk: skadefaktor för finkalibrigt som går igenom, spr: tålighet mot tryckvåg, last: soldater ombord */
+const FIENDE={
+ strv:{namn:'Stridsvagn',armor:{front:430,side:85,rear:45,top:30},spd:5.2,mjuk:.1,spr:.07,last:0,lada:[1.7,1,3.2]},
+ pskb:{namn:'Pansarskyttefordon',armor:{front:33,side:16,rear:10,top:8},spd:6.5,mjuk:.16,spr:.2,last:5,amf:true,lada:[1.4,.9,3.1]},
+ bat:{namn:'Landstigningsbåt',armor:{front:4,side:3,rear:2,top:2},spd:9,mjuk:.11,spr:.42,last:6,lada:[1.15,.55,3.6]}};
+/* Eldunderstöd: Archer, 155 mm. En eldstöt är skott stycken granater inom spr meter */
+const ARCHER={skott:5,spr:7,r:8,pow:330,flyg:6.5,vila:45};
 /* Material. k: mm RHA per mm material, t: verklig godstjocklek i mm när kollideraren är tjockare än plåten,
    ric: största anslagsvinkel mot ytan (grader) för rikoschett, keep: andel fart kvar efter studsen */
 const MTRL={
  concrete:{k:.14,ric:18,keep:.6},paving:{k:.15,ric:20,keep:.62},brick:{k:.1,ric:14,keep:.5},plaster:{k:.09,ric:12,keep:.5},roof:{k:.1,ric:14,keep:.5},
  planks:{k:.02,ric:5,keep:.6},wood:{k:.02,ric:5,keep:.6},white:{k:.02,ric:5,keep:.6},glass:{k:.02,ric:0,keep:1},sand:{k:.1,ric:8,keep:.4},
  metal:{k:1,t:6,ric:24,keep:.7},corr:{k:1,t:1,ric:12,keep:.7},car:{k:1,t:2.5,ric:14,keep:.65},tank:{k:1,t:600,ric:30,keep:.7},
- mark:{k:.1,t:1e5,ric:9,keep:.45},water:{k:0,ric:7,keep:.55},plast:{k:.02,ric:0,keep:1}};
+ veh:{k:1,t:600,ric:22,keep:.7}, mark:{k:.1,t:1e5,ric:9,keep:.45},water:{k:0,ric:7,keep:.55},plast:{k:.02,ric:0,keep:1}};
 /* Motståndskurva för standardprojektilen G7: [Mach, Cd] */
 const G7=[[0,.12],[.7,.12],[.8,.124],[.9,.146],[.95,.205],[1,.38],[1.05,.404],[1.1,.401],[1.2,.388],[1.4,.358],[1.6,.332],[1.8,.313],[2,.298],[2.5,.27],[3,.242],[4,.199],[5,.162]];
 function cdG7(M){for(let i=1;i<G7.length;i++)if(M<=G7[i][0]){const a=G7[i-1],b=G7[i];return a[1]+(b[1]-a[1])*(M-a[0])/(b[0]-a[0])}return .162}
