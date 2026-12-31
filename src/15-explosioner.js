@@ -25,7 +25,7 @@ const sotM=[0,1].map(k=>{const g=new THREE.PlaneGeometry(1,1,1,1),u=g.attributes
 function sota(k,p,n,s){const m=sotM[k];tQ.setFromUnitVectors(tS.set(0,0,1),n);tQ.multiply(new THREE.Quaternion().setFromAxisAngle(tS.set(0,0,1),R(0,6.28)));m.setMatrixAt(m.nx,tM.compose(tP.copy(p).addScaledVector(n,.02),tQ,tS.set(s,s,1)));m.nx=(m.nx+1)%SOTN;m.instanceMatrix.needsUpdate=true}
 function markera(p,r){const h=cast(V(p.x,p.y+.6,p.z),V(0,-1,0),r*.5+.6,null),ute=Math.max(Math.abs(p.x),Math.abs(p.z))>GH;if(h){const o=h.collider&&colMap.get(h.collider.handle);if(!o||o.kind==='mur'){const q0=V(p.x,p.y+.6-h.timeOfImpact,p.z),n=V().copy(h.normal);if(n.y>.5){if(ute&&r>3.5)sota(1,q0,n,r*.95);sota(0,q0,n,r*1.5)}}}
  for(let i=0;i<8;i++){const a=i*.7854,d=V(Math.cos(a),.05,Math.sin(a)),g=cast(V(p.x,p.y+.4,p.z),d,r*.6,null),o=g&&g.collider&&colMap.get(g.collider.handle);if(o?.kind==='mur')sota(0,V(p.x,p.y+.4,p.z).addScaledVector(d,g.timeOfImpact),V().copy(g.normal),r*R(.7,1.1))}}
-function boomFx(p,r){const k=r/6,q0=Math.sqrt(k),stor=r>4.5,gy0=groundH(p.x,p.z),vat=gy0<WATER-.3&&p.y<WATER+2,mark=p.y-gy0<3;
+function boomFx(p,r){const k=r/6,q0=Math.sqrt(k),stor=r>4.5,gy0=groundH(p.x,p.z),vat=gy0<WATER-.3&&p.y<WATER+2&&iVatten(p.x,p.z),mark=p.y-gy0<3;
  /* 1. blixt, stjärna och tryckvåg */
  puff({p,s0:2.6*k,s1:5.5*k,l:.07,c:[70,46,24],a:1,add:1});puff({p,s0:1.2*k,s1:2*k,l:.12,c:[60,34,12],a:1,add:1});if(stor)for(let i=0;i<3;i++)puff({p,v:V(Math.cos(i*2.1)*.01,Math.sin(i*2.1)*.01,0),s0:.35*k,s1:.1,l:.09,c:[26,15,7],a:1,add:1,st:900*k});
  const l=boomL[0].intensity<boomL[1].intensity?boomL[0]:boomL[1];l.position.copy(p).y+=1;l.color.setRGB(1,.62,.3);l.distance=90+k*40;l.intensity=Math.min(k*k,3)*1500;l.userData.r=k;

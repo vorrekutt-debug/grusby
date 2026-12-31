@@ -19,7 +19,7 @@ const TBANA=[[-26,-18,0,'Sergels torg'],[28,22,0,'Östermalmstorg'],[38,-28,Math
 const tbL=(t,x,z)=>{const c=Math.cos(t[2]),s=Math.sin(t[2]),a=x-t[0],b=z-t[1];return[a*c-b*s,a*s+b*c]};
 const tbDjup=(x,z)=>{let d=0;for(const t of TBANA){if(Math.abs(x-t[0])>7||Math.abs(z-t[1])>7)continue;const[a,b]=tbL(t,x,z);if(Math.abs(a)<2.5&&b>-4.5&&b<4.5)d=Math.max(d,2*clamp((b+4)/4,0,1))}return d};
 /* i skyddsrum: under taket och nere i rummet */
-const iSkydd=p=>iStn(p)||TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);return Math.abs(a)<2.2&&b>-1.2&&b<4.4&&p.y<landH(p.x,p.z)+1});
+const iSkydd=p=>iStn(p)||iKall(p)||TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);return Math.abs(a)<2.2&&b>-1.2&&b<4.4&&p.y<landH(p.x,p.z)+1});
 /* Sektorer [namn, x0, z0, x1, z1] och de tre nyckelpunkterna */
 const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Södra fronten',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10],['Bromma',-300,-300,-214,300],['Essingen',-214,-300,-60,-192],['Solna',-60,-300,120,-192],['Traneberg',-214,-60,-130,60]];
 const sektor=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>GH?uteSek(p.x,p.z):SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';

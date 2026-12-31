@@ -24,7 +24,9 @@ function boxMat(tx,tile,o={},wall){
 const MAT={plaster:boxMat(TX.plaster,3,{},1),brick:boxMat(TX.brick,2,{},1),planks:boxMat(TX.planks,2,{},1),roof:boxMat(TX.roof,2),wood:boxMat(TX.wood,1.6),concrete:boxMat(TX.concrete,3),paving:boxMat(TX.paving,2),metal:boxMat(TX.metal,1.5,{metalness:.55}),
  white:boxMat(TX.planks,2.7,{color:0xffffff})};
 MAT.sand=boxMat(TX.sand,1);MAT.corr=boxMat(TX.corr,2.4,{metalness:.5,envMapIntensity:1.3});MAT.granit=boxMat(TX.granit,2,{},1);MAT.berg=boxMat(TX.berg,3);MAT.del=boxMat(TX.wood,3,{vertexColors:true,map:TX.plaster.map,normalMap:null,roughnessMap:null,roughness:.55});MAT.smide=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45,metalness:.7});
-MAT.glass=new THREE.MeshStandardMaterial({color:0x1b252b,roughness:.03,metalness:.5,transparent:true,opacity:.74,envMapIntensity:2.4});
+/* Klart fönsterglas: nästan osynligt rakt på, speglar mer ju flackare man ser. Äkta transmission kräver en extra rendering av hela scenen per bild, så genomsikten görs med alfa och Fresnel */
+MAT.glass=new THREE.MeshPhysicalMaterial({color:0x26343a,roughness:.02,metalness:0,ior:1.52,specularIntensity:1,transparent:true,opacity:1,envMapIntensity:2.2,depthWrite:false,side:THREE.DoubleSide});
+MAT.glass.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);diffuseColor.a=mix(.13,.92,fr);outgoingLight*=mix(1.6,1.,fr);\n#include <opaque_fragment>')};
 const DENS={plaster:1500,brick:1800,planks:520,roof:1300,wood:600,concrete:2300,paving:2200,metal:2500,white:520,glass:2400,sand:1500,corr:1600};
 const boxG=new THREE.BoxGeometry(1,1,1);
 const wedgeG=(()=>{const s=new THREE.Shape();s.moveTo(-.5,-.5);s.lineTo(.5,-.5);s.lineTo(.5,.5);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(-Math.PI/2);return g})(); // stiger mot +z
@@ -85,7 +87,7 @@ for(const k of['plaster','brick','planks','roof','wood','concrete','paving','whi
 for(const k of['plaster','brick','planks','roof','concrete','paving'])PO[k+'C']=new Pool(chunkG,MAT[k],1200);
 for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],1300);
 PO.sand=new DPool(bagG,MAT.sand,2000,170);PO.corr=new Pool(boxG,MAT.corr,5200);
-PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new DPool(frameG,MAT.del,5200,260);PO.frameF=new DPool(frameF,MAT.del,2600,220);PO.list=new DPool(listG,MAT.del,3000,170);PO.taklist=new DPool(takG,MAT.del,1200,240);PO.valv=new Pool(valvG,MAT.granit,700);PO.valvP=new Pool(valvG,MAT.plaster,300);PO.granit=new Pool(boxG,MAT.granit,9000);PO.bergC=new Pool(chunkG,MAT.berg,200);PO.smide=new DPool(smidG,MAT.smide,1600,150);PO.ror=new DPool(rorG,MAT.smide,1500,130);PO.poll=new Pool(pollG,MAT.smide,120);PO.kupa=new Pool(kupG,MAT.corr,400);PO.glass=new Pool(boxG,MAT.glass,5200,false);
+PO.roofP=new Pool(pyrG,MAT.roof,60);PO.frame=new DPool(frameG,MAT.del,5200,260);PO.frameF=new DPool(frameF,MAT.del,2600,220);PO.list=new DPool(listG,MAT.del,3000,170);PO.taklist=new DPool(takG,MAT.del,1200,240);PO.valv=new Pool(valvG,MAT.granit,700);PO.valvP=new Pool(valvG,MAT.plaster,460);PO.granit=new Pool(boxG,MAT.granit,11500);PO.bergC=new Pool(chunkG,MAT.berg,200);PO.smide=new DPool(smidG,MAT.smide,1600,150);PO.ror=new DPool(rorG,MAT.smide,1500,130);PO.poll=new Pool(pollG,MAT.smide,120);PO.kupa=new Pool(kupG,MAT.corr,400);PO.glass=new Pool(boxG,MAT.glass,5200,false);
 /* brandstege: en enhet är en våning, med stag in mot väggen på -z-sidan */
 PO.stege=new DPool((()=>{const b=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),a=[b(-.46,0,.46,.06,1,.05),b(.46,0,.46,.06,1,.05)];for(let i=0;i<10;i++)a.push(b(0,-.45+i*.1,.46,.9,.011,.06));for(const x of[-.46,.46])a.push(b(x,.2,0,.06,.014,1));return mergeGeometries(a)})(),MAT.metal,520,150);
 /* mörk kärna som står i stället för inredningen i hus långt bort */
