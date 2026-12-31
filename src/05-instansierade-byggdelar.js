@@ -42,9 +42,9 @@ class Pool{
  set(i,p,quat,s){if(i<0)return;this.m.setMatrixAt(i,tM.compose(p,qS.copy(quat),s));this.m.instanceMatrix.needsUpdate=true}
  del(i){if(i<0)return;this.m.setMatrixAt(i,ZERO);this.m.instanceMatrix.needsUpdate=true;this.free.push(i)}}
 const PO={};
-for(const k of['plaster','brick','planks','roof','wood','concrete','paving','white','metal'])PO[k]=new Pool(boxG,MAT[k],k==='paving'?1100:4200);
+for(const k of['plaster','brick','planks','roof','wood','concrete','paving','white','metal'])PO[k]=new Pool(boxG,MAT[k],({plaster:12000,brick:5000,concrete:7000,wood:7000,white:4200}[k]||2400));
 for(const k of['plaster','brick','planks','roof','concrete','paving'])PO[k+'C']=new Pool(chunkG,MAT[k],1200);
-for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],300);
-PO.sand=new Pool(bagG,MAT.sand,900);PO.corr=new Pool(boxG,MAT.corr,700);
-PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new Pool(frameG,MAT.white,1300);PO.glass=new Pool(boxG,MAT.glass,1300,false);
+for(const k of['plaster','brick','planks'])PO[k+'W']=new Pool(wedgeG,MAT[k],700);
+PO.sand=new Pool(bagG,MAT.sand,900);PO.corr=new Pool(boxG,MAT.corr,2600);
+PO.roofP=new Pool(pyrG,MAT.roof,8);PO.frame=new Pool(frameG,MAT.white,2200);PO.glass=new Pool(boxG,MAT.glass,2200,false);
 

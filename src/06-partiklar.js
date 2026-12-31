@@ -25,7 +25,7 @@ const pScene=new THREE.Scene(),pMesh=new THREE.Mesh(pg,pMat);pMesh.frustumCulled
 function puff(o){if(ps.length>=PN)return;ps.push({x:o.p.x,y:o.p.y,z:o.p.z,vx:o.v?.x||0,vy:o.v?.y||0,vz:o.v?.z||0,s0:o.s0||.3,s1:o.s1||1,l:o.l||1,t:0,c:o.c||[1,1,1],c2:o.c2,a:o.a??1,add:o.add||0,g:o.g||0,dr:o.dr||0,r:R(0,6.28),w:R(-.5,.5),st:o.st||0,k:0,sd:Math.random()})}
 const wind=V(.9,0,.35);
 function stepP(dt){const cp=camera.position,cr=camera.matrixWorldInverse;let n=0;
- for(let i=0;i<ps.length;i++){const p=ps[i];p.t+=dt;if(p.t>=p.l)continue;const k=Math.exp(-p.dr*dt);p.vx=(p.vx-wind.x*(p.add?0:1))*k+wind.x*(p.add?0:1);p.vz=(p.vz-wind.z*(p.add?0:1))*k+wind.z*(p.add?0:1);p.vy=p.vy*k-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.r+=p.w*dt;if(p.y<.04&&p.g>0){p.y=.04;p.vy*=-.35;p.vx*=.6;p.vz*=.6}
+ for(let i=0;i<ps.length;i++){const p=ps[i];p.t+=dt;if(p.t>=p.l)continue;const k=Math.exp(-p.dr*dt);p.vx=(p.vx-wind.x*(p.add?0:1))*k+wind.x*(p.add?0:1);p.vz=(p.vz-wind.z*(p.add?0:1))*k+wind.z*(p.add?0:1);p.vy=p.vy*k-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.r+=p.w*dt;if(p.g>0&&p.y<groundH(p.x,p.z)+.04){p.y=groundH(p.x,p.z)+.04;p.vy*=-.35;p.vx*=.6;p.vz*=.6}
   p.k=(p.x-cp.x)**2+(p.y-cp.y)**2+(p.z-cp.z)**2;ps[n++]=p}
  ps.length=n;ps.sort((a,b)=>b.k-a.k);
  for(let i=0;i<n;i++){const p=ps[i],t=p.t/p.l,s=lerp(p.s0,p.s1,1-(1-t)**2.2),c=p.c,d=p.c2||c;pA.setXYZW(i,p.x,p.y,p.z,s);pB.setXYZW(i,lerp(c[0],d[0],t),lerp(c[1],d[1],t),lerp(c[2],d[2],t),p.add);

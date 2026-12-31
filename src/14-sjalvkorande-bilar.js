@@ -35,24 +35,24 @@ class Car{
   this.body3=mesh(G.paint.clone(),this.paint);this.glass=mesh(G.glass,carGlass);this.det=mesh(G.det.clone(),M.glossy);this.head=new THREE.Mesh(headG[ty],headM);this.tail=new THREE.Mesh(tailG[ty],tailM);
   const in3=this.in3=new THREE.Group();in3.position.y=-.55;in3.add(this.body3,this.glass,this.det,this.head,this.tail);g.add(in3);scene.add(g);
   this.w3=[0,1,2,3].map(()=>{const m=mesh(wheelG,wheelM);m.rotation.order='YXZ';g.add(m);return m});this.pop=[0,0,0,0];
-  const b=this.body=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x,.6,z).setRotation(tQ.setFromAxisAngle(YAW,yaw)).setCanSleep(!ai).setAdditionalMassProperties(1350,{x:0,y:-.18,z:.1},{x:2100,y:2300,z:520},{x:0,y:0,z:0,w:1}).setAngularDamping(.4));
+  const b=this.body=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x,groundH(x,z)+.75,z).setRotation(tQ.setFromAxisAngle(YAW,yaw)).setCanSleep(!ai).setAdditionalMassProperties(1350,{x:0,y:-.18,z:.1},{x:2100,y:2300,z:520},{x:0,y:0,z:0,w:1}).setAngularDamping(.4));
   const t=this.t,mt=Math.max(...t.top.map(a=>a[1])),mk=d=>{const c=world.createCollider(d.setDensity(0).setFriction(.35).setRestitution(.1).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(22000),b);colMap.set(c.handle,this);return c};
   this.cs=[mk(CD.roundCuboid(t.W-.08,.24,t.L/2-.08,.08).setTranslation(0,.1,0)),mk(CD.cuboid(t.W*.76,(mt-.95)/2,(t.cab[1]-t.cab[0])*.36).setTranslation(0,(mt+.95)/2-.55,ty==='van'?-.5:(t.cab[0]+t.cab[1])/2))];
   if(ty==='van')this.cs.push(mk(CD.cuboid(t.W*.86,.5,1.6).setTranslation(0,.95,-.75)));
   const vc=this.v=world.createVehicleController(b);vc.indexUpAxis=1;vc.setIndexForwardAxis=2;for(let i=0;i<4;i++){vc.addWheel({x:(i%2?1:-1)*(t.W-.13),y:.12,z:i<2?WZ:-WZ},{x:0,y:-1,z:0},{x:-1,y:0,z:0},.32,WR);vc.setWheelSuspensionStiffness(i,34);vc.setWheelSuspensionCompression(i,2.6);vc.setWheelSuspensionRelaxation(i,3.4);vc.setWheelMaxSuspensionTravel(i,.22);vc.setWheelFrictionSlip(i,2.4);vc.setWheelSideFrictionStiffness(i,.9);vc.setWheelMaxSuspensionForce(i,14000)}
-  this.steer=0;this.wait=0;this.side=0;this.sideT=0;this.stuck=0;this.tick=cars.length;this.lim=R(7.5,10.5);this.fwd=V();this.pos=V(x,.6,z);cars.push(this)}
+  this.steer=0;this.wait=0;this.side=0;this.sideT=0;this.stuck=0;this.tick=cars.length;this.lim=R(7.5,10.5);this.fwd=V();this.pos=V(x,groundH(x,z)+.7,z);cars.push(this)}
  setEdge(a,b){this.a=a;this.b=b;const A=node(a),B=node(b),d=B.clone().sub(A).normalize(),r=V(-d.z,0,d.x);this.d=d;this.path=[];this.pi=0;const s=A.addScaledVector(d,7).addScaledVector(r,2),e=B.addScaledVector(d,-8.5).addScaledVector(r,2);const n=Math.round(s.distanceTo(e)/1.5);for(let i=0;i<=n;i++)this.path.push(s.clone().lerp(e,i/n));this.stopAt=this.path.length-1;this.extend()}
  extend(){const o=[];for(let i=0;i<NODES.length;i++){const e=nb(this.b,i);if(e&&i!==this.a)o.push(i)}const c=o[Math.random()*o.length|0],B=node(this.b),C=node(c),d2=C.clone().sub(B).normalize(),r1=V(-this.d.z,0,this.d.x),r2=V(-d2.z,0,d2.x),p0=this.path[this.path.length-1],p2=B.clone().addScaledVector(d2,7).addScaledVector(r2,2),str=this.d.dot(d2)>.9,p1=str?p0.clone().lerp(p2,.5):B.clone().addScaledVector(r1,2).addScaledVector(r2,2);
   this.turn=!str;for(let i=1;i<=9;i++){const t=i/9;this.path.push(p0.clone().multiplyScalar((1-t)**2).addScaledVector(p1,2*t*(1-t)).addScaledVector(p2,t*t))}this.next=c}
  advance(){const old=this.b,c=this.next;this.setEdge(old,c)}
- drive(dt){const b=this.body,p=this.pos,f=this.fwd,sp=this.v.currentVehicleSpeed();let tgt=this.lim;
+ drive(dt){const b=this.body,p=this.fp||(this.fp=V()),f=this.fwd,sp=this.v.currentVehicleSpeed();let tgt=this.lim;p.set(this.pos.x,0,this.pos.z);const dy=(groundH(p.x+f.x*7,p.z+f.z*7)-groundH(p.x+f.x*2,p.z+f.z*2))/5;
   while(this.pi<this.path.length-1&&this.path[this.pi].distanceToSquared(p)>this.path[this.pi+1].distanceToSquared(p))this.pi++;
   if(this.pi>=this.path.length-2){const n=this.b;this.leave=n;this.advance()}
   if(this.leave!==undefined&&this.path[0].distanceTo(p)>3&&this.pi>2){if(occ[this.leave]===this)occ[this.leave]=null;this.leave=undefined}
   const toStop=(this.stopAt-this.pi)*1.5;if(toStop>-1&&toStop<11&&occ[this.b]!==this){const o=occ[this.b];if(!o||o.dead||o.gone)occ[this.b]=this;else tgt=Math.min(tgt,Math.max(0,toStop-1.5)*.9)}
   if(this.pi>this.stopAt-5&&this.turn||this.pi<2&&sp>7)tgt=Math.min(tgt,4.6);
-  if(this.tick++%3===0){this.gap=99;const y=p.y+.25,sx=-f.z,sz=f.x,L=this.t.L/2+.1,rng=5+sp*1.5;const st=clamp(this.steer*1.3,-.5,.5),dx=f.x*Math.cos(st)+f.z*Math.sin(st),dz=f.z*Math.cos(st)-f.x*Math.sin(st);
-   for(const s of[-.8,0,.8]){const h=world.castRay(new RAPIER.Ray({x:p.x+f.x*L+sx*s,y,z:p.z+f.z*L+sz*s},{x:dx,y:0,z:dz}),rng,true,undefined,undefined,undefined,b);if(h&&h.collider!==groundCol&&h.timeOfImpact<this.gap){this.gap=h.timeOfImpact;this.ob=colMap.get(h.collider.handle)}}}
+  if(this.tick++%3===0){this.gap=99;const y=this.pos.y+.25+dy*this.t.L/2,sx=-f.z,sz=f.x,L=this.t.L/2+.1,rng=5+sp*1.5;const st=clamp(this.steer*1.3,-.5,.5),dx=f.x*Math.cos(st)+f.z*Math.sin(st),dz=f.z*Math.cos(st)-f.x*Math.sin(st);
+   for(const s of[-.8,0,.8]){const h=world.castRay(new RAPIER.Ray({x:p.x+f.x*L+sx*s,y,z:p.z+f.z*L+sz*s},{x:dx,y:dy,z:dz}),rng,true,undefined,undefined,undefined,b);if(h&&h.collider!==groundCol&&h.timeOfImpact<this.gap){this.gap=h.timeOfImpact;this.ob=colMap.get(h.collider.handle)}}}
   if(this.gap<90)tgt=Math.min(tgt,Math.max(0,(this.gap-1.6)*1.15));
   if(this.gap<5&&sp<.8){this.wait+=dt;const other=this.ob;if(this.wait>1.6&&this.side===0&&!(other?.kind==='car'&&!other.dead)){this.side=-3.7;this.sideT=now+5}}else if(sp>2)this.wait=0;
   if(this.side&&now>this.sideT)this.side=0;if(this.side&&this.gap>2.2)tgt=Math.max(Math.min(tgt,3.4),1.5);
@@ -91,8 +91,8 @@ const NODES=[];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)NODES.push([i*56,j*56])
 const EDG=new Set();{const e=(a,b)=>{EDG.add(a*50+b);EDG.add(b*50+a)};for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(Math.abs(a%3-b%3)+Math.abs((a/3|0)-(b/3|0))===1)e(a,b);e(1,9);e(5,10);e(7,11);e(3,12);e(9,13);e(9,14);e(10,14);e(10,15);e(11,15);e(11,16);e(12,16);e(12,13)}
 const node=i=>V(NODES[i][0],0,NODES[i][1]),nb=(a,b)=>EDG.has(a*50+b),occ={};let spawnT=0;
 const paints=[0x1d3557,0xb9bec2,0x8c1c13,0xe9e8e2,0x23272a,0x44614d,0xc98a1b,0x5f7f93];let pcI=0;
-function spawnCar(any){const t=rnd()<.42?'sedan':rnd()<.6?'hatch':'van';for(let k=0;k<30;k++){const a=Math.random()*17|0,b=Math.random()*17|0;if(!nb(a,b))continue;const A=node(a),B=node(b),d=B.clone().sub(A).normalize(),p=A.addScaledVector(d,R(10,40)).add(V(-d.z*2,0,d.x*2));if(cars.some(c=>c.pos.distanceTo(p)<11))continue;const dc=p.clone().sub(camera.position),far=dc.length();if(!any&&(far<45||dc.dot(camera.getWorldDirection(V()))>0&&far<90))continue;if(any&&far<9)continue;
+function spawnCar(any){const t=rnd()<.42?'sedan':rnd()<.6?'hatch':'van';for(let k=0;k<30;k++){const a=Math.random()*17|0,b=Math.random()*17|0;if(!nb(a,b))continue;const A=node(a),B=node(b),d=B.clone().sub(A).normalize(),p=A.addScaledVector(d,R(10,40)).add(V(-d.z*2,0,d.x*2));p.y=groundH(p.x,p.z)+.7;if(cars.some(c=>c.pos.distanceTo(p)<11))continue;const dc=p.clone().sub(camera.position),far=dc.length();if(!any&&(far<45||dc.dot(camera.getWorldDirection(V()))>0&&far<90))continue;if(any&&far<9)continue;
  const c=new Car(t,paints[pcI++%8],p.x,p.z,Math.atan2(d.x,d.z),true);c.setEdge(a,b);return c}}
 const NCAR=qi?9:6;for(let i=0;i<NCAR;i++)spawnCar(true);
-new Car('hatch',0x6d7f86,-34,-18,.4,false);new Car('sedan',0x9b2a1c,30,-10.5,1.5,false);new Car('van',0xdfe0da,10.5,34,3.1,false);
+new Car('hatch',0x6d7f86,-34,-17,.4,false);new Car('sedan',0x9b2a1c,19,-33,1.5,false);new Car('van',0xdfe0da,28,13,3.1,false);new Car('sedan',0x3c4348,-20,26,1.7,false);
 
