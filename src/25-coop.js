@@ -98,7 +98,7 @@ const mottag={
  nytt(){fyllForrad();faserNytt();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead},fallit(){$('dead').textContent='Stockholm har fallit';$('dead').hidden=false},
  sar(z,aid,en,x,y,w){if(!AMMO[aid]||!ZON[z])return;woundP(z,AMMO[aid],en);hitFrom(V(x,y,w))},slag(d){hurt(d)}};
 /* ── Händelser hos värden. Skada räknas alltid från värdens egna tabeller, aldrig från det som skickas. ── */
-const PSKOTT={'762x39':24,'762psg':130,'762':30,'50ae':62},mottagV={
+const PSKOTT={'762x39':24,'762psg':130,'762':30},mottagV={
  sk(p,x,y,z,dx,dy,dz,ai){const A=AMMO[AID[ai]],dm=A&&PSKOTT[A.id],d=V(dx,dy,dz);if(!dm||!p.s||d.lengthSq()<.5)return;p.s.rk=1;lastShot=now;const o=V(x,y,z);fireBullet(o,d.normalize(),dm,p.s.tk?.body||p.s.body,p.s,A);if(A.id==='762psg')snd.boom(o,.5);else snd.far(o)},
  gr(p,x,y,z,a,b,c,f){spawnNade(V(x,y,z),V(a,b,c).clampLength(0,32),clamp(f,.5,4)).by=p.s},
  gl(p,x,y,z,a,b,c,ap){if(ap&&!p.s.tk)return;const o=V(x,y,z);spawnGl(o,V(a,b,c).clampLength(0,ap?260:66),!!ap,ap?p.s.tk.body:p.s.body,p.s);if(ap){snd.boom(o,1.1);p.s.tk.rec=1}},

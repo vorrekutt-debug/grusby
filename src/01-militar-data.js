@@ -8,7 +8,6 @@ const AMMO={
  '762x39':{name:'7,62x39 mm',v0:715,m:.0079,bc:.15,pen:7.5,zero:100,tr:4},
  '762':{name:'7,62x51 mm',v0:840,m:.0095,bc:.2,pen:11,zero:200,tr:4},
  '762psg':{name:'7,62x51 mm prickskytte',v0:850,m:.0109,bc:.243,pen:12,zero:200,tr:0},
- '50ae':{name:'.50 Action Express',v0:448,m:.0194,bc:.11,pen:5.5,zero:25,tr:0},
  '40x365':{name:'40x365 mm pilprojektil',v0:1465,m:.2,d:.012,cd:.35,pen:130,zero:800,tr:1,rod:true},
  '120pil':{name:'120 mm pilprojektil',v0:1650,m:4.6,d:.022,cd:.35,pen:650,zero:1200,tr:1,rod:true},
  '120sgr':{name:'120 mm spränggranat',v0:1000,m:16,d:.12,cd:.3,pen:60,zero:800,tr:1,he:{r:9,pow:420}},
