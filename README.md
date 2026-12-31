@@ -1,4 +1,4 @@
-# Grusby
+# Stockholm
 
 Ett fysikbaserat krigsspel i webbläsaren, byggt med Three.js (grafik) och Rapier (stelkroppsfysik). All grafik och allt ljud skapas i koden, så det finns inga bild- eller ljudfiler.
 
@@ -26,12 +26,15 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `08-fysikvarld-och-mark.js` | Höjder, granithällar, strömmen, vatten, kratrar, vägar |
 | `09-byggnader.js` | Stadshus med interiörer, stadsdelar (`rad`), brandstegar, kajer, broar, bärighet, sprickbildning och sovande hus |
 | `10`–`12` | Rekvisita, växter och zonerna utanför byn |
+| `13-mobler.js` | Möbler som läggs in när spelaren är nära ett hus |
 | `14-sjalvkorande-bilar.js` | Bilar och trafik |
 | `15-explosioner.js` | Tryckvågor och skador |
 | `16`–`17` | Spelaren (klättring, sår, förband) och vapnen |
-| `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn |
+| `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn. Synkon, hörsel och rök styr vad fienden vet |
 | `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
-| `20-krigslage.js` | Vågor, ammunition, kompass |
+| `19-luftfart.js` | Fiendens pickuper, helikopter, luftvärn, stridsvagns-AI och JAS 39 Gripen |
+| `20-krigslage.js` | Kompass, träffindikatorer, fjärran artilleri |
+| `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
 | `24-spelslinga.js` | Kamera och huvudloop |
 

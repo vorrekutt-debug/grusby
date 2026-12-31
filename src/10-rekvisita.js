@@ -33,7 +33,7 @@ for(const[x,z]of[[26,-22],[26.8,-21.6],[26.3,-21],[-26,26],[-26.8,26.4],[33,28],
 bench(-20,-20.5,2.3);bench(-15,-20,-2.3);bench(-23,-11.5,.8);bench(-12,-6.2,-.8);bench(-28,-9,0);
 bin(-12,-8.2,0);bin(5.6,22);bin(-5.6,-22);bin(22,5.6);bin(5.6,-40);
 for(let i=0;i<5;i++)cone(4.6-.9,-13-i*1.4);
-{const t=canvasTex(512,220,(c,w,h)=>{c.fillStyle='#00559f';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=9;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#fff';c.font='800 104px Overpass,Arial';c.textAlign='center';c.fillText('Grusby',w/2,148)});
+{const t=canvasTex(512,220,(c,w,h)=>{c.fillStyle='#00559f';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=9;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#fff';c.font='800 88px Overpass,Arial';c.textAlign='center';c.fillText('Stockholm',w/2,148)});
  const g=new THREE.Group();const s=new THREE.Mesh(box(1.9,.82,.04),[0,0,0,0,1,0].map(k=>k?new THREE.MeshStandardMaterial({map:t,roughness:.35}):new THREE.MeshStandardMaterial({color:0x888d90,roughness:.5,metalness:.6})));s.position.y=2;s.castShadow=true;g.add(s,mesh([part(cyl(.035,2.4,8),0x8a8f92,-.7,1.2,-.04),part(cyl(.035,2.4,8),0x8a8f92,.7,1.2,-.04)],M.metal));
  prop({g,x:5.3,y:groundH(5.3,35)+.1,z:35,yaw:-.25,fixed:true,mat:'metal',hp:80,cols:[CD.cuboid(.95,.41,.03).setTranslation(0,2,0).setDensity(500),CD.cuboid(.75,.8,.03).setTranslation(0,.8,0).setDensity(80)]})}
 

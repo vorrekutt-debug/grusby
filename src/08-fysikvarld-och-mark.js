@@ -11,7 +11,7 @@ function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
 const WATER=-2.1,BED=-4.4;
 const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[108,-71,8],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,5],[36,118,0],[-69,50,10],[-71,15,7],[11,88,7]];
+const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,19],[36,118,0],[-69,50,10],[-71,15,7],[11,88,7]];
 /* Tunnelbanenedgångar som skyddsrum: [x, z, vridning, namn]. En ramp leder ner till ett rum två meter under gatan, öppningen vetter mot lokala -z */
 const TBANA=[[-26,-18,0,'Sergels torg'],[28,22,0,'Östermalmstorg'],[38,-28,Math.PI/2,'Hötorget'],[-36,28,-Math.PI/2,'Gamla stan'],[-71,15,Math.PI,'Rådhuset']];
 const tbL=(t,x,z)=>{const c=Math.cos(t[2]),s=Math.sin(t[2]),a=x-t[0],b=z-t[1];return[a*c-b*s,a*s+b*c]};
@@ -112,7 +112,7 @@ function crater(p,r,dep){NET.krat(p.x,p.z,r,dep);const x0=Math.floor(p.x+GH),z0=
  normals(x0-m-1,x0+m+1,z0-m-1,z0+m+1);groundDirty=true}
 for(const[x,z,k]of OLD)crater({x,z},k,k*.36);normals(0,GN,0,GN);for(const k in gg.attributes)gg.attributes[k].clearUpdateRanges();
 rebuildGround();
-/* Kullar runt byn */
+/* Kullar runt staden */
 {const g=new THREE.RingGeometry(1,1,96,14),p=g.attributes.position;for(let j=0;j<=14;j++)for(let i=0;i<=96;i++){const a=i/96*6.28318,k=j*97+i,r=GH+j*j*1.5;const sq=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),rr=j===0?(GH-1)*sq:lerp(109*sq,r,sstep(0,4,j));
  const h=j<2?-.02:(fbm(i/96,j/14,6,3,300)-.18)*sstep(1,9,j)*44;p.setXYZ(k,Math.cos(a)*rr,h,-Math.sin(a)*rr)}
  g.computeVertexNormals();const uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.12,p.getZ(i)*.12);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:TX.grass.map,roughness:1,color:0xd8d2a8}));m.receiveShadow=true;scene.add(m);
