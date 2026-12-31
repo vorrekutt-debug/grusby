@@ -37,26 +37,31 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #cross i:nth-child(3){height:2px;width:8px;top:-1px;right:var(--g)}
 #cross i:nth-child(4){height:2px;width:8px;top:-1px;left:var(--g)}
 #bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px}
-.slot{width:clamp(52px,9.4vw,122px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
+.slot{width:clamp(48px,8.3vw,112px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
 .slot img{position:absolute;inset:4px 4px 16px;width:calc(100% - 8px);height:calc(100% - 20px);object-fit:contain}
 .slot b{position:absolute;left:8px;top:6px;font-size:14px;line-height:1}
 .slot span{position:absolute;right:8px;bottom:3px;font-size:14px;font-weight:600;line-height:1.2}
 .slot small{position:absolute;left:8px;bottom:3px;font-size:13px;line-height:1.3}
-.slot.on{opacity:1;transform:translateY(-6px);box-shadow:inset 0 -4px var(--yellow);background:rgba(14,18,22,.82)}
+.slot b{z-index:1}.slot.on{opacity:1;transform:translateY(-6px);box-shadow:inset 0 -4px var(--yellow);background:rgba(14,18,22,.82)}
 #cool{position:absolute;inset:auto 0 0 0;height:100%;background:rgba(255,205,0,.2);transform-origin:left;transform:scaleX(0)}
 #hp{position:absolute;left:24px;bottom:26px;width:min(170px,20vw);font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
 #hp div{height:8px;background:#0008;border-radius:2px;margin-top:3px}#hp i{display:block;height:100%;background:#fff;border-radius:2px;transition:width .2s}
 #note{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-weight:600;font-size:18px;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .3s;text-align:center}
-#phys{position:absolute;left:20px;top:18px;background:var(--panel);border-radius:6px;padding:10px 14px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:pre;tab-size:130px}
-#piplabel{position:absolute;right:24px;top:20px;font-size:14px;font-weight:600;width:min(320px,30vw);padding:5px 10px;text-shadow:0 1px 3px #000}
+#phys{position:absolute;left:20px;top:222px;background:var(--panel);border-radius:6px;padding:10px 14px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:pre;tab-size:130px}
+#piplabel{position:absolute;right:24px;top:72px;font-size:14px;font-weight:600;width:min(320px,30vw);padding:5px 10px;text-shadow:0 1px 3px #000}
 #dead{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:40px;font-weight:800;background:rgba(40,0,0,.45)}
 #comp{position:absolute;left:50%;top:14px;width:380px;height:26px;margin-left:-190px;overflow:hidden;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
 #comp span{position:absolute;left:170px;width:40px;text-align:center}#comp span:empty::after{content:"";position:absolute;left:19px;top:6px;width:2px;height:8px;background:#fffa}
 #comp .c{font-size:17px;font-weight:800;color:var(--yellow)}
-#war{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:15px;font-weight:600;white-space:pre;text-shadow:0 1px 3px #000}
+#war{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:min(560px,60vw);font-size:15px;font-weight:600;text-shadow:0 1px 3px #000}
+#war b,#marks b{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:4px;background:#b52a18;overflow:hidden;font-size:15px;line-height:1;padding-top:2px}#war b i{position:absolute;left:0;right:0;bottom:0;background:#1f6fd0;z-index:0;opacity:.8}#war b.fri,#marks .fri b{background:#1f6fd0}
+#war p{margin:1px 0 0 9px}#war .r{color:#ff7a66}#war .g{color:var(--yellow)}
+#marks>*{position:absolute;left:0;top:0;display:none}#marks div{width:80px;margin:-13px -40px;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000;opacity:.85}#marks b{margin:0 auto}#marks i{width:0;height:0;margin:-4px -6px;border:6px solid transparent;border-top:8px solid #58a6ff;border-bottom:0}
+#map{position:absolute;left:18px;top:18px;width:190px;height:190px;border-radius:50%;box-shadow:0 0 0 2px #0009}
+#win{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);background:var(--blue);border:4px solid #fff;outline:5px solid var(--blue);border-radius:10px;padding:18px 34px 12px;max-width:min(520px,86vw);text-align:center}#win h2{margin:0;font-size:36px;line-height:1.15;font-weight:800}#win p{margin:8px 0}
 #feed{position:absolute;right:24px;bottom:120px;text-align:right;font-size:15px;text-shadow:0 1px 3px #000}#feed .me{color:var(--yellow);font-weight:800}
 #hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}#hm.k{filter:sepia(1) saturate(20) hue-rotate(-40deg);width:38px;height:38px;margin:-19px}
-#dir{position:absolute;left:50%;top:50%}#dir i,#dir b{position:absolute;left:0;top:0;width:0;height:0}#dir i::after{content:"";position:absolute;left:-60px;top:-150px;width:120px;height:40px;border-top:7px solid #e22a1a;border-radius:50%}#dir b::after{content:"Granat";position:absolute;left:-30px;top:-112px;width:60px;text-align:center;border-bottom:4px solid var(--yellow);font-size:14px}
+#dir{position:absolute;left:50%;top:50%}#dir i,#dir b{position:absolute;left:0;top:0;width:0;height:0}#dir i::after{content:"";position:absolute;left:-60px;top:-150px;width:120px;height:40px;border-top:7px solid #e22a1a;border-radius:50%}#dir i.s::after{border-top:5px solid var(--yellow);left:-40px;width:80px;top:-126px}#dir b::after{content:"Granat";position:absolute;left:-30px;top:-112px;width:60px;text-align:center;border-bottom:4px solid var(--yellow);font-size:14px}
 #use{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:var(--panel);padding:8px 14px 5px;border-radius:6px;font-weight:600}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent min(43vh,43vw),#000 min(43.6vh,43.6vw))}#scope svg{position:absolute;left:50%;top:50%;width:min(87vh,87vw);height:min(87vh,87vw);transform:translate(-50%,-50%)}
 #brl{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid var(--yellow);border-radius:50%;display:none}.intank #brl{display:block}.intank #bar{display:none}
@@ -72,8 +77,8 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <canvas id="c"></canvas>
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Grusby</h1></div>
-  <p>Fronten har nått Grusby. Håll byn mot anfallsvågorna tillsammans med din grupp, eller slå av fienden och testa fysiken i lugn och ro.</p>
-  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn / tredjeperson</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
+  <p>Fienden har ockuperat Grusby. Du och dina kamrater ska erövra staden, område för område, och jämna det tungt bevakade vattentornet med marken.</p>
+  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn / tredjeperson</dd><dt>1–7, 9 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Krig</button><button id="m0" type="button">Fri lek</button></div>
   <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
@@ -81,7 +86,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <div id="hud" hidden>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="scope" hidden><svg viewBox="-100 -100 200 200" stroke="#0a0a0a" fill="none"><path stroke-width=".35" d="M-100 0H100M0-100V100"/><path stroke-width="1.8" d="M-100 0H-46M46 0H100M0 46V100"/><path stroke-width=".5" d="M-40-1.6V1.6M-30-1.6V1.6M-20-1.6V1.6M-10-1.6V1.6M10-1.6V1.6M20-1.6V1.6M30-1.6V1.6M40-1.6V1.6M-2 10H2M-2 20H2M-2 30H2M-2 40H2M-1.6-10H1.6M-1.6-20H1.6"/></svg></div>
-  <div id="comp"></div><div id="war"></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>F: kör stridsvagnen</div>
+  <div id="comp"></div><div id="marks"></div><canvas id="map" width="380" height="380" aria-label="Minikarta"></canvas><div id="war"></div><div id="win" hidden></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>F: kör stridsvagnen</div>
   <div id="note" role="status"></div>
   <div id="hp">Hälsa<div><i style="width:100%"></i></div></div>
   <div id="bar"></div>

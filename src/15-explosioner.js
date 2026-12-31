@@ -11,7 +11,7 @@ function boomFx(p,r){const k=r/6,n=Math.round(10+r*2.2);
 function explode(p,r,pow,o={}){
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));
  const gh=groundH(p.x,p.z);if(p.y-gh<r*.28&&!o.car){crater(p,Math.max(1.3,r*.36),r*.13);burnGrass(p,r*.62)}else if(o.car)burnGrass(p,r*.4);
- blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.hurt(pow*.16*(1-Math.max(0,L)/(r*.6)))}
+ blastAir(p,r,pow);noise(p,55+r*9,o.by===null?{team:1}:P);if(o.by!==null)lastShot=now;blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.hurt(pow*.16*(1-Math.max(0,L)/(r*.6)))}
  if(typeof charges!=='undefined')for(const c of charges)if(!c.fired&&c.e.some(e=>e.p.distanceTo(p)<r*.42))detonate(c,R(.02,.09));
  let budget=o.small?16:r>10?70:34;const vp=Math.min(pow,260);blastBaked(p,r*.8);
  for(const s of structs){if(!s.flat&&s.c.distanceTo(p)>s.r+r*2.6)continue;const near=[];for(const pc of s.p){if(!pc.alive)continue;let d=pc.pos.distanceTo(p)-Math.min(1,Math.max(pc.size.x,pc.size.y,pc.size.z)*.34);if(d>r*2.6)continue;near.push([Math.max(0,d),pc])}

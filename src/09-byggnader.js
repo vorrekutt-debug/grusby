@@ -21,7 +21,7 @@ class Struct{
 const wedgePts=(s)=>{const a=[];for(const x of[-.5,.5])for(const[z,y]of[[-.5,-.5],[.5,-.5],[.5,.5]])a.push(x*s.x,y*s.y,z*s.z);return new Float32Array(a)};
 const pyrPts=s=>new Float32Array([-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,0,.5,0].map((v,i)=>v*[s.x,s.y,s.z][i%3]));
 function shapeDesc(p,k=1){const s=p.size;if(p.shape===3&&k===1)return RAPIER.ColliderDesc.cuboid(s.x/2,.035,s.z/2);if(p.shape===1)return RAPIER.ColliderDesc.convexHull(wedgePts(s));if(p.shape===2)return RAPIER.ColliderDesc.convexHull(pyrPts(s));return RAPIER.ColliderDesc.cuboid(s.x/2*k,s.y/2*k,s.z/2*k)}
-function detach(p){if(!p.alive)return false;p.alive=false;p.s.dirty=true;if(p.s.hull&&!p.s.hit){p.s.hit=true;wake(p.s,true)}gridAdd(p,-1);clearDecals(p);if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,true);p.c=null}return true}
+function detach(p){if(!p.alive)return false;p.alive=false;p.s.dirty=true;if(!p.s.hit){p.s.hit=true;if(p.s.hull)wake(p.s,true)}gridAdd(p,-1);clearDecals(p);if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,true);p.c=null}return true}
 /* Stelkropp av en hel byggdel */
 function release(p,v,w){if(!p.alive)return;if(p.mat==='glass')return shatter(p,v);detach(p);if(Math.min(p.size.x,p.size.y,p.size.z)<.02||(p.size.x*p.size.y*p.size.z<.03&&Math.random()<.5)){p.pool.del(p.id);bitsFrom(p,3,v);return}
  addDyn({pool:p.pool,id:p.id,mat:p.mat,size:p.size,off:p.lp,col:p.col,shape:p.shape,big:true},p.pos,p.q,v||V(R(-.3,.3),0,R(-.3,.3)),w||V(R(-.4,.4),R(-.2,.2),R(-.4,.4)),.96)}
@@ -85,7 +85,7 @@ function house({x,z,y=groundH(x,z)-.02,w=12,d=8,fl=2,mat='plaster',tint='gul',ya
   H.add('roof','roof',V(0,top+rise+.2,0),V(w+.8,.12,.4)).lvl=fl+1;
   if(!big){const cxx=w*.22*(seedDoor%2?1:-1);H.add('brick','brick',V(cxx,top+rise*.75+.7,d*.13),V(.9,rise*.5+1.4,.7),{hp:1.5}).lvl=fl+1}}
  else if(roof==='spire'){H.add('concrete','concrete',V(0,top+.15,0),V(w+.7,.3,d+.7)).lvl=fl;H.add('roof','roofP',V(0,top+.3+w*1.05,0),V(w+.5,w*2.1,d+.5),{shape:2,col:col([.45,.62,.55]),hp:3}).lvl=fl+1}
- H.done();return H}
+ if(!big)furnOpen(H,w-.6,d-.6,Math.min(fl,2),3,.25);H.done();return H}
 /* ── Stadshus i skandinavisk stenstadsstil ──
    Bärande fasader, hjärtväggar kring trapphallen, bjälklag i paneler och trappor i två lopp. Allt är delar i samma bärighetsgraf,
    så ett skott genom en hjärtvägg kan fälla bjälklaget ovanför. Porten sitter i sida -z, gården ligger åt +z.
@@ -119,7 +119,6 @@ function cityHouse({x,z,yaw=0,n=3,fl=4,mat='plaster',tint='ockra',plat='svart',r
    B(-iz,-3.3,0,wh);B(-3.3,-2.2,2.15,wh);B(-2.2,0,0,wh);B(0,2.4,0,wh);B(2.4,iz,0,wh);
    /* tvärvägg med dörröppning mellan rum åt gatan och rum åt gården */
    const x0=HALL+ti,Lr=ix-x0,X=(a,b,ya,yb)=>A('plaster',V(e*(x0+(a+b)/2),y+(ya+yb)/2,0),V(b-a,yb-ya,ti),s,{col:IN,hp:1.6,light:.38});X(0,.5,0,wh);X(.5,1.6,2.15,wh);const m=(1.6+Lr)/2;X(1.6,m,0,wh);X(m,Lr,0,wh);
-   if(qi&&rnd()<.75){const f=rnd()<.5;A('wood',f?V(e*(ix-.3),y+.95,rnd(1.2,3.6)):V(e*(ix-1.9),y+.38,-iz+rnd(1.6,2.6)),f?V(.45,1.9,1.1):V(1.5,.76,.8),s+.2,{hp:.6,col:col([.8,.72,.62])})}
    /* bjälklag över rummen */
    const N=n+0,fw=(ix-HALL)/N;for(let i=0;i<N;i++)for(let j=0;j<4;j++)A('wood',V(e*(HALL+(i+.5)*fw),y+FH-.1,-iz+(j+.5)*iz/2),V(fw,.2,iz/2),s+.5,{hp:1.6})}
   const z0=.9,hole=s<lifts;/* hallens bjälklag, öppet över trappan */
@@ -141,6 +140,7 @@ function cityHouse({x,z,yaw=0,n=3,fl=4,mat='plaster',tint='ockra',plat='svart',r
   /* takstolar bär plåten mitt på huset */
   for(const e of[-1,1]){A('wood',V(e*HALL,top+rise/2,0),V(.2,rise,.2),fl,{hp:2});A('wood',V(e*(HALL+n*CAX/2),top+rise/2,0),V(.2,rise,.2),fl,{hp:2})}
   A('corr',V(0,top+rise+.14,0),V(w+.3,.08,.5),fl+1,{col:RC});for(const e of[-1,1])A('brick',V(e*(HALL+1.6),top+rise*.8+.6,1.4),V(1,rise*.45+1.2,.7),fl+1,{hp:1.5})}
+ furnCity(H,{n,fl,y0,iz,ix,shop});
  H.done();
  /* förenklad kropp som ersätter alla delar medan huset är helt och långt borta */
  {const e=roof==='platt'?.9:0,rs=roof==='platt'?0:d/2*.62,P0=[];for(const sx of[-1,1]){for(const sz of[-1,1])P0.push(sx*w/2,-F,sz*d/2,sx*w/2,top+e,sz*d/2);if(rs)P0.push(sx*w/2,top+rs,0)}H.hull=new Float32Array(P0)}
@@ -149,7 +149,7 @@ function cityHouse({x,z,yaw=0,n=3,fl=4,mat='plaster',tint='ockra',plat='svart',r
    och får tillbaka sina delar när spelaren närmar sig, eller för gott så snart något slagits loss (H.hit). */
 function wake(H,on){if(H.awake===on)return;H.awake=on;if(on){world.removeCollider(H.prox,true);colMap.delete(H.ph);H.prox=null;for(const p of H.p)if(p.alive&&!p.c)pieceCol(p)}
  else{for(const p of H.p)if(p.c){colMap.delete(p.c.handle);world.removeCollider(p.c,false);p.c=null}H.prox=world.createCollider(RAPIER.ColliderDesc.convexHull(H.hull).setTranslation(H.o.x,H.o.y,H.o.z).setRotation(H.yaw));H.ph=H.prox.handle;colMap.set(H.ph,{kind:'hus',mat:'plaster',H})}}
-let wkT=0;function stepWake(){if(now<wkT)return;wkT=now+.1;let b=null,bd=34;for(const H of structs)if(H.hull&&!H.hit){const D=Math.hypot(H.o.x-P.pos.x,H.o.z-P.pos.z);if(!H.awake&&D<bd){b=H;bd=D}else if(H.awake&&D>44&&now>(H.keep||0)){wake(H,false);if(now>1)return}}if(b)wake(b,true)}
+let wkT=0;function stepWake(){if(now<wkT)return;wkT=now+.1;let b=null,bd=1e9;for(const H of structs)if(H.hull&&!H.hit){const near0=H.pin?112:34;const D=Math.hypot(H.o.x-P.pos.x,H.o.z-P.pos.z);if(!H.awake&&D<near0&&D<bd){b=H;bd=D}else if(H.awake&&D>near0+10&&now>(H.keep||0)){wake(H,false);if(now>1)return}}if(b)wake(b,true)}
 /* delen som ligger vid punkten p på ett sovande hus */
 function pieceAt(H,p){const l=p.clone().sub(H.o).applyQuaternion(tQ.copy(H.yaw).invert());return H.p.find(k=>k.alive&&Math.abs(k.lp.x-l.x)<k.e.x+.03&&Math.abs(k.lp.y-l.y)<k.e.y+.03&&Math.abs(k.lp.z-l.z)<k.e.z+.03)}
 function blockPile(x,z,list,yaw=0,y=groundH(x,z)){const H=new Struct(x,z,yaw,y);for(const[m,p,s,g,o]of list)H.add(m,m,p,s,{ground:g,...o}).lvl=0;H.done();return H}
