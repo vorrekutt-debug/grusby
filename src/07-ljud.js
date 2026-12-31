@@ -1,6 +1,8 @@
 /* ───────────── Ljud, helt syntetiserat ───────────── */
 const S={ctx:null,mute:false,last:{}};
-function initAudio(){if(S.ctx){S.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=S.ctx=new A();S.out=c.createGain();S.out.gain.value=.8;const cp=c.createDynamicsCompressor();cp.threshold.value=-9;cp.ratio.value=5;cp.attack.value=.0015;cp.release.value=.11;S.out.connect(cp).connect(c.destination);S.gun=c.createGain();S.gun.gain.value=1;S.gun.connect(S.out);
+function initAudio(){if(S.ctx){S.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=S.ctx=new A();/* omgivning → duck → hörsel, vapen → hörsel, allt → limiter med mjuk mättnad */
+ S.mst=c.createGain();S.mst.gain.value=S.mute?0:1.25;const cp=c.createDynamicsCompressor();cp.threshold.value=-7;cp.knee.value=4;cp.ratio.value=9;cp.attack.value=.0012;cp.release.value=.09;const sh=c.createWaveShaper(),cu=new Float32Array(1025);for(let i=0;i<1025;i++)cu[i]=Math.tanh((i/512-1)*1.35)/Math.tanh(1.35);sh.curve=cu;S.mst.connect(cp).connect(sh).connect(c.destination);
+ S.ear=c.createBiquadFilter();S.ear.type='lowpass';S.ear.frequency.value=20000;S.ear.Q.value=.3;S.ear.connect(S.mst);S.duck=c.createGain();S.duck.connect(S.ear);S.out=c.createGain();S.out.gain.value=.7;S.out.connect(S.duck);S.gun=c.createGain();S.gun.gain.value=1.35;S.gun.connect(S.ear);
  const n=S.noise=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const ir=c.createBuffer(2,c.sampleRate*2.2,c.sampleRate);for(let k=0;k<2;k++){const e=ir.getChannelData(k);for(let i=0;i<e.length;i++)e[i]=(Math.random()*2-1)*Math.pow(1-i/e.length,3.4)*(i%4409<60?1.6:.5)}
  S.rev=c.createConvolver();S.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.35;S.rev.connect(rg).connect(S.out);

@@ -32,12 +32,16 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `14-sjalvkorande-bilar.js` | Bilar och trafik |
 | `15-explosioner.js` | Tryckvågor och skador |
 | `16`–`17` | Spelaren (klättring, sår, förband) och vapnen |
+| `17-h-arsenal.js` | Alla vapen i förrådet: modeller och data. Nytt vapen: en modell i `MK` och en rad i `ARS` |
+| `17-vapenmodeller.js` | Inventariet `W`, eldgivning, raketer, bakblås, omladdning |
 | `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn. Synkon, hörsel och rök styr vad fienden vet |
 | `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
 | `19-luftfart.js` | Fiendens pickuper, helikopter, luftvärn, stridsvagns-AI och JAS 39 Gripen |
+| `20-fiendetyper.js` | Raketskyttar, motorcyklar, FPV-drönare, granatkastare och regissören `stepDir` |
 | `20-krigslage.js` | Kompass, träffindikatorer, fjärran artilleri |
 | `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
+| `23-vapenforrad.js` | Vapenförrådet (G) |
 | `24-spelslinga.js` | Kamera och huvudloop |
 
 ## GitHub Desktop

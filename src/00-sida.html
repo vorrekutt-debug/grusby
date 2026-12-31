@@ -67,6 +67,16 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #brl{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid var(--yellow);border-radius:50%;display:none}.intank #brl{display:block}.intank #bar{display:none}
 #tkh{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:none;background:var(--panel);border-radius:6px;padding:10px 18px 7px;font-weight:600;white-space:pre}.intank #tkh{display:block}
 @media(max-width:1420px){#hp{bottom:112px}.slot small{display:none}}@media(max-width:760px){#hp{bottom:112px}.slot small{display:none}}
+#arm{position:fixed;inset:0;z-index:6;display:grid;grid-template:auto auto 1fr/1fr minmax(250px,320px);gap:16px 26px;padding:clamp(14px,3vh,34px) clamp(16px,4vw,64px);background:rgba(10,14,18,.9);overflow:hidden}
+#arm header{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}#arm h2{margin:0;font-size:34px;font-weight:800;line-height:1.1;flex:1}
+#armS{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}#armS button,#armL button{position:relative;display:block;min-height:0;padding:6px 8px 5px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden}#armS button{height:92px}
+#armS img,#armL img{display:block;width:100%;object-fit:contain}#armS img{height:56px}#armL img{height:66px}#armS b{position:absolute;left:8px;top:7px;color:var(--yellow);font-weight:800}
+#arm button[aria-pressed=true]{background:rgba(255,205,0,.17);color:#fff;box-shadow:inset 0 0 0 2px var(--yellow)}
+#armL{overflow:auto;padding:2px 8px 20px 2px}#armL h3{margin:14px 0 7px;font-size:16px;font-weight:800}#armL h3:first-child{margin-top:0}#armL div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#armL i{position:absolute;right:8px;top:6px;font-style:normal;font-weight:800;color:var(--yellow)}
+#armI{align-self:start;font-size:15px}#armI img{width:100%;height:130px;object-fit:contain}#armI h3{margin:0 0 4px;font-size:24px;line-height:1.15}#armI p{margin:0 0 12px;text-wrap:pretty}#armI div{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;margin:5px 0}#armI u{height:8px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v),#fff3 var(--v))}
+@media(max-width:820px){#arm{grid-template-columns:1fr}#armI{display:none}#armS{grid-template-columns:repeat(4,1fr)}}
+#fpv{position:absolute;inset:0;display:none}#fpv>div{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px;border:3px solid #ff3a24;border-radius:6px}#fpv>div::after{content:attr(data-t);position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:15px;color:#ff6a55;text-shadow:0 1px 3px #000}#fpv>i{position:absolute;left:0;top:0;width:0;height:0;margin:-16px;border:16px solid transparent;border-bottom:28px solid #ff3a24}
+#fpv>p{position:absolute;left:50%;top:27%;transform:translateX(-50%);margin:0;padding:7px 18px 4px;background:#c4200d;border-radius:6px;font-weight:800;font-size:20px}#fpv.b>p{opacity:.35}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -78,16 +88,17 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Grusby</h1></div>
   <p>Fienden har ockuperat Grusby. Du och dina kamrater ska erövra staden, område för område, och jämna det tungt bevakade vattentornet med marken.</p>
-  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
+  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>G</dt><dd>vapenförråd</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Krig</button><button id="m0" type="button">Fri lek</button></div>
-  <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
+  <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="armB" type="button" disabled>Vapenförråd</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
 </div>
+<div id="arm" hidden><header><h2>Vapenförråd</h2><button id="armX" type="button">Standardutrustning</button><button id="armC" type="button">Klar</button></header><div id="armS" role="group" aria-label="Ditt inventarium"></div><div id="armL"></div><aside id="armI"></aside></div>
 <div id="hud" hidden>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="scope" hidden><svg viewBox="-100 -100 200 200" stroke="#0a0a0a" fill="none"><path stroke-width=".35" d="M-100 0H100M0-100V100"/><path stroke-width="1.8" d="M-100 0H-46M46 0H100M0 46V100"/><path stroke-width=".5" d="M-40-1.6V1.6M-30-1.6V1.6M-20-1.6V1.6M-10-1.6V1.6M10-1.6V1.6M20-1.6V1.6M30-1.6V1.6M40-1.6V1.6M-2 10H2M-2 20H2M-2 30H2M-2 40H2M-1.6-10H1.6M-1.6-20H1.6"/></svg></div>
   <div id="comp"></div><div id="marks"></div><canvas id="map" width="380" height="380" aria-label="Minikarta"></canvas><div id="war"></div><div id="win" hidden></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>F: kör stridsvagnen</div>
-  <div id="note" role="status"></div>
+  <div id="fpv"><p>FPV-drönare! Skjut ner den</p><div></div><i></i></div><div id="note" role="status"></div>
   <div id="hp">Hälsa<div><i style="width:100%"></i></div></div>
   <div id="bar"></div>
   <div id="phys" hidden></div>
