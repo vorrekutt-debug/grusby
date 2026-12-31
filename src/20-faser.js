@@ -16,7 +16,7 @@ function radio(t,ms=4600){note(t,ms);snd.radio();snd.brus?.(Math.min(5,1+t.lengt
 const radioAll=t=>{radio(t);NET.ev('rad',t)};
 function setFas(n){const v=FS.n;FS.n=n;FS.t0=now;if(!NET.cli)NET.ev('fas',n);
  if(n===1){if(!wave){FS.siren=now+3;civStart();kolonnStart();radio('Röd Adam till alla enheter: mobilisering. Gruppera luftvärnet på kullen vid Bromma och minera infarterna.',7000)}}
- else if(n===2){FS.siren=now+.5;radio('Luftlarm. Obemannade farkoster och kryssningsrobotar på låg höjd från öster.',5500)}
+ else if(n===2){tagKrig();FS.siren=now+.5;radio('Luftlarm. Obemannade farkoster och kryssningsrobotar på låg höjd från öster.',5500)}
  else if(n===3)radio('Röd Adam till alla enheter, fientlig helikopterkonvoj passerar nu Bromma inlopp.',5500);
  else if(n===4&&v!==4)radio('Fienden är inne i staden. Alla enheter: försvara kvarter för kvarter.',5500)}
 /* ── Spelarens startplats: lastbilen vid kullen ── */

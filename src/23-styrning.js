@@ -14,5 +14,5 @@ addEventListener('mousedown',e=>{if(!play||e.target.closest?.('button'))return;i
 addEventListener('mouseup',e=>{if(e.button===0){if(seenF||P.cur===1)releaseFire();else relQ=true}if(e.button===2){zH=false;setZ()}});addEventListener('contextmenu',e=>e.preventDefault());
 /* C: huk, håll kvar för att lägga dig */
 let cT=0,cT0=false;const stepC=()=>{if(cT&&!keys.KeyC)cT=0;if(cT&&now-cT>.32){cT=0;if(!P.prone)stallning(2)}};
-let relQ=false;let whT=0;addEventListener('wheel',e=>{if(!play||performance.now()-whT<110)return;whT=performance.now();if(byggPa){byggV=(byggV+(e.deltaY>0?1:3))%4;byggH();return}select((P.cur+(e.deltaY>0?1:6))%7)},{passive:true});
+let relQ=false;let whT=0;addEventListener('wheel',e=>{if(!play||performance.now()-whT<110)return;whT=performance.now();if(kartaPa){KR=e.deltaY>0?2048:GH;return}if(byggPa){byggV=(byggV+(e.deltaY>0?1:3))%4;byggH();return}select((P.cur+(e.deltaY>0?1:6))%7)},{passive:true});
 

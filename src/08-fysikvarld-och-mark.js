@@ -5,7 +5,9 @@ const colMap=new Map(),dyns=[],structs=[],objs=[],todo=[];
 const GN=600,GH=GN/2,GB=GN/2,ROAD=[-56,0,56],heights=new Float32Array((GN+1)**2),burn=new Float32Array((GN+1)**2);
 const gi=(x,z)=>z+x*(GN+1);
 let groundDirty=true;
-function groundH(x,z){x+=GH;z+=GH;x=clamp(x,0,GN-.001);z=clamp(z,0,GN-.001);const i=x|0,j=z|0,f=x-i,g=z-j;return lerp(lerp(heights[gi(i,j)],heights[gi(i+1,j)],f),lerp(heights[gi(i,j+1)],heights[gi(i+1,j+1)],f),g)}
+/* utanför kärnan: rutnätet i 08-geografi */
+var UTH;function uteHojd(x,z){const a=clamp((x+2044)/8,0,511.999),b=clamp((z+2044)/8,0,511.999),i=a|0,j=b|0,f=a-i,g=b-j,k=i*513+j,T=UTH;return f+g<=1?T[k]+f*(T[k+513]-T[k])+g*(T[k+1]-T[k]):T[k+514]+(1-f)*(T[k+1]-T[k+514])+(1-g)*(T[k+513]-T[k+514])}
+function groundH(x,z){if(UTH&&(x>GH||x<-GH||z>GH||z<-GH))return uteHojd(x,z);x+=GH;z+=GH;x=clamp(x,0,GN-.001);z=clamp(z,0,GN-.001);const i=x|0,j=z|0,f=x-i,g=z-j;return lerp(lerp(heights[gi(i,j)],heights[gi(i+1,j)],f),lerp(heights[gi(i,j+1)],heights[gi(i+1,j+1)],f),g)}
 const rdx=(x,z)=>{x=Math.abs(x);z=Math.abs(z);let d=x;if(z<60)d=Math.min(d,Math.abs(x-56));if(z<134)d=Math.min(d,Math.abs(x-130));return d},road2=(x,z)=>Math.min(rdx(x,z),rdx(z,x));
 function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.abs(z)<63}
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
@@ -20,7 +22,7 @@ const tbDjup=(x,z)=>{let d=0;for(const t of TBANA){if(Math.abs(x-t[0])>7||Math.a
 const iSkydd=p=>iStn(p)||TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);return Math.abs(a)<2.2&&b>-1.2&&b<4.4&&p.y<landH(p.x,p.z)+1});
 /* Sektorer [namn, x0, z0, x1, z1] och de tre nyckelpunkterna */
 const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Södra fronten',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10],['Bromma',-300,-300,-214,300],['Essingen',-214,-300,-60,-192],['Solna',-60,-300,120,-192],['Traneberg',-214,-60,-130,60]];
-const sektor=p=>SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';
+const sektor=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>GH?uteSek(p.x,p.z):SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';
 const PUNKT=[{id:'A',namn:'Slussen',x:0,z:50,r:13},{id:'B',namn:'Stadshuset',x:-59,z:48,r:13},{id:'C',namn:'Ledningscentralen',x:-18,z:-12,r:14}];
 /* granithällar [x, z, radie, höjd] */
 const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-150,-250,34,16],[150,-250,38,22],[250,-190,36,18],[255,60,34,15],[240,220,40,20],[60,262,34,14],[-110,240,36,17],[-258,150,32,13],[250,-60,30,12],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
@@ -134,32 +136,23 @@ function rebuildGround(){groundDirty=false;for(const r of rutor){if(!r.ny)contin
 function smutsa(x0,x1,z0,z1){groundDirty=true;for(const r of rutor)if(x1>=r.a*CH&&x0<=(r.a+1)*CH&&z1>=r.b*CH&&z0<=(r.b+1)*CH)r.ny=true}
 function normals(x0,x1,z0,z1){for(let i=Math.max(1,x0);i<=Math.min(GN-1,x1);i++)for(let j=Math.max(1,z0);j<=Math.min(GN-1,z1);j++){const a=gi(i,j);gPos[a*3+1]=heights[a];const nx=heights[gi(i-1,j)]-heights[gi(i+1,j)],nz=heights[gi(i,j-1)]-heights[gi(i,j+1)],k=1/Math.hypot(nx,2,nz);gNor[a*3]=nx*k;gNor[a*3+1]=2*k;gNor[a*3+2]=nz*k}
  const s=Math.max(0,x0)*(GN+1),n=(Math.min(GN,x1)-Math.max(0,x0)+1)*(GN+1);for(const[k,c]of[['position',3],['normal',3],['burn',1]]){const t=gg.attributes[k];t.clearUpdateRanges();t.addUpdateRange(s*c,n*c);t.needsUpdate=true}}
-function crater(p,r,dep){NET.krat(p.x,p.z,r,dep);const x0=Math.floor(p.x+GH),z0=Math.floor(p.z+GH),m=Math.ceil(r*2.4);
+function crater(p,r,dep){if(Math.max(Math.abs(p.x),Math.abs(p.z))>GH+6)return;NET.krat(p.x,p.z,r,dep);const x0=Math.floor(p.x+GH),z0=Math.floor(p.z+GH),m=Math.ceil(r*2.4);
  for(let i=x0-m;i<=x0+m;i++)for(let j=z0-m;j<=z0+m;j++){if(i<1||j<1||i>=GN||j>=GN)continue;const d=Math.hypot(i-GH-p.x,j-GH-p.z)/r,a=gi(i,j);
   if(d<1)heights[a]=Math.max(base[a]-4.5,heights[a]-dep*(1-d*d));else if(d<1.6)heights[a]+=dep*.14*(1.6-d);
   burn[a]=Math.min(1,Math.max(burn[a],d<1.25?1:clamp(1.25-(d-1.25)*.8,0,1)*.6))}
  normals(x0-m-1,x0+m+1,z0-m-1,z0+m+1);smutsa(x0-m-1,x0+m+1,z0-m-1,z0+m+1)}
 for(const[x,z,k]of OLD)crater({x,z},k,k*.36);normals(0,GN,0,GN);for(const k in gg.attributes)gg.attributes[k].clearUpdateRanges();
 rebuildGround();
-/* Kullar runt staden: från kartans kvadratiska kant ut till en rund horisont */
-{const kr=(a,j)=>{const sq=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));return(GH-1)*lerp(sq,1.42,sstep(0,5,j))+j*j*1.5},kh=(a,j)=>j<1?-.02:(fbm(a/6.28318,j/14,6,3,300)-.18)*sstep(0,9,j)*48;
- const g=new THREE.RingGeometry(1,1,128,14),p=g.attributes.position;for(let j=0;j<=14;j++)for(let i=0;i<=128;i++){const a=i/128*6.28318,r=kr(a,j);p.setXYZ(j*129+i,Math.cos(a)*r,kh(a,j),-Math.sin(a)*r)}
- g.computeVertexNormals();const uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.12,p.getZ(i)*.12);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:TX.grass.map,roughness:1,color:0xd8d2a8}));m.receiveShadow=true;scene.add(m);
- const c=[];for(let k=0;k<4;k++){const cg=new THREE.ConeGeometry(2.1-k*.45,3.4,9,1,true).translate(0,2.4+k*1.7,0),cp=cg.attributes.position;for(let i=0;i<cp.count;i++)cp.setXYZ(i,cp.getX(i)*rnd(.8,1.2),cp.getY(i)+rnd(-.3,.3),cp.getZ(i)*rnd(.8,1.2));c.push(cg)}
- const tg=mergeGeometries(c);tg.computeVertexNormals();const N=900,im=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0x35432a,roughness:1,side:THREE.DoubleSide}),N);
- for(let i=0;i<N;i++){const a=rnd(6.283),j=rnd(.4,11),r=kr(a,j),x=Math.cos(a)*r,z=-Math.sin(a)*r,s=rnd(.9,1.9);im.setMatrixAt(i,Math.abs(x)<8||Math.abs(z)<8||Math.max(Math.abs(x),Math.abs(z))<GH+3?ZERO:tM.compose(V(x,kh(a,j)-1.2,z),tQ.setFromEuler(new THREE.Euler(0,rnd(6),0)),V(s,s*rnd(1,1.5),s)));im.setColorAt(i,tC.setHSL(rnd(.17,.3),rnd(.15,.35),rnd(.4,.8)))}scene.add(im)}
-/* osynliga kanter */
-const edges=new Set();
 /* Gränsen sköts med keepIn() i stället för väggar: kolliderare längs hela kanten gjorde fysiksteget dubbelt så dyrt */
-const keepIn=p=>{const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
+const keepIn=(p,ute)=>{const m=ute?2034:GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
 {const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 /* Vattnet: Mälarvatten i strömmen, små vågor i normalen */
-const watU={value:0};
+const watU={value:0},vatU={value:0};let watMat;
 {const g=mergeGeometries([[GN-8,72,0,78],[64,300,-200,-108]].map(a=>new THREE.PlaneGeometry(a[0],a[1],1,1).rotateX(-Math.PI/2).translate(a[2],WATER,a[3]))),m=new THREE.MeshStandardMaterial({color:0x0e1b1e,roughness:.06,metalness:.0,envMapIntensity:1.5});
  m.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.uniforms.wt=watU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt;uniform float wt;float wh(vec2 p){return texture2D(nt,p*.018+vec2(-wt*.004,wt*.006)).r*2.2+texture2D(nt,p*.055+vec2(wt*.011,wt*.004)).r*1.3+texture2D(nt,p*.17+vec2(-wt*.013,wt*.019)).g*.45+texture2D(nt,p*.47+vec2(wt*.03,-wt*.021)).g*.12;}')
   .replace('#include <normal_fragment_maps>','{vec2 p=vW.xz;float e=.12,h0=wh(p);float f=.32/(1.+length(vViewPosition)*.02);vec3 wn=normalize(vec3((h0-wh(p+vec2(e,0.)))/e*f,1.,(h0-wh(p+vec2(0.,e)))/e*f));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}').replace('#include <dithering_fragment>','gl_FragColor.a=0.;')};
- const w=new THREE.Mesh(g,m);w.receiveShadow=true;scene.add(w)}
+ watMat=m;const w=new THREE.Mesh(g,m);w.receiveShadow=true;scene.add(w)}
 /* Plask när något slår i ytan */
 function splash(p,k=1){for(let i=0;i<6+k*6;i++)puff({p:V(p.x,WATER+.05,p.z),v:V(R(-.9,.9)*k,R(1.5,5)*Math.sqrt(k),R(-.9,.9)*k),s0:.07*k,s1:R(.3,.7)*k,l:R(.35,.8),c:[.62,.66,.67],a:.5,g:9.8,dr:.6})}
 

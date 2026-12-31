@@ -53,7 +53,7 @@ function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio
 addEventListener('resize',resize);resize();
 const pipCam=new THREE.PerspectiveCamera(62,352/210,.5,700);
 function render(){camera.updateMatrixWorld();sallaDetaljer(camera);renderer.info.reset();renderer.autoClear=true;
- const tx=sun.shadow.camera.right*2/q.shadow*4,fx=camera.position.x-Math.sin(P.yaw)*22,fz=camera.position.z-Math.cos(P.yaw)*22;sun.target.position.set(Math.round(fx/tx)*tx,0,Math.round(fz/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(SUN,120);sun.target.updateMatrixWorld();
+ const tx=sun.shadow.camera.right*2/q.shadow*4,fx=camera.position.x-Math.sin(P.yaw)*22,fz=camera.position.z-Math.cos(P.yaw)*22;sun.target.position.set(Math.round(fx/tx)*tx,Math.max(Math.abs(fx),Math.abs(fz))>GH?Math.round(Math.max(0,camera.position.y-3)/6)*6:0,Math.round(fz/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(SUN,120);sun.target.updateMatrixWorld();
  vpC.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);if(q.taa){frN=(frN+1)%16;uD.fr.value=frN;camera.projectionMatrix.elements[8]+=(halt(frN+1,2)-.5)*2/lastW;camera.projectionMatrix.elements[9]+=(halt(frN+1,3)-.5)*2/lastH;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()}
  renderer.setRenderTarget(rtS);renderer.render(scene,camera);uD.smap.value=sun.shadow.map.texture;
  pMat.uniforms.sv.value.copy(SUN).transformDirection(camera.matrixWorldInverse);pMat.uniforms.near.value=camera.near;pMat.uniforms.far.value=camera.far;
