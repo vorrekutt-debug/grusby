@@ -34,7 +34,7 @@ function stepPlayer(dt){stepWounds(dt);if(P.tank){const t=P.tank;P.pos.copy(t.po
  cc.computeColliderMovement(pCol,{x:P.vel.x*dt,y:P.vel.y*dt,z:P.vel.z*dt},undefined,undefined,c=>{const o=colMap.get(c.handle);return !(o?.kind==='dyn'&&o.mass<18)});const m=cc.computedMovement(),g=cc.computedGrounded();for(let i=0;i<cc.numComputedCollisions();i++){const o=colMap.get(cc.computedCollision(i)?.collider?.handle);if(o?.kind==='piece'&&o.mat==='glass')shatter(o,V(P.vel.x,.5,P.vel.z))}
  if(g){if(P.vel.y<-11)hurt((-P.vel.y-11)*9);if(P.air&&P.vel.y<-3){snd.step(true);P.land=.09}if(P.vel.y<0)P.vel.y=-1;P.air=false}else P.air=true;
  if(!P.air||Math.abs(m.y-P.vel.y*dt)>.02&&P.vel.y>0&&m.y<P.vel.y*dt*.5)if(P.vel.y>0)P.vel.y=0;
- P.pos.x+=m.x;P.pos.y+=m.y;P.pos.z+=m.z;if(P.pos.y<groundH(P.pos.x,P.pos.z)-3){P.pos.y=groundH(P.pos.x,P.pos.z)+2;P.vel.set(0,0,0)}pBody.setNextKinematicTranslation(P.pos);
+ P.pos.x+=m.x;P.pos.y+=m.y;P.pos.z+=m.z;keepIn(P.pos);if(P.pos.y<groundH(P.pos.x,P.pos.z)-3){P.pos.y=groundH(P.pos.x,P.pos.z)+2;P.vel.set(0,0,0)}pBody.setNextKinematicTranslation(P.pos);
  const v=Math.hypot(m.x,m.z)/dt;P.sp=v;if(!P.air&&v>.6){const o=P.bob;P.bob+=v*dt*(run?1.25:1.6);if(Math.floor(o/Math.PI)!==Math.floor(P.bob/Math.PI))snd.step(run)}
  if(now-P.hurtT>5&&P.hp<100&&!P.dead&&!P.bleed){P.hp=Math.min(100,P.hp+dt*14);hudHp()}
  for(const c of cars){if(c.dead||c.gone)continue;const lv=c.body.linvel(),vv=Math.hypot(lv.x,lv.z);if(vv>4&&c.pos.distanceTo(P.pos)<2.6){const d=tP.copy(P.pos).sub(c.pos);const al=d.dot(c.fwd);if(al>1&&al<2.6&&Math.abs(d.x*-c.fwd.z+d.z*c.fwd.x)<1.1&&now-P.hurtT>.8){P.vel.set(lv.x*1.2,3.4,lv.z*1.2);P.air=true;hurt(vv*4)}}}}

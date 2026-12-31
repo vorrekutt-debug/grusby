@@ -12,11 +12,11 @@ class Struct{
  done(){const P=this.p,E=.07;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(Math.abs(a.lp.x-b.lp.x)<a.e.x+b.e.x+E&&Math.abs(a.lp.y-b.lp.y)<a.e.y+b.e.y+E&&Math.abs(a.lp.z-b.lp.z)<a.e.z+b.e.z+E){a.links.push(b);b.links.push(a)}}
   const c=V();for(const p of P){c.add(p.pos);if(p.fl>=0)this.st[p.fl]=(this.st[p.fl]||0)+1}this.c=c.divideScalar(P.length);this.r=Math.max(...P.map(p=>p.pos.distanceTo(this.c)))+1.5}
  /* Lastvägar från grunden: det som saknar väg till marken, eller kragar ut för långt, faller. En våning som tappat >60 % av väggarna ger vika. */
- check(quiet){this.dirty=false;const n=this.st.map(()=>0);for(const p of this.p)if(p.alive&&p.fl>=0)n[p.fl]++;let weak=99;this.st.forEach((t,i)=>{if(t&&n[i]/t<.42)weak=Math.min(weak,i)});
+ check(quiet){this.dirty=false;const n=this.st.map(()=>0);for(const p of this.p)if(p.alive&&p.fl>=0)n[p.fl]++;let weak=99;this.st.forEach((t,i)=>{if(t&&n[i]/t<(this.wk||.42))weak=Math.min(weak,i)});
   for(const p of this.p)p.ok=false;/* Kostnad = utkragning: 0 rakt upp från bärande del, +1 per steg i sidled, +1,5 hängande. Över SPAN brister det. */
   const SPAN=3.2,Qe=[];for(const p of this.p){p.k=9;if(p.alive&&p.ground){p.k=0;p.ok=true;Qe.push(p)}}
   for(let h=0;h<Qe.length;h++){const p=Qe[h];for(const b of p.links){if(!b.alive||b.lvl>weak)continue;const dy=b.lp.y-p.lp.y,k=p.k+(dy>.12?0:dy<-.3?1.5:1);if(k<=SPAN&&k<b.k-.01){b.k=k;b.ok=true;Qe.push(b)}}}
-  let k=0;if(quiet){for(const p of this.p)if(p.alive&&!p.ok){detach(p);p.pool.del(p.id)}this.dirty=false;this.p=this.p.filter(p=>p.alive);return}for(const p of this.p)if(p.alive&&!p.ok){k++;todo.push({t:now+Math.min(.5,p.lp.y*.02+R(0,.12)),f:()=>release(p)})}
+  let k=0;if(quiet){for(const p of this.p)if(p.alive&&!p.ok){detach(p);p.pool.del(p.id)}this.dirty=false;this.p=this.p.filter(p=>p.alive);return}for(const p of this.p)if(p.alive&&!p.ok){k++;todo.push({t:now+Math.min(1.1,p.lp.y*.03+R(0,.12)),f:()=>release(p)})}
   this.p=this.p.filter(p=>p.alive);if(k>25){dustCloud(this.c,this.r*.6,Math.min(26,k/5));snd.crash(this.c,3);todo.push({t:now+.7,f:()=>snd.boom(this.c,.7)})}}}
 const wedgePts=(s)=>{const a=[];for(const x of[-.5,.5])for(const[z,y]of[[-.5,-.5],[.5,-.5],[.5,.5]])a.push(x*s.x,y*s.y,z*s.z);return new Float32Array(a)};
 const pyrPts=s=>new Float32Array([-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,0,.5,0].map((v,i)=>v*[s.x,s.y,s.z][i%3]));

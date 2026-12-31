@@ -30,10 +30,17 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `15-explosioner.js` | Tryckvågor och skador |
 | `16`–`17` | Spelaren (klättring, sår, förband) och vapnen |
 | `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn |
-| `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador |
+| `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
 | `20-krigslage.js` | Vågor, ammunition, kompass |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
 | `24-spelslinga.js` | Kamera och huvudloop |
+
+## GitHub Desktop
+
+1. File → Clone repository → fliken URL, klistra in `https://github.com/vorrekutt-debug/grusby`.
+2. **Fetch origin / Pull origin** hämtar andras ändringar. Gör det innan du börjar.
+3. Ändra i `src/`, skriv en kort beskrivning nere till vänster och tryck **Commit**.
+4. **Push origin** skickar upp dina ändringar.
 
 ## Jobba flera samtidigt
 

@@ -11,7 +11,7 @@ function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
 const WATER=-2.1,BED=-4.4;
 const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13]];
+const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[108,-71,8],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,5],[36,118,0]];
 /* granithällar [x, z, radie, höjd] */
 const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
 /* stadsdelar utanför kärnan [x0, z0, x1, z1, kullersten]: marken jämnas till gatunivå */
@@ -107,7 +107,9 @@ rebuildGround();
   if(r<sq+6||Math.abs(x)<8||Math.abs(z)<8)im.setMatrixAt(i,ZERO)}scene.add(im)}
 /* osynliga kanter */
 const edges=new Set();
-for(const[x,z,a,b]of[[GH-3,0,1,GH],[3-GH,0,1,GH],[0,GH-3,GH,1],[0,3-GH,GH,1]])edges.add(world.createCollider(RAPIER.ColliderDesc.cuboid(a,40,b).setTranslation(x,30,z)).handle);
+/* Gränsen sköts med keepIn() i stället för väggar: kolliderare på 400 m gjorde fysiksteget dubbelt så dyrt */
+const keepIn=p=>{const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
+{const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 /* Vattnet: Mälarvatten i strömmen, små vågor i normalen */
 const watU={value:0};
 {const g=new THREE.PlaneGeometry(GN-8,72,1,1).rotateX(-Math.PI/2).translate(0,WATER,78),m=new THREE.MeshStandardMaterial({color:0x1a2523,roughness:.07,metalness:.0,envMapIntensity:1.5});
