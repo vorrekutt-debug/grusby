@@ -10,7 +10,7 @@ const rdx=(x,z)=>{x=Math.abs(x);z=Math.abs(z);let d=x;if(z<60)d=Math.min(d,Math.
 function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.abs(z)<63}
 /* Terräng: platt i byn, längs vägar och under byggnader, annars kuperat med uppgrävda skyttegravar */
 const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,9],[112,-22,9],[90,-14,9],[90,20,9],[114,22,9],[92,46,9],[114,52,9],[-38,-98,16],[40,-100,15],[-40,100,11],[-66,84,8],[-100,36,6],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5]];
+const PADS=[[88,-40,9],[112,-22,9],[90,-14,9],[90,20,9],[114,22,9],[92,46,9],[114,52,9],[-38,-98,16],[40,-100,15],[-40,100,11],[-66,84,8],[-100,36,6],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[100,-94,15],[-100,-90,13],[108,-70,8],[-84,-74,8],[-106,60,9],[-84,22,10],[112,-60,0],[-112,-112,6],[36,118,0],[-78,-88,0],[-90,64,7],[116,-112,5]];
 const segD=(x,z,L)=>{let m=99;for(let i=0;i<L.length-1;i++){const[a,b]=L[i],[c,d]=L[i+1],ex=c-a,ez=d-b,t=clamp(((x-a)*ex+(z-b)*ez)/(ex*ex+ez*ez),0,1);m=Math.min(m,Math.hypot(x-a-ex*t,z-b-ez*t))}return m};
 function terrain(x,z){const m=Math.max(Math.abs(x),Math.abs(z));let k=sstep(68,86,m)*sstep(6,17,road2(x,z))*sstep(0,14,GH-3-m);if(k>0)for(const p of PADS)k=Math.min(k,sstep(p[2],p[2]+8,Math.hypot(x-p[0],z-p[1])));
  let h=(fbm((x+GH)/GN,(z+GH)/GN,8,4,400)-.46)*13*k*(z>66&&m<126?.45:1);if(z>78&&x>8){const d=Math.min(segD(x,z,TRENCH),segD(x,z,TR2));h=h*sstep(2,9,d)-1.75*(1-sstep(.75,1.9,d))+.42*sstep(1.6,2.4,d)*(1-sstep(2.8,4.6,d))}return h}
@@ -73,5 +73,7 @@ rebuildGround();
   if(r<sq+6||Math.abs(x)<8||Math.abs(z)<8)im.setMatrixAt(i,ZERO)}scene.add(im)}
 /* osynliga kanter */
 const edges=new Set();
-for(const[x,z,a,b]of[[GH-3,0,1,GH],[3-GH,0,1,GH],[0,GH-3,GH,1],[0,3-GH,GH,1]])edges.add(world.createCollider(RAPIER.ColliderDesc.cuboid(a,40,b).setTranslation(x,30,z)).handle);
+/* Gränsen sköts med keepIn() i stället för väggar: kolliderare på 400 m gjorde fysiksteget dubbelt så dyrt */
+const keepIn=p=>{const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
+{const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 

@@ -12,7 +12,8 @@ function explode(p,r,pow,o={}){
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));
  const gh=groundH(p.x,p.z);if(p.y-gh<r*.28&&!o.car){crater(p,Math.max(1.3,r*.36),r*.13);burnGrass(p,r*.62)}else if(o.car)burnGrass(p,r*.4);
  blastSol(p,r,pow,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.hurt(pow*.16*(1-Math.max(0,L)/(r*.6)))}
- let budget=r>10?70:34;const vp=Math.min(pow,260);blastBaked(p,r*.8);
+ if(typeof charges!=='undefined')for(const c of charges)if(!c.fired&&c.e.some(e=>e.p.distanceTo(p)<r*.42))detonate(c,R(.02,.09));
+ let budget=o.small?16:r>10?70:34;const vp=Math.min(pow,260);blastBaked(p,r*.8);
  for(const s of structs){if(!s.flat&&s.c.distanceTo(p)>s.r+r*2.6)continue;const near=[];for(const pc of s.p){if(!pc.alive)continue;let d=pc.pos.distanceTo(p)-Math.min(1,Math.max(pc.size.x,pc.size.y,pc.size.z)*.34);if(d>r*2.6)continue;near.push([Math.max(0,d),pc])}
   near.sort((a,b)=>a[0]-b[0]);for(const[d,pc]of near){if(!pc.alive)continue;if(pc.mat==='glass'){if(d<r*1.5||Math.random()<1.6-d/r*.55)shatter(pc,pc.pos.clone().sub(p).setLength(6*r/(r+d)));continue}if(d>r)continue;
    const f=(1-d/r)**1.35,dm=pow*f*R(.8,1.25);pc.hp-=dm;if(pc.hp>0)continue;const dir=pc.pos.clone().sub(p);dir.setLength(Math.max(.1,dir.length()));const v=dir.clone().normalize().multiplyScalar(vp*.045*f+1.5);

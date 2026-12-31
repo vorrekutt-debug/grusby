@@ -37,7 +37,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #cross i:nth-child(3){height:2px;width:8px;top:-1px;right:var(--g)}
 #cross i:nth-child(4){height:2px;width:8px;top:-1px;left:var(--g)}
 #bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px}
-.slot{width:clamp(66px,12.5vw,126px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
+.slot{width:clamp(52px,9.4vw,122px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
 .slot img{position:absolute;inset:4px 4px 16px;width:calc(100% - 8px);height:calc(100% - 20px);object-fit:contain}
 .slot b{position:absolute;left:8px;top:6px;font-size:14px;line-height:1}
 .slot span{position:absolute;right:8px;bottom:3px;font-size:14px;font-weight:600;line-height:1.2}
@@ -61,7 +61,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent min(43vh,43vw),#000 min(43.6vh,43.6vw))}#scope svg{position:absolute;left:50%;top:50%;width:min(87vh,87vw);height:min(87vh,87vw);transform:translate(-50%,-50%)}
 #brl{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid var(--yellow);border-radius:50%;display:none}.intank #brl{display:block}.intank #bar{display:none}
 #tkh{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:none;background:var(--panel);border-radius:6px;padding:10px 18px 7px;font-weight:600;white-space:pre}.intank #tkh{display:block}
-@media(max-width:1250px){#hp{bottom:112px}.slot small{display:none}}@media(max-width:760px){#hp{bottom:112px}.slot small{display:none}}
+@media(max-width:1420px){#hp{bottom:112px}.slot small{display:none}}@media(max-width:760px){#hp{bottom:112px}.slot small{display:none}}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -73,7 +73,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Grusby</h1></div>
   <p>Fronten har nått Grusby. Håll byn mot anfallsvågorna tillsammans med din grupp, eller slå av fienden och testa fysiken i lugn och ro.</p>
-  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa / huka</dd><dt>Mus</dt><dd>sikta, vänster skjuter, höger zoomar</dd><dt>E / V</dt><dd>stridsvagn / tredjeperson</dd><dt>1–5 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
+  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn / tredjeperson</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Krig</button><button id="m0" type="button">Fri lek</button></div>
   <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
@@ -81,7 +81,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <div id="hud" hidden>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="scope" hidden><svg viewBox="-100 -100 200 200" stroke="#0a0a0a" fill="none"><path stroke-width=".35" d="M-100 0H100M0-100V100"/><path stroke-width="1.8" d="M-100 0H-46M46 0H100M0 46V100"/><path stroke-width=".5" d="M-40-1.6V1.6M-30-1.6V1.6M-20-1.6V1.6M-10-1.6V1.6M10-1.6V1.6M20-1.6V1.6M30-1.6V1.6M40-1.6V1.6M-2 10H2M-2 20H2M-2 30H2M-2 40H2M-1.6-10H1.6M-1.6-20H1.6"/></svg></div>
-  <div id="comp"></div><div id="war"></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>E: kör stridsvagnen</div>
+  <div id="comp"></div><div id="war"></div><div id="feed"></div><div id="hm"></div><div id="dir"></div><div id="brl"></div><div id="tkh"></div><div id="use" hidden>F: kör stridsvagnen</div>
   <div id="note" role="status"></div>
   <div id="hp">Hälsa<div><i style="width:100%"></i></div></div>
   <div id="bar"></div>

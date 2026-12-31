@@ -24,7 +24,7 @@ const snd={
  tick(k){tone(.05,k?1500:2300,k?700:1900,.12,'square')},body(p){if(!lim('bd',40))return;nz(0,.09,700,160,1.6/(3+near(p)),'lowpass',1,.1)},
  pang(p){if(!lim('pg',60))return;const g=2/(4+near(p));tone(.3,R(700,1300),R(500,900),g*.4,'triangle');nz(0,.06,5000,2500,g*.6,'bandpass',4,.4)},
  sniper(){nz(0,.35,8000,250,.8,'lowpass',.7,.9);tone(.2,150,32,.8);nz(0,1.8,700,60,.25,'lowpass',.6,1,.08);snd.click(.45,1600);snd.click(.75,2300)},
- cannon(){nz(0,.5,5000,80,1.2,'lowpass',.6,.8);tone(.7,110,20,1.2);nz(0,2.4,400,50,.5,'lowpass',.6,1,.1);snd.click(1.6,500);snd.click(2.7,700)},clank(){nz(0,.12,1600,300,.4,'bandpass',2,.4);tone(.2,220,90,.25,'square');snd.click(.25,900)},radio(){nz(0,.16,2400,2000,.12,'bandpass',4,0);tone(.07,1900,1900,.05,'square',.17)},
+ cannon(){nz(0,.5,5000,80,1.2,'lowpass',.6,.8);tone(.7,110,20,1.2);nz(0,2.4,400,50,.5,'lowpass',.6,1,.1);snd.click(1.6,500);snd.click(2.7,700)},mg(){nz(0,.13,6000,400,.6,'lowpass',.7,.5);tone(.09,130,40,.55);nz(0,.04,3200,1500,.3,'bandpass',1.5,.2)},beep(){tone(.07,2100,2100,.08,'square');tone(.07,2100,2100,.08,'square',.11)},clank(){nz(0,.12,1600,300,.4,'bandpass',2,.4);tone(.2,220,90,.25,'square');snd.click(.25,900)},radio(){nz(0,.16,2400,2000,.12,'bandpass',4,0);tone(.07,1900,1900,.05,'square',.17)},
  step(run){nz(0,.09,run?900:620,160,run?.09:.055,'lowpass',.8,.12)},
  click(at=0,f=2200){nz(0,.035,f,f*.6,.2,'bandpass',3,.05,at)},pin(){tone(.1,3200,2600,.06,'triangle');nz(0,.04,4000,3000,.12,'bandpass',4,.1)}};
 
