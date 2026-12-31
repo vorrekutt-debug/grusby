@@ -26,7 +26,7 @@ function garrison(){const S=Math.PI,put=(i,L)=>{const sec=i===null?null:SEC[i],s
 function ally(i,sqn){const p=camp.on&&camp.t0<now-3?camp.spawn:V(2.6,0,166),[x,z]=freeAt(p.x+R(-5,5),p.z+R(-3,5));return new Garnison(0,x,z,{role:sqn===camp.alfa?'ally':'guard',fi:i,sq:sqn,yaw:0})}
 function campStart(){camp.on=true;camp.t0=now;P.pos.set(2.6,groundH(2.6,163)+1.3,163);P.yaw=0;P.pitch=.02;P.ey=undefined;P.vel.set(0,0,0);pBody.setTranslation(P.pos,true);garrison();camp.alfa={m:[],nt:0};camp.bravo={m:[],nt:0};for(let i=0;i<(qi?4:3);i++)ally(i,camp.alfa);if(qi)for(let i=0;i<4;i++)ally(i,camp.bravo);
  [['Stockholm är ockuperat. Fienden sitter i husen, på taken och runt vattentornet.',1],['Ta staden område för område. Håll dig låg och utom deras synfält så länge du kan.',7],['Huvudmål: jämna vattentornet med marken. Luftvärnet måste bort innan Gripen kan hjälpa dig.',14]].forEach(([t,d])=>todo.push({t:now+d,f:()=>note(t,5600)}));snd.radio()}
-const spawnPt=()=>{if(camp.on)return camp.spawn;const z=roadFree();return V(2.6,0,z)};
+const spawnPt=()=>{if(camp.on)return camp.spawn;const f=MODE===1&&fasSpawn();if(f)return f;const z=roadFree();return V(2.6,0,z)};
 const WTL=()=>{if(!WT.n0)WT.n0=WT.p.length;let n=0;for(const p of WT.p)if(p.alive)n++;return n/WT.n0};
 /* Eldledningen: tar beslut varje sekund utifrån rapporterade kontakter */
 function stepCmd(){const c=CMD.c,fresh=c&&now-c.t<5;if(fresh&&c.seen)CMD.hot=Math.min(30,CMD.hot+1);else CMD.hot=Math.max(0,CMD.hot-.15);
@@ -54,7 +54,7 @@ function stepErovring(dt){for(const s of[...sols])if(!s.dead)s.step(dt);stepShot
  if(P.tank&&Math.abs(P.tank.spd)>1&&now>(stepWar.e||0)){stepWar.e=now+.8;noise(P.pos,55,P)}
  if(now>(stepWar.m||0)){stepWar.m=now+.4;for(const a of ammo)if(!a.dead&&V().copy(a.body.translation()).distanceTo(P.pos)<2.4&&now>(stepWar.f||0)&&(W[5].mag<W[5].max||W[1].mag<W[1].max||W.some(w=>w.rmax&&w.res<w.rmax))){stepWar.f=now+4;for(const w of W)if(w.rmax)w.res=w.rmax;W[1].mag=W[1].max;W[5].mag=W[5].max;hudW();note('Ammunition påfylld');snd.click(0,900);snd.click(.18,1500)}}}
 
-function stepWar(dt){if(MODE===2)return stepErovring(dt);stepForsvar(dt);stepAir(dt);stepFurn()}
+function stepWar(dt){stepFaser(dt);if(MODE===2)return stepErovring(dt);stepForsvar(dt);stepAir(dt);stepFurn()}
 
 /* ───────────── Minikarta och målmarkörer ───────────── */
 const MB=(()=>{const c=document.createElement('canvas');c.width=c.height=GN;const x=c.getContext('2d'),im=x.createImageData(GN,GN);for(let i=0;i<GN;i++)for(let j=0;j<GN;j++){const wx=i-GH+.5,wz=j-GH+.5,m=Math.max(Math.abs(wx),Math.abs(wz));let k=isWet(wx,wz)?[44,78,98]:road2(wx,wz)<4?[142,142,138]:m<62?[84,88,78]:wz<-66&&m<126?[92,88,80]:[66,78,54];const h=clamp((groundH(wx+1.5,wz+1.5)-groundH(wx-1.5,wz-1.5))*9,-18,18);im.data.set([k[0]-h,k[1]-h,k[2]-h,255],(j*GN+i)*4)}x.putImageData(im,0,0);x.fillStyle='#2b2d2c';for(const f of[...FOOT,[-38,-98,12,8],[40,-100,8,10]])x.fillRect(f[0]-f[2]+GH,f[1]-f[3]+GH,f[2]*2,f[3]*2);return c})();

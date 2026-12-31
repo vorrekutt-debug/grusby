@@ -76,7 +76,7 @@ function stepTom(o,dt){const to=o.t.clone().sub(o.p),hd=Math.hypot(to.x,to.z);le
 let pipHold=0;
 let seenF=true;
 function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}
-function useW(dt){const w=W[P.cur];if(P.dead||P.lad||P.man||P.band)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.shoot();if(zH||keys.Space)t.mg();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;hudW()}
+function useW(dt){const w=W[P.cur];if(P.dead||P.lad||P.man||P.band||P.rbs||P.bar||KIK.on)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.shoot();if(zH||keys.Space)t.mg();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;hudW()}
  if(W[1].mag<W[1].max&&now>(W[1].reg||0)){W[1].mag++;W[1].reg=now+7;hudW()}
  if(P.cur===1&&firing){charge=Math.min(1,charge+dt*1.3)}
  if(P.cur===3){const h=(zoom||firing)&&cast(camera.position,aimDir(),400);laser.visible=!!h&&P.cur===3;if(h){laser.position.copy(aimDir().multiplyScalar(h.timeOfImpact).add(camera.position)).addScaledVector(h.normal,.06);laser.quaternion.setFromUnitVectors(tP.set(0,0,1),h.normal);laser.scale.setScalar(1+.12*Math.sin(now*9))}}

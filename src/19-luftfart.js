@@ -52,5 +52,5 @@ function tankAI(t,dt){t.ai={thr:0,tr:0};if(t.dead)return;t.th=(t.th||0)-dt;const
  if(t.inv&&now-t.invT<10)t.aim=t.inv.clone().setY(t.inv.y+1);else{const a=Y+Math.sin(now*.25+t.pos.x)*1.1;t.aim=E.clone().add(V(-Math.sin(a)*40,-1,-Math.cos(a)*40))}
  const w=t.way?.[0];if(w){const dx=w.x-t.pos.x,dz=w.z-t.pos.z,L=Math.hypot(dx,dz);if(L<4)t.way.shift();else{const e=((Math.atan2(dx,dz)-Math.atan2(t.fwd.x,t.fwd.z)+Math.PI)%6.28318+6.28318)%6.28318-Math.PI;t.ai.tr=clamp(e*2,-1,1);t.ai.thr=Math.abs(e)<.45?clamp(L/10,.35,.75):0}}}
 function stepAir(dt){stepSmoke(dt);stepPaths();stepJets(dt);for(const h of[...helis])h.step(dt);for(const c of foeV)if(!c.heli&&!c.gone)stepTech(c,dt);for(let i=foeV.length-1;i>=0;i--)if(foeV[i].gone)foeV.splice(i,1)}
-function blastAir(p,r,pow){for(const h of[...helis]){const L=h.pos.distanceTo(p)-1.5;if(L<r&&!h.dead)h.damage(pow*.45*(1-Math.max(0,L)/r),p,V(),'blast')}}
+function blastAir(p,r,pow,by){blastLuft(p,r,pow,by);for(const h of[...helis]){const L=h.pos.distanceTo(p)-1.5;if(L<r&&!h.dead)h.damage(pow*.45*(1-Math.max(0,L)/r),p,V(),'blast')}}
 
