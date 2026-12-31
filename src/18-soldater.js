@@ -25,7 +25,7 @@ const SG={
 const segDef=k=>k.length===3&&k!=='gun'?SG[k.slice(0,2)](k[2]==='R'?1:-1):SG[k];
 const SCAP=72,clothSM=new THREE.MeshStandardMaterial({...TX.camo,vertexColors:true}),gearSM=new THREE.MeshStandardMaterial({normalMap:TX.fabric.normalMap,map:TX.fabric.map,vertexColors:true,roughness:.86}),shadowM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 const SM={};{const mk=(g,m,n=SCAP)=>{const im=new THREE.InstancedMesh(g,m,n);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;for(let i=0;i<n;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(im);return im};
- for(const k of SEGS){const L=[];if(k==='gun'){L.push(mk(ak.children[0].geometry,M.metal),mk(ak.children[1].geometry,M.matte),mk(akMagG,M.metal))}else{const d=segDef(k);if(d.c.length){const im=mk(puv(mergeGeometries(d.c),2.1),clothSM);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(SCAP*3).fill(1),3);L.push(im)}if(d.g.length)L.push(mk(puv(mergeGeometries(d.g),7),gearSM))}
+ for(const k of SEGS){const L=[];if(k==='gun'){L.push(mk(akLow[0],M.metal),mk(akLow[1],M.matte),mk(akMagL,M.metal))}else{const d=segDef(k);if(d.c.length){const im=mk(puv(mergeGeometries(d.c),2.1),clothSM);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(SCAP*3).fill(1),3);L.push(im)}if(d.g.length)L.push(mk(puv(mergeGeometries(d.g),7),gearSM))}
   const sh=L.map(m=>{const x=mk(m.geometry,shadowM,1);x.receiveShadow=false;return x});SM[k]={L,sh}}}
 const SDIRTY=()=>{for(const k of SEGS){for(const m of SM[k].L)m.instanceMatrix.needsUpdate=true;for(const m of SM[k].sh)m.instanceMatrix.needsUpdate=true}};
 const mkRig=()=>{const m={};for(const k of SEGS)m[k]={p:V(),q:new THREE.Quaternion()};return m};

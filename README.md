@@ -23,6 +23,8 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `00-sida.html` | Meny, HUD och CSS |
 | `01-militar-data.js` | Ammunition, vapen, fordon, material och ballistiska formler (ren data, inga beroenden) |
 | `02`–`07` | Inställningar, himmel, texturer, partiklar, ljud |
+| `07-vapenljud.js` | Vapenljud, explosioner och mekanik, beräknade vid start |
+| `17-gevar.js` | AK-47 och PSG 90 efter riktiga mått, händer och modellverktyg |
 | `08-fysikvarld-och-mark.js` | Höjder, granithällar, strömmen, vatten, kratrar, vägar |
 | `09-byggnader.js` | Stadshus med interiörer, stadsdelar (`rad`), brandstegar, kajer, broar, bärighet, sprickbildning och sovande hus |
 | `10`–`12` | Rekvisita, växter och zonerna utanför byn |

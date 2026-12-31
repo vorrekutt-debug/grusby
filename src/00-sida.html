@@ -37,7 +37,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #cross i:nth-child(3){height:2px;width:8px;top:-1px;right:var(--g)}
 #cross i:nth-child(4){height:2px;width:8px;top:-1px;left:var(--g)}
 #bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px}
-.slot{width:clamp(48px,8.3vw,112px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
+.slot{width:clamp(48px,8.6vw,136px);height:78px;background:var(--panel);border-radius:6px;position:relative;opacity:.72;transition:opacity .15s,transform .15s;overflow:hidden}
 .slot img{position:absolute;inset:4px 4px 16px;width:calc(100% - 8px);height:calc(100% - 20px);object-fit:contain}
 .slot b{position:absolute;left:8px;top:6px;font-size:14px;line-height:1}
 .slot span{position:absolute;right:8px;bottom:3px;font-size:14px;font-weight:600;line-height:1.2}
@@ -78,7 +78,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Grusby</h1></div>
   <p>Fienden har ockuperat Grusby. Du och dina kamrater ska erövra staden, område för område, och jämna det tungt bevakade vattentornet med marken.</p>
-  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7, 9 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
+  <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Krig</button><button id="m0" type="button">Fri lek</button></div>
   <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="reset" type="button" hidden>Bygg upp byn igen</button></div>
