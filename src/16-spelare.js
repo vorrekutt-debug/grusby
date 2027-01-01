@@ -3,7 +3,7 @@ const P={pos:V(2.6,groundH(2.6,41)+1.2,41),vel:V(),yaw:.12,pitch:0,hp:100,air:tr
 const pBody=world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(P.pos.x,P.pos.y,P.pos.z)),pCol=world.createCollider(CD.capsule(.52,.34),pBody),cc=world.createCharacterController(.03);
 cc.enableAutostep(.5,.2,true);cc.enableSnapToGround(.35);cc.setApplyImpulsesToDynamicBodies(true);cc.setCharacterMass(85);cc.setMaxSlopeClimbAngle(.95);cc.setMinSlopeSlideAngle(1.5);
 const keys={};let play=false,firing=false,zoom=false,drag=false;
-function hurt(d){if(P.dead||d<1||P.tank)return;P.hp-=d;P.hurtT=now;hudHp();if(P.hp<=0){P.dead=now;$('dead').hidden=false;firing=false;todo.push({t:now+2.6,f(){P.hp=100;P.dead=0;P.prone=P.crouchOn=false;{const s=spawnPt();P.pos.set(s.x,groundH(s.x,s.z)+1.6,s.z);if(MODE===1){P.yaw=.95;P.pitch=.05}};P.ey=undefined;P.vel.set(0,0,0);pBody.setTranslation(P.pos,true);$('dead').hidden=true;hudHp()}})}}
+function hurt(d){if(P.dead||d<1||P.tank)return;P.hp-=d;P.hurtT=now;hudHp();if(P.hp<=0){P.dead=now;$('dead').hidden=false;firing=false;if(MODE===3)pvDog();todo.push({t:now+(MODE===3?4:2.6),f(){P.hp=100;P.dead=0;P.prone=P.crouchOn=false;{const s=spawnPt();P.pos.set(s.x,groundH(s.x,s.z)+1.6,s.z);if(MODE===1){P.yaw=.95;P.pitch=.05}};P.ey=undefined;P.vel.set(0,0,0);pBody.setTranslation(P.pos,true);if(MODE===3)pvHem();$('dead').hidden=true;hudHp()}})}}
 const roadFree=()=>[41,30,20,-20,-40].reduce((a,z)=>cars.every(c=>c.pos.distanceTo(tS.set(2.6,groundH(2.6,z)+.7,z))>cars.reduce((m,c)=>Math.min(m,c.pos.distanceTo(tS.set(2.6,groundH(2.6,a)+.7,a))),99)-.01)&&groundH(2.6,z)-landH(2.6,z)>groundH(2.6,a)-landH(2.6,a)+.1?z:a);
 const hudHp=()=>{$('hp').querySelector('i').style.width=clamp(P.tank&&P.tank.kind!=='car'?P.tank.hp:P.hp,0,100)+'%';$('hp').firstChild.data=P.tank&&P.tank.kind!=='car'?'Pansar':['Hälsa',P.bleed>0&&'blöder',P.leg&&'skadat ben',P.arm&&'skadad arm'].filter(Boolean).join(', ')};
 /* ── Klättring: brandstegar (LAD) och hävning över kanter ── */
@@ -23,7 +23,7 @@ function stepClimb(dt,f){if(P.man){const m=P.man,t=m.t=Math.min(1,m.t+dt/m.d),v=
   else if(y>L.y1&&f>0){const x=L.p.x-L.n.x*1.75,z=L.p.z-L.n.z*1.75,h=cast(V(x,L.y1+2.6,z),V(0,-1,0),4.4,pBody);if(h&&h.timeOfImpact>.4)mantle(V(x,L.y1+2.6-h.timeOfImpact+.93,z),.75);else P.pos.y=L.y1+.89}}
  P.sp=0;P.run=false;P.air=false;pBody.setNextKinematicTranslation(P.pos)}
 /* ── Sår ── */
-function woundP(z,A,en){const plate=z==='bal'&&(P.pl=P.pl??6)>0,helm=z==='huvud'&&Math.random()<.55;if(plate)P.pl--;const base=A.id==='splitter'?6:9;hurt(base*en*(z==='huvud'?helm?1.6:4:plate?.7:ZON[z].k+.2)*R(.8,1.2));P.sup=Math.min(1,(P.sup||0)+.25);
+function woundP(z,A,en,by){if(MODE===3)return pvSar(z,A,en,by);const plate=z==='bal'&&(P.pl=P.pl??6)>0,helm=z==='huvud'&&Math.random()<.55;if(plate)P.pl--;const base=A.id==='splitter'?6:9;hurt(base*en*(z==='huvud'?helm?1.6:4:plate?.7:ZON[z].k+.2)*R(.8,1.2));P.sup=Math.min(1,(P.sup||0)+.25);
  if(P.dead||P.tank)return;if(!plate&&!helm&&Math.random()<.45){P.bleed=Math.min(5,(P.bleed||0)+ZON[z].blod*.45);if(!P.bn){P.bn=1;note('Du blöder. Tryck B för att lägga förband',3500)}}if(z==='ben'&&Math.random()<.6)P.leg=now+40;if(z==='arm'&&Math.random()<.6)P.arm=now+40;hudHp()}
 function bandage(){if(P.band||P.dead||P.tank||P.lad||!(P.bleed||P.leg||P.arm))return;P.band=now+2.8;firing=zoom=false;note('Lägger förband …',2600);nz(0,.4,1800,700,.08,'bandpass',1,.05)}
 function stepWounds(dt){if(P.dead){P.bleed=P.leg=P.arm=P.band=0;P.pl=6;return}if(P.band&&now>P.band){P.band=P.bleed=P.leg=P.arm=0;P.pl=Math.max(P.pl??6,3);P.sw=now;hudHp()}if(P.leg&&now>P.leg||P.arm&&now>P.arm){if(now>P.leg)P.leg=0;if(now>P.arm)P.arm=0;hudHp()}
@@ -37,6 +37,6 @@ function stepPlayer(dt){stepWounds(dt);stepStall();if(P.rbs){P.vel.set(0,0,0);P.
  if(!P.air||Math.abs(m.y-P.vel.y*dt)>.02&&P.vel.y>0&&m.y<P.vel.y*dt*.5)if(P.vel.y>0)P.vel.y=0;
  P.pos.x+=m.x;P.pos.y+=m.y;P.pos.z+=m.z;keepIn(P.pos,1);if(P.pos.y<groundH(P.pos.x,P.pos.z)-3){P.pos.y=groundH(P.pos.x,P.pos.z)+2;P.vel.set(0,0,0)}pBody.setNextKinematicTranslation(P.pos);
  const v=Math.hypot(m.x,m.z)/dt;P.sp=v;if(!P.air&&v>.6){const o=P.bob;P.bob+=v*dt*(run?1.25:P.prone?3.2:1.6);if(Math.floor(o/Math.PI)!==Math.floor(P.bob/Math.PI)){if(P.prone){if((P.kr=!P.kr))snd.kryp()}else snd.step(run);noise(P.pos,run?19:P.prone?1.4:(P.crouchOn?2.5:zoom?5:8.5)*(P.klass==='prick'?.6:1),P)}}
- if(now-P.hurtT>5&&P.hp<100&&!P.dead&&!P.bleed){P.hp=Math.min(100,P.hp+dt*(P.klass==='sjuk'?30:14));hudHp()}
+ if(now-P.hurtT>5&&P.hp<100&&!P.dead&&!P.bleed){P.hp=Math.min(100,P.hp+dt*(MODE===3?6:P.klass==='sjuk'?30:14));hudHp()}
  for(const c of cars){if(c.dead||c.gone)continue;const lv=c.body.linvel(),vv=Math.hypot(lv.x,lv.z);if(vv>4&&c.pos.distanceTo(P.pos)<2.6){const d=tP.copy(P.pos).sub(c.pos);const al=d.dot(c.fwd);if(al>1&&al<2.6&&Math.abs(d.x*-c.fwd.z+d.z*c.fwd.x)<1.1&&now-P.hurtT>.8){P.vel.set(lv.x*1.2,3.4,lv.z*1.2);P.air=true;hurt(vv*4)}}}}
 

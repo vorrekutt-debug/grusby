@@ -41,7 +41,7 @@ function barDraw(){$('bar').innerHTML=W.map((x,i)=>`<div class="slot" id="s${i}"
 barDraw();
 function tomGeo(){return mergeGeometries([part(cyl(.26,4.6,20),0x9aa0a0,0,0,0,Z),part(new THREE.SphereGeometry(.26,20,12).scale(1,1,2.1),0x7d8484,0,0,-2.3),part(cyl(.16,.5,16,.26),0x4b4f50,0,0,2.5,Z),part(box(2.65,.035,.42),0x8b9191,0,0,.1),part(box(.3,.2,.7),0x6d7374,0,-.28,1.1),...[0,1,2,3].map(i=>part(box(.03,.62,.34).translate(0,.48,0),0x83898a,0,0,2.15,0,0,i*T+.785)),part(cyl(.265,.12,20),0xc9a227,0,0,-1.5,Z)])}
 function hudW(){prjRita();W.forEach((w,i)=>{const s=$('s'+i);s.classList.toggle('on',i===P.cur);s.querySelector('span').textContent=w.t==='tom'?(w.cd>now?'…':'klar'):w.t==='nade'||w.t==='charge'?w.mag:w.t==='radio'?'Archer '+eldKvar:w.t==='det'?charges.length+' ute':w.eng?(w.mag?w.klar?'klar':'säkrad':'0')+' +'+w.res:w.mag+'/'+w.res})}
-function select(i){if(P.tank)return;const o=W[P.cur],w=W[i];if(i===P.cur&&wg(w).visible)return;if(o.tub)kastaTub(o);wg(o).visible=false;o.rl0=0;o.pa=w.pa=0;P.cur=i;wg(w).visible=true;P.sw=now;for(const x of W){x.bt=0;x.rq=false}if(w.t==='bolt'&&w.open)todo.push({t:now+.3,f(){if(W[P.cur]===w&&w.open&&!w.bt)repetera()}});firing=false;charge=0;hudW();snd.click(0,1500);laser.visible=false}
+function select(i){if(P.tank||!W[i])return;const o=W[P.cur],w=W[i];if(i===P.cur&&wg(w).visible)return;if(o.tub)kastaTub(o);wg(o).visible=false;o.rl0=0;o.pa=w.pa=0;P.cur=i;wg(w).visible=true;P.sw=now;for(const x of W){x.bt=0;x.rq=false}if(w.t==='bolt'&&w.open)todo.push({t:now+.3,f(){if(W[P.cur]===w&&w.open&&!w.bt)repetera()}});firing=false;charge=0;hudW();snd.click(0,1500);laser.visible=false}
 let charge=0;const noteEl=$('note');function note(t,ms=1600){noteEl.textContent=t;noteEl.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>noteEl.style.opacity=0,ms)}
 /* repetering: skottet öppnar w.open, bt är tiden då handrörelsen började */
 function repetera(){const w=W[P.cur];w.bt=now-.2;w.nx=now+1.12;snd.repet(.18)}
@@ -89,7 +89,7 @@ function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}
 function useW(dt){const w=W[P.cur];if(P.dead||P.sim||P.lad||P.man||P.band||P.rbs||P.bar||KIK.on)return;if(P.tank){const t=P.tank;const d=camera.getWorldDirection(V()),h=cast(camera.position.clone().addScaledVector(d,2),d,400,t.body);t.aim=camera.position.clone().addScaledVector(d,h?h.timeOfImpact+2:400);if(firing)t.mg();if(keys.Space)t.shoot();return}w.nx=w.nx||0;if(w.rl0&&now-w.rl0>w.rl){const n=Math.min(w.max-w.mag,w.res);w.mag+=n;w.res-=n;w.rl0=0;if(w.t==='bolt'&&w.tom)repetera();if(w.pump){w.bt=now;snd.pump(0)}hudW()}
  if(w.eng&&!engSteg(w))return;
  if(w.bt&&now-w.bt>(w.pump?.62:1.2)){w.bt=0;w.open=false;if(w.rq)reload()}
- for(const x of W)if(x.t==='nade'&&x.mag<x.max&&now>(x.reg||0)){x.mag++;x.reg=now+7;hudW()}
+ if(MODE!==3)for(const x of W)if(x.t==='nade'&&x.mag<x.max&&now>(x.reg||0)){x.mag++;x.reg=now+7;hudW()}
  if(w.t==='nade'&&firing)charge=Math.min(1,charge+dt*1.3);
  if(w.t==='radio'){if(firing){firing=false;setKarta(true)}return}
  if(w.t==='tom'){lasSteg(firing&&lasSikte(),dt);if(firing&&!zoom&&now>w.nx){note('Titta i siktet först: högerknapp eller E');w.nx=now+2}return}

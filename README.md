@@ -85,6 +85,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `23-vapenforrad.js` | Vapenförrådet (J, eller F vid lastbilen): klasser, vapen, minor och utrustning |
 | `24-spelslinga.js` | Kamera och huvudloop |
 | `25-coop.js` | Co-op, värden bestämmer |
+| `25-pvp.js` | Spelare mot spelare: zon, vapen på marken, poäng, ronder, lag |
 | `26-modeller.js` | Laddar glTF-modeller med reserv |
 
 ## Bra att veta

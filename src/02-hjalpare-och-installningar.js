@@ -16,6 +16,6 @@ const Q=[{shadow:1024,ao:false,msaa:0,taa:false,dyn:220,grass:3000,px:1,rays:fal
 const qi=clamp(parseInt(store.get('grusby-q')??'1')||0,0,2),q=Q[qi];
 for(let i=0;i<3;i++){const b=$('q'+i);b.setAttribute('aria-pressed',i===qi);b.onclick=()=>{store.set('grusby-q',i);if(i!==qi)location.reload()}}
 /* spelläge: 0 fri lek, 1 försvar, 2 erövring. Sparas till nästa gång */
-let MODE=+(store.get('grusby-m')??1)|0,warMode=MODE>0;const mBtn=()=>{for(const k of[0,1,2])$('m'+k).setAttribute('aria-pressed',MODE===k)},setMode=k=>{MODE=k;warMode=k>0;store.set('grusby-m',k);mBtn()};mBtn();for(const k of[0,1,2])$('m'+k).onclick=()=>setMode(k);
+let MODE=+(store.get('grusby-m')??1)|0,warMode=MODE===1||MODE===2;const mBtn=()=>{for(const k of[0,1,2,3])$('m'+k).setAttribute('aria-pressed',MODE===k)},setMode=k=>{MODE=k;warMode=k===1||k===2;store.set('grusby-m',k);mBtn()};mBtn();for(const k of[0,1,2,3])$('m'+k).onclick=()=>setMode(k);
 $('reset').onclick=()=>location.reload();
 

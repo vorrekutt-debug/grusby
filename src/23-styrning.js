@@ -2,7 +2,7 @@
 const cv=$('c');let locked=false;
 /* zT: siktet låst med E, zH: höger musknapp hålls inne */
 let zT=false,zH=false;const setZ=()=>{zoom=zT||zH},noZ=()=>{zT=zH=false;setZ()};
-function start(){initAudio();fasStart();if(MODE===2&&!camp.on)campStart();$('menu').hidden=true;$('hud').hidden=false;play=P.started=true;try{const r=cv.requestPointerLock();r?.catch?.(()=>{})}catch{}document.activeElement?.blur?.();window.focus()}
+function start(){initAudio();fasStart();if(MODE===2&&!camp.on)campStart();if(MODE===3&&!PV.on)pvBorja();if(MODE!==3&&PV.on)pvLamna();$('menu').hidden=true;$('hud').hidden=false;play=P.started=true;try{const r=cv.requestPointerLock();r?.catch?.(()=>{})}catch{}document.activeElement?.blur?.();window.focus()}
 function pause(){play=false;firing=false;noZ();for(const k in keys)keys[k]=false;$('menu').hidden=false;$('hud').hidden=true;$('m0').parentNode.hidden=true;$('play').textContent='Fortsätt';$('reset').hidden=false}
 $('play').onclick=start;
 document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&play)pause();locked=l});
@@ -14,5 +14,5 @@ addEventListener('mousedown',e=>{if(!play||e.target.closest?.('button'))return;i
 addEventListener('mouseup',e=>{if(e.button===0){if(seenF||W[P.cur].t==='nade')releaseFire();else relQ=true}if(e.button===2){zH=false;KIK.las=false;setZ()}});addEventListener('contextmenu',e=>e.preventDefault());
 /* C: huk, håll kvar för att lägga dig */
 let cT=0,cT0=false;const stepC=()=>{if(cT&&!keys.KeyC)cT=0;if(cT&&now-cT>.32){cT=0;if(!P.prone)stallning(2)}};
-let relQ=false;let whT=0;addEventListener('wheel',e=>{if(!play||performance.now()-whT<110)return;whT=performance.now();if(kartaPa){KR=e.deltaY>0?KRS:GH;return}if(byggPa){byggV=(byggV+(e.deltaY>0?1:BYGG.length-1))%BYGG.length;byggH();return}select((P.cur+(e.deltaY>0?1:6))%7)},{passive:true});
+let relQ=false;let whT=0;addEventListener('wheel',e=>{if(!play||performance.now()-whT<110)return;whT=performance.now();if(kartaPa){KR=e.deltaY>0?KRS:GH;return}if(byggPa){byggV=(byggV+(e.deltaY>0?1:BYGG.length-1))%BYGG.length;byggH();return}select((P.cur+(e.deltaY>0?1:W.length-1))%W.length)},{passive:true});
 
