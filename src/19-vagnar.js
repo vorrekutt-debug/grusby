@@ -1,9 +1,9 @@
 /* ───────────── Köra bil inifrån ─────────────
    Alla bilar går att köra. Kupén (instrumentbräda, ratt, händer, backspegel) läggs i bilens egen modell när spelaren sätter sig.
    Bilens lokala axlar: +z framåt, +x förarens vänstra sida. */
-const BNAMN={sedan:'sedanen',hatch:'småbilen',pickup:'pickupen',van:'skåpbilen',galt:'Terrängbil 16 Galten',tek:'den beväpnade pickupen',amb:'ambulansen'};
+const BNAMN={kombi:'kombin',polis:'polisbilen',taxi:'taxin',sedan:'sedanen',hatch:'småbilen',pickup:'pickupen',van:'skåpbilen',galt:'Terrängbil 16 Galten',tek:'den beväpnade pickupen',amb:'ambulansen'};
 /* öga, ratt, instrumentbräda [y, z], takhöjd, toppfart m/s, dragkraft */
-const KUP={sedan:{e:[.36,1.15,-.1],r:[.36,.87,.5],d:[.9,.86],tak:1.4,v:44,F:5200},hatch:{e:[.35,1.2,-.05],r:[.35,.9,.52],d:[.92,.86],tak:1.46,v:38,F:4700},pickup:{e:[.38,1.43,.02],r:[.38,1.1,.56],d:[1.12,.88],tak:1.7,v:40,F:5200},van:{e:[.42,1.62,.62],r:[.42,1.22,1.14],d:[1.17,1.42],tak:1.98,v:36,F:5000},galt:{e:[.5,1.74,.12],r:[.5,1.36,.68],d:[1.38,1.02],tak:2.02,v:33,F:6200}};KUP.tek=KUP.pickup;KUP.amb=KUP.van;
+const KUP={sedan:{e:[.36,1.15,-.1],r:[.36,.87,.5],d:[.9,.86],tak:1.4,v:44,F:5200},hatch:{e:[.35,1.2,-.05],r:[.35,.9,.52],d:[.92,.86],tak:1.46,v:38,F:4700},pickup:{e:[.38,1.43,.02],r:[.38,1.1,.56],d:[1.12,.88],tak:1.7,v:40,F:5200},van:{e:[.42,1.62,.62],r:[.42,1.22,1.14],d:[1.17,1.42],tak:1.98,v:36,F:5000},galt:{e:[.5,1.74,.12],r:[.5,1.36,.68],d:[1.38,1.02],tak:2.02,v:33,F:6200}};KUP.tek=KUP.pickup;KUP.amb=KUP.van;KUP.kombi=KUP.polis=KUP.taxi={...KUP.sedan,tak:1.46,v:46,F:5600};
 const klarGlas=new THREE.MeshStandardMaterial({color:0xaec4c0,roughness:.03,metalness:.1,transparent:true,opacity:.07,envMapIntensity:1.4,side:THREE.DoubleSide,depthWrite:false});
 const slvM=vc({...TX.m90,roughness:.95,color:new THREE.Color(.84,.94,.72)});
 const instr=(()=>{const c=document.createElement('canvas');c.width=512;c.height=192;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return{c,x:c.getContext('2d'),t,m:new THREE.MeshBasicMaterial({map:t})}})();
