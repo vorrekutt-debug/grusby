@@ -4,9 +4,11 @@
    Rutnätet har 8 m mellan noderna och möter kärnans kant i höjd 0. Alla raka stränder ligger på nodlinjer (x, z = 4 mod 8). */
 const UH=2044,UC=8,UN=512,UK=1.4;
 const VATT=[[-2044,340,332,708],[332,60,2052,708],[-2044,708,-1004,1556],[900,708,2052,1556],[-2044,1556,2052,1764]],OAR=[[900,190,1700,520],[484,188,700,332]];
+/* holmar med raka granitkajer i Strömmen, alla kanter på nodlinjer */
+const HOLM=[[36,436,236,620,'Gamla stan'],[92,372,196,412,'Helgeandsholmen'],[-140,452,-44,572,'Riddarholmen'],[-228,332,-140,404,'Kungsholmen']];
 const bxS=(x,z,[a,b,c,d])=>Math.max(a-x,x-c,b-z,z-d);
 /* avstånd till vatten, negativt ute i vattnet; ö = mjuk strand */
-function vattS(x,z){let m=1e9;for(const r of VATT)m=Math.min(m,bxS(x,z,r));let o=1e9;for(const r of OAR)o=Math.min(o,bxS(x,z,r)+(fbm(x/900+3,z/900+3,9,3,610)-.45)*46);return{d:Math.max(m,-o),o:-o}}
+function vattS(x,z){let m=1e9;for(const r of VATT)m=Math.min(m,bxS(x,z,r));let o=1e9;for(const r of OAR)o=Math.min(o,bxS(x,z,r)+(fbm(x/900+3,z/900+3,9,3,610)-.45)*46);for(const r of HOLM)o=Math.min(o,bxS(x,z,r));return{d:Math.max(m,-o),o:-o}}
 /* stadsdelar: gatulinjer i nord-syd (xs) och öst-väst (zs). Kvarteren blir rutorna mellan dem */
 const STAD=[
  {namn:'Vasastan',xs:[-900,-770,-640,-520,-400,-290,-190,-95,0],zs:[-1900,-1790,-1680,-1570,-1470,-1370,-1270,-1180,-1090,-1000,-910,-820,-720,-620,-520,-420,-330],v:[5,6]},
@@ -33,6 +35,7 @@ const karn=(x,z)=>Math.max(Math.abs(x),Math.abs(z))-GH;
 const iStad=(x,z)=>{let m=1e9;for(const s of STAD)m=Math.min(m,Math.max(s.xs[0]-x,x-s.xs[s.xs.length-1],s.zs[0]-z,z-s.zs[s.zs.length-1]));return m};
 function uteTer(x,z){const c=karn(x,z);if(c<0)return-50;const{d,o}=vattS(x,z);const oe=o>-60&&d<60&&OAR.some(r=>bxS(x,z,r)<60);
  if(d<-1){return oe?lerp(UK,BED-3,sstep(0,-24,d)):lerp(UK,BED-3,sstep(-1,-7,d))}
+ if(HOLM.some(r=>bxS(x,z,r)<=0))return UK;
  let L=UK+sstep(10,150,d)*(1.5+7*fbm(x/2400+2,z/2400+2,5,2,601));const st=iStad(x,z);
  /* Södermalm: platå på drygt tjugo meter med branta bergväggar mot vattnet */
  if(z>708&&z<1556&&x>-1004&&x<900){const kant=Math.min(z-722,1548-z,(x+990)*.8,(888-x)*.8),pl=21+2.5*Math.sin(x*.006)+2*Math.sin(z*.009);let k=sstep(4,z<1100?34:90,kant);const ramp=Math.abs(x);if(z<900){const r=lerp(8.2,pl,sstep(712,890,z));L=lerp(lerp(UK,pl,k),r,sstep(24,12,ramp));for(const t of TRAPP)L=lerp(lerp(UK,pl,clamp((z-720)/52,0,1)),L,sstep(4,16,Math.abs(x-t)))}else L=lerp(UK,pl,k);if(z<900)for(const t of TRAPP)L=lerp(lerp(UK,pl,clamp((z-720)/52,0,1)),L,sstep(4,16,Math.abs(x-t)));if(z>1380&&ramp<24)L=lerp(L,lerp(pl,8.2,sstep(1400,1552,z)),sstep(24,12,ramp));return L}
@@ -48,5 +51,8 @@ const RT=1024,rdT=(()=>{const a=new Float32Array(RT*RT*4),hf=v=>v,ce=i=>-2048+(i
 /* närmaste gata: [avstånd till kant (negativt på körbanan), gata, riktning] */
 function gataVid(x,z){let b=1e9,g=null,n=0;for(const r of GNS)if(z>=r.a-r.h&&z<=r.b+r.h){const d=Math.abs(x-r.p)-r.h;if(d<b){b=d;g=r;n=1}}for(const r of GEO)if(x>=r.a-r.h&&x<=r.b+r.h){const d=Math.abs(z-r.p)-r.h;if(d<b){b=d;g=r;n=0}}return[b,g,n]}
 let uteYta;
-const UTSEK=[['Djurgården',900,190,1700,520],['Skeppsholmen',484,188,700,332],['Riddarfjärden',-2044,340,332,708],['Saltsjön',332,60,2052,708],['Södermalm',-1004,708,900,1556],['Årstaviken',-2044,1556,2052,1764],['Årsta',-2044,1764,2052,2052],['Tegelbacken',-330,300,332,340],['Kungsholmen',-1510,-335,-300,340],['Norrmalm',-900,-700,330,-300],['Norrmalm',300,-335,330,0],['Vasastan',-910,-1910,330,-700],['Östermalm',330,-1910,970,60],['Gärdet',970,-1910,2052,60],['Karlberg',-1510,-1910,-900,-330],['Hagastaden',-900,-2052,330,-1900]];
+const UTSEK=[...HOLM.map(h=>[h[4],h[0],h[1],h[2],h[3]]),['Djurgården',900,190,1700,520],['Skeppsholmen',484,188,700,332],['Riddarfjärden',-2044,340,332,708],['Saltsjön',332,60,2052,708],['Södermalm',-1004,708,900,1556],['Årstaviken',-2044,1556,2052,1764],['Årsta',-2044,1764,2052,2052],['Tegelbacken',-330,300,332,340],['Kungsholmen',-1510,-335,-300,340],['Norrmalm',-900,-700,330,-300],['Norrmalm',300,-335,330,0],['Vasastan',-910,-1910,330,-700],['Östermalm',330,-1910,970,60],['Gärdet',970,-1910,2052,60],['Karlberg',-1510,-1910,-900,-330],['Hagastaden',-900,-2052,330,-1900]];
 const uteSek=(x,z)=>UTSEK.find(s=>x>=s[1]&&z>=s[2]&&x<s[3]&&z<s[4])?.[0]||(x<0?'Solna':'Lidingö');
+
+/* Centralstationens plats i kärnans södra kant */
+FOOT.push([-76,293,43,11]);

@@ -57,7 +57,7 @@ function blastBat(p,r,pow){for(const b of[...battar]){const L=Math.max(0,b.pos.d
 /* ── Förtöjning längs kajerna ── */
 {const lagg=(ty,x,z,h)=>new Bat(ty,x,z,h);let i=0;const T0={cb90:5.9,rib:5.4,snipa:5.2,farja:7.1};
  /* [sort, x, z, riktning mot vattnet x, z] */
- for(const[ty,x,z,ux,uz]of[['cb90',-40,340,0,1],['rib',-62,340,0,1],['cb90',-120,340,0,1],['snipa',-240,340,0,1],['snipa',-262,340,0,1],['farja',-420,340,0,1],['rib',60,340,0,1],['farja',120,340,0,1],['cb90',332,210,1,0],['rib',332,180,1,0],['farja',420,60,0,1],['snipa',470,60,0,1],['snipa',488,60,0,1],['rib',520,60,0,1],['farja',620,60,0,1],['snipa',-200,708,0,-1],['rib',40,708,0,-1],['cb90',90,708,0,-1],['farja',240,708,0,-1],['snipa',-600,708,0,-1],['snipa',-300,1556,0,1],['snipa',200,1556,0,1]]){const o=T0[ty]+.4;lagg(ty,x+ux*o,z+uz*o,ux?0:T*(i++%2?1:-1))}
+ for(const[ty,x,z,ux,uz]of[['cb90',-40,340,0,1],['rib',-62,340,0,1],['cb90',-83,340,0,1],['snipa',-240,340,0,1],['snipa',-262,340,0,1],['farja',-420,340,0,1],['rib',60,340,0,1],['farja',120,340,0,1],['cb90',332,210,1,0],['rib',332,180,1,0],['farja',420,60,0,1],['snipa',470,60,0,1],['snipa',488,60,0,1],['rib',520,60,0,1],['farja',620,60,0,1],['snipa',-200,708,0,-1],['rib',40,708,0,-1],['cb90',90,708,0,-1],['farja',240,708,0,-1],['snipa',-600,708,0,-1],['snipa',-300,1556,0,1],['snipa',200,1556,0,1]]){const o=T0[ty]+.4;lagg(ty,x+ux*o,z+uz*o,ux?0:T*(i++%2?1:-1))}
  /* i strömmen genom kärnan */
  for(const[ty,x]of[['cb90',-100],['rib',22],['snipa',95]])lagg(ty,x,chanZ(x),T)}
 /* ── Flytande bråte: plankor, lådor och dunkar kring spelaren ── */

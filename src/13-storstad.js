@@ -15,7 +15,7 @@ function ralsVid(s,o,ut){s=clamp(s,0,RALS.L-.01);let a=0,b=RALS.s.length-1;while
  c.strokeStyle='#0f0';for(const k of KV)if(k.typ==='park'){c.lineWidth=1.6;c.beginPath();const xm=(k.x0+k.x1)/2,zm=(k.z0+k.z1)/2;c.moveTo(mk(k.x0),mk(k.z0));c.quadraticCurveTo(mk(xm+9),mk(zm),mk(k.x1),mk(k.z1));c.moveTo(mk(k.x1),mk(k.z0));c.quadraticCurveTo(mk(xm),mk(zm+9),mk(k.x0),mk(k.z1));c.stroke()}
  /* stigar på Gärdet, Djurgården och i Solna */
  c.lineWidth=1.8;for(const L of[[[966,-1000],[1150,-900],[1400,-760],[1700,-600],[2040,-520]],[[1400,-300],[1430,-100],[1300,20],[966,30]],[[1700,-600],[1640,-250],[1500,30]],[[960,215],[1100,260],[1300,350],[1650,400]],[[-1506,-900],[-1700,-700],[-1900,-300],[-2040,-60]],[[-1506,30],[-1800,120],[-2040,260]],[[484,260],[590,255],[680,270]],[[0,1764],[40,1850],[0,1950],[-60,2040]],[[0,1790],[400,1860],[900,1800],[1900,1880]],[[0,1790],[-600,1850],[-1300,1810],[-2000,1900]]]){c.beginPath();c.moveTo(mk(L[0][0]),mk(L[0][1]));for(let i=1;i<L.length;i++)c.lineTo(mk(L[i][0]),mk(L[i][1]));c.stroke()}
- c.strokeStyle='#00f';c.lineWidth=5.2;c.beginPath();RALS.P.forEach((p,i)=>i?c.lineTo(mk(p[0]),mk(p[1])):c.moveTo(mk(p[0]),mk(p[1])));c.stroke();c.fillStyle='#f00';c.fillRect(mk(-300),mk(300),300,20);c.fillRect(mk(-2044),mk(318),1190,11);c.globalCompositeOperation='source-over'}
+ c.strokeStyle='#00f';c.lineWidth=5.2;c.beginPath();RALS.P.forEach((p,i)=>i?c.lineTo(mk(p[0]),mk(p[1])):c.moveTo(mk(p[0]),mk(p[1])));c.stroke();c.fillStyle='#f00';c.fillRect(mk(-300),mk(300),300,20);c.fillRect(mk(-2044),mk(318),1190,11);for(const h of HOLM)c.fillRect(mk(h[0]),mk(h[1]),(h[2]-h[0])/2,(h[3]-h[1])/2);c.globalCompositeOperation='source-over'}
 const maskD=maskX.getImageData(0,0,MKN,MKN).data,maskVid=(x,z)=>(clamp(mk(z)|0,0,MKN-1)*MKN+clamp(mk(x)|0,0,MKN-1))*4;
 const arGras=(x,z)=>{const i=maskVid(x,z);return maskD[i]<60&&maskD[i+1]<60&&maskD[i+2]<60};
 uteYta=(x,z)=>{if(uteHojd(x,z)<WATER)return'vat';if(gataVid(x,z)[0]<4.1)return'asf';const i=maskVid(x,z);return maskD[i+2]>90||maskD[i+1]>90?'gru':maskD[i]>90?'asf':'gra'};
@@ -117,6 +117,7 @@ uTakM.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.vertexShader=s.vertexSh
 /* mansardtak i enhetsmått: nock längs x */
 const takUG=(()=>{const s=new THREE.Shape([[-.5,0],[-.4,.72],[-.12,1],[.12,1],[.4,.72],[.5,0]].map(p=>new THREE.Vector2(...p)));return new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}).translate(0,0,-.5).rotateY(T)})();
 const husKr=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
+const DEKOR=[];/* lösa takdetaljer som följer med när ett hus rasar: [instanser, [x, y, z]] */
 const HUSU=[];/* {x,z,w,d,y,b,h,ax,n:[nx,nz],c,s,st,rh,rc} */
 {const PUTS=[0xd9b46a,0xcf9c58,0xe0c48c,0xd8a27c,0xc98a68,0xd9cdb2,0xbcb79f,0xc4b08a,0xa9b29a,0xd6bf9e,0xb9785a,0xe2d6bd],TAK=[0x26292b,0x1f2224,0x5b2f25,0x45675a,0x33373a,0x6a3528],rh0=mulb(4711);
  function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -131,17 +132,24 @@ const HUSU=[];/* {x,z,w,d,y,b,h,ax,n:[nx,nz],c,s,st,rh,rc} */
   else if(k.typ==='wenner'){const x=(x0+x1)/2,z=(z0+z1)/2,g=groundH(x,z);HUSU.push({x,z,w:24,d:15,y:g-1,b:1,h:84,ax:0,n:[0,1],c:0x8d7a5c,s:.3,st:2,rh:0})}}
  /* tre strejktorn: Skatteskrapan på Söder, DN-skrapan vid Fridhemsplan, sjukhusets hus vid Norrtull */
  for(const[x,z,w,d,h,c]of[[52,1340,40,16,86,0x9aa3a6],[-1160,-90,46,15,84,0xb0a48c],[-200,-1985,90,24,38,0xc3cbcc],[-420,-1975,70,30,30,0xb7c4c2],[1180,-1500,40,16,34,0xc3b08c],[1280,-1500,40,16,34,0xc3b08c],[1180,-1430,40,16,34,0xb9a284],[1280,-1430,40,16,34,0xb9a284]]){for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-x)<(o.w+w)/2+1&&Math.abs(o.z-z)<(o.d+d)/2+1)HUSU.splice(i,1)}const g=groundH(x,z);HUSU.push({x,z,w,d,y:g-2,b:2,h:h+2,ax:0,n:[0,1],c,s:rh0(),st:2,rh:0})}
- const ch=new Map();for(const o of HUSU){const k=Math.floor((o.x+2048)/256)+','+Math.floor((o.z+2048)/256);(ch.get(k)||ch.set(k,[]).get(k)).push(o);ufA(o.x,o.y+o.h/2+(o.rh?o.rh*.36:0),o.z,o.w/2,o.h/2+(o.rh?o.rh*.36:0),o.d/2,0,0,o.st===1?'brick':'plaster')}
+ /* Gamla stan: trånga kvarter med smala gränder söder om Slottet, och Riddarholmens palats */
+ {const G=[0xd98c3a,0xc8742f,0xe0b054,0xb85c38,0xcf9c58,0xd8a27c,0xb9785a],n0=HUSU.length,gs={v:[3,4]};for(let b=0;b<7;b++){const x0=44+b*27.1,x1=x0+23.6;for(const[z0,z1,nz]of[[534,546,-1],[546,558,1],[561.4,573.4,-1],[573.4,585.4,1],[588.8,600.4,-1],[600.4,612,1]]){if(b<2&&z0<550||b===3&&z0>560&&z0<580)continue;const m=(x0+x1)/2+R0(-2,2);hus(x0,z0,m,z1,0,0,nz,0,gs.v);hus(m,z0,x1,z1,0,0,nz,0,gs.v)}}
+  for(let i=n0;i<HUSU.length;i++)HUSU[i].c=G[rh0()*7|0];
+  hus(54,518,86,531,0,0,1,0,[1,1]);hus(-137,458,-122,498,1,1,0,0,[2,3]);hus(-137,506,-122,546,1,1,0,0,[2,3]);hus(-64,466,-49,510,1,-1,0,0,[2,3]);hus(-116,554,-66,568,0,0,-1,0,[3,3])}
+ /* Nybroplan: plats för Dramaten */
+ for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-384)<(o.w+52)/2&&Math.abs(o.z-8)<(o.d+28)/2)HUSU.splice(i,1)}
+ const ch=new Map();for(const o of HUSU){const k=Math.floor((o.x+2048)/256)+','+Math.floor((o.z+2048)/256);(ch.get(k)||ch.set(k,[]).get(k)).push(o);ufA(o.x,o.y+o.h/2+(o.rh?o.rh*.36:0),o.z,o.w/2,o.h/2+(o.rh?o.rh*.36:0),o.d/2,0,0,o.st===1?'brick':'plaster');o.uf=UF.length-1}
  const kupG=mergeGeometries([part(new THREE.BoxGeometry(1.3,1.7,1.9),0xffffff,0,.85,0),part(new THREE.BoxGeometry(.95,1.25,.04),0x0c1013,0,.9,.96),part(new THREE.BoxGeometry(.06,1.25,.05),0xd8d2c4,0,.9,.98),part(new THREE.CylinderGeometry(.8,.8,2.1,3,1).rotateX(T).rotateZ(Math.PI),0x3a3e40,0,1.85,0)]),skoG=mergeGeometries([part(new THREE.BoxGeometry(1.5,2.2,.7),0x9a5a42,0,1.1,0),part(new THREE.BoxGeometry(1.65,.14,.85),0x55504a,0,2.2,0),...[-.45,0,.45].map(x=>part(new THREE.CylinderGeometry(.13,.15,.5,8),0x8a4634,x,2.5,0))]);
  for(const[k,L]of ch){const cx=(+k.split(',')[0]+.5)*256-2048,cz=(+k.split(',')[1]+.5)*256-2048,g=husKr.clone(),hi=new Float32Array(L.length*3),im=new THREE.InstancedMesh(g,fasM,L.length),tk=new THREE.InstancedMesh(takUG,uTakM,L.length),ku=[],sk=[];
-  L.forEach((o,i)=>{im.setMatrixAt(i,tM.compose(V(o.x,o.y,o.z),tQ.identity(),V(o.w,o.h,o.d)));im.setColorAt(i,tC.set(o.c));hi.set([o.s,o.b,o.st],i*3);const T0=o.y+o.h;
+  L.forEach((o,i)=>{o.im=im;o.tk=tk;o.i=i;im.setMatrixAt(i,tM.compose(V(o.x,o.y,o.z),tQ.identity(),V(o.w,o.h,o.d)));im.setColorAt(i,tC.set(o.c));hi.set([o.s,o.b,o.st],i*3);const T0=o.y+o.h;
    if(o.rh)tk.setMatrixAt(i,tM.compose(V(o.x,T0,o.z),tQ.setFromAxisAngle(YAW,o.ax?T:0),V((o.ax?o.d:o.w)+.02,o.rh,(o.ax?o.w:o.d)+.5)));else tk.setMatrixAt(i,tM.compose(V(o.x,T0,o.z),tQ.identity(),V(o.w,.5,o.d)));tk.setColorAt(i,tC.set(o.rc??0x2c2f31));
    if(o.rh){const l=o.ax?o.d:o.w,n=Math.max(1,Math.round(l/5.8));for(const e of[-1,1])for(let j=0;j<n;j++){const u=(j+.5)/n*l-l/2;ku.push(o.ax?[o.x+e*(o.w/2-.75),T0+.35,o.z+u,e*T,o.rc]:[o.x+u,T0+.35,o.z+e*(o.d/2-.75),e>0?0:Math.PI,o.rc])}for(let j=0;j<1+(o.s*2|0);j++){const u=(o.s*7%1-.5)*l*.8*(j?-1:1);sk.push(o.ax?[o.x+1.6,T0+o.rh-.9,o.z+u,T]:[o.x+u,T0+o.rh-.9,o.z+1.6,0])}}});
   g.setAttribute('hi',new THREE.InstancedBufferAttribute(hi,3));for(const m of[im,tk]){m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);UTR.push({m,x:cx,z:cz,r:1450})}
-  for(const[l,G,r]of[[ku,kupG,420],[sk,skoG,620]]){if(!l.length)continue;const m=new THREE.InstancedMesh(G,M.matte,l.length);l.forEach(([x,y,z,w,c],i)=>{m.setMatrixAt(i,tM.compose(V(x,y,z),tQ.setFromAxisAngle(YAW,w),V(1,1,1)));if(c!==undefined)m.setColorAt(i,tC.set(c).multiplyScalar(1.6))});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);UTR.push({m,x:cx,z:cz,r})}}}
+  for(const[l,G,r]of[[ku,kupG,420],[sk,skoG,620]]){if(!l.length)continue;const m=new THREE.InstancedMesh(G,M.matte,l.length);l.forEach(([x,y,z,w,c],i)=>{m.setMatrixAt(i,tM.compose(V(x,y,z),tQ.setFromAxisAngle(YAW,w),V(1,1,1)));if(c!==undefined)m.setColorAt(i,tC.set(c).multiplyScalar(1.6))});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);DEKOR.push([m,l]);UTR.push({m,x:cx,z:cz,r})}}}
 
 /* ── Landmärken ── */
-const LANDM=[];{const lm=(x,z,L,r=2200,cols=[])=>{const y=groundH(x,z),m=mesh(L,M.matte);m.position.set(x,y-.3,z);scene.add(m);LANDM.push([x,z]);UTR.push({m,x,z,r});for(const c of cols)ufA(x+c[0],y+c[1],z+c[2],c[3],c[4],c[5])};
+const LANDM=[],LMK=[];/* LMK: landmärken som kan rasa. {m: meshar, u: kolliderare, x, z, y, h, hp} */
+function nyttLM(m,u0,o={}){const u=[];for(let i=u0;i<UF.length;i++)u.push(i);let a=1e9,b=-1e9,c=1e9,d=-1e9,e=-1e9,f=1e9;for(const i of u){const q0=UF[i];a=Math.min(a,q0[0]-q0[3]);b=Math.max(b,q0[0]+q0[3]);c=Math.min(c,q0[2]-q0[5]);d=Math.max(d,q0[2]+q0[5]);e=Math.max(e,q0[1]+q0[4]);f=Math.min(f,q0[1]-q0[4])}const L={m:Array.isArray(m)?m:[m],u,x:(a+b)/2,z:(c+d)/2,w:b-a,d:d-c,y:f,h:e-f,hp:900+Math.min(1600,(b-a)*(d-c)*(e-f)*.02),c:[.55,.48,.42],...o};LMK.push(L);return L}{const lm=(x,z,L,r=2200,cols=[])=>{const y=groundH(x,z),m=mesh(L,M.matte);m.position.set(x,y-.3,z);scene.add(m);LANDM.push([x,z]);UTR.push({m,x,z,r});const u0=UF.length;for(const c of cols)ufA(x+c[0],y+c[1],z+c[2],c[3],c[4],c[5]);if(cols.length)nyttLM(m,u0)};
  const rensa=(x,z,r)=>{};
  /* Kaknästornet på Gärdet */
  lm(1700,-640,[part(box(15,128,15),0x9a958a,0,64,0),...[0,1,2,3].flatMap(i=>[-1,1].map(s=>part(box(i%2?15.6:1.1,128,i%2?1.1:15.6),0x7d796f,i%2?0:s*(i>1?4:7.3),64,i%2?s*(i>1?4:7.3):0))),part(box(24,4,24),0x6d6a63,0,130,0,0,.785),part(box(21,3.4,21),0x14191c,0,133.6,0,0,.785),part(box(24,4,24),0x8a867b,0,137,0,0,.785),part(cyl(1.6,14,12),0xb9b9b4,0,146,0),part(cyl(.5,18,8),0xb03a2a,0,160,0)],2600,[[0,60,0,7.8,60,7.8]]);
@@ -167,6 +175,10 @@ const LANDM=[];{const lm=(x,z,L,r=2200,cols=[])=>{const y=groundH(x,z),m=mesh(L,
 /* ── Broar ── {ax: 0 längs z, 1 längs x; p: läge; a, b: från, till; hw: halv bredd; f: höjd} */
 const deckM=new THREE.MeshStandardMaterial({...TX.asphalt,vertexColors:true}),betM=new THREE.MeshStandardMaterial({...TX.concrete,vertexColors:true});
 const BROAR=[
+ {namn:'Norrbro',ax:0,p:184,a:336,b:376,hw:6,f:z=>UK+.12+1*Math.sin(clamp((z-336)/40,0,1)*Math.PI)},
+ {namn:'Norrbro',ax:0,p:184,a:408,b:440,hw:6,f:z=>UK+.12+.8*Math.sin(clamp((z-408)/32,0,1)*Math.PI)},
+ {namn:'Riddarholmsbron',ax:0,p:-110,a:337,b:456,hw:4.5,f:z=>UK+.12+1.6*Math.sin(clamp((z-337)/119,0,1)*Math.PI)},
+ {namn:'Slussbron',ax:0,p:70,a:616,b:712,hw:6,f:z=>UK+.12+1.6*Math.sin(clamp((z-616)/96,0,1)*Math.PI)},
  {namn:'Centralbron',ax:0,p:0,a:322,b:716,hw:9,f:z=>lerp(UK,8.3,sstep(330,560,z))},
  {namn:'Järnvägsbron',ax:0,p:-22,a:346,b:718,hw:5,f:()=>RY-.34,rals:1},
  {namn:'Västerbron',ax:0,p:-900,a:320,b:778,hw:9,f:z=>z<640?lerp(UK,24,sstep(300,640,z)):lerp(24,groundH(-900,779),sstep(640,790,z)),bage:[[352,500],[510,700]]},
@@ -188,7 +200,7 @@ const BROAR=[
 /* ── Kajer: granitmur längs alla raka stränder ── */
 /* kajkanter: [x, z, riktning mot vattnet] */const KAJS=[];
 {const L=[],tex=[],kaj=(x0,z0,x1,z1,ut)=>{/* ut: riktning mot vattnet */const len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(len/48)),lz=x0===x1;for(let i=0;i<n;i++){const a=(i+.5)/n,x=lerp(x0,x1,a)+ut[0]*1.75,z=lerp(z0,z1,a)+ut[1]*1.75,l=len/n,g=puv(new THREE.BoxGeometry(lz?3.7:l,7,lz?l:3.7),.25);g.translate(x,UK+.06-3.5,z);L.push(g);ufA(x,UK+.06-3.5,z,lz?1.85:l/2,3.5,lz?l/2:1.85);/* stege ner i vattnet, så att den som fallit i kommer upp */{const X=x+ut[0]*2.2,Z=z+ut[1]*2.2;KAJS.push([x+ut[0]*1.85,z+ut[1]*1.85,...ut]);for(const s of[-.24,.24])tex.push(part(cyl(.025,4.6,8),0xb8902a,x+ut[0]*2+(lz?0:s),UK-2,z+ut[1]*2+(lz?s:0)));for(let q=0;q<13;q++)tex.push(part(box(lz?.03:.48,.03,lz?.48:.03),0xb8902a,x+ut[0]*2,UK-4.1+q*.33,z+ut[1]*2));LAD.push({p:V(X+ut[0]*.16,0,Z+ut[1]*.16),n:V(ut[0],0,ut[1]),y0:-3.6,y1:UK+.1,ht:9,pcs:[{alive:true}]})}for(let j=0;j<3;j++){const t=(j+.5)/3-.5;tex.push(part(cyl(.16,.55,10,.2),0x1c1d1e,x+(lz?ut[0]*1.2:t*l),UK+.3,z+(lz?t*l:ut[1]*1.2)))}}};
- kaj(-2044,340,332,340,[0,1]);kaj(332,60,332,340,[1,0]);kaj(332,60,2044,60,[0,1]);kaj(-1004,708,900,708,[0,-1]);kaj(-1004,708,-1004,1556,[-1,0]);kaj(900,708,900,1556,[1,0]);kaj(-1004,1556,900,1556,[0,1]);kaj(-2044,1764,2044,1764,[0,-1]);
+ kaj(-2044,340,-228,340,[0,1]);kaj(-140,340,332,340,[0,1]);for(const[a,b,c,d,n]of HOLM){const f=n==='Kungsholmen';if(!f)kaj(a,b,c,b,[0,-1]);kaj(a,d,c,d,[0,1]);kaj(a,f?340:b,a,d,[-1,0]);kaj(c,f?340:b,c,d,[1,0])}kaj(332,60,332,340,[1,0]);kaj(332,60,2044,60,[0,1]);kaj(-1004,708,900,708,[0,-1]);kaj(-1004,708,-1004,1556,[-1,0]);kaj(900,708,900,1556,[1,0]);kaj(-1004,1556,900,1556,[0,1]);kaj(-2044,1764,2044,1764,[0,-1]);
  const m=mesh(L,new THREE.MeshStandardMaterial({...TX.granit}));scene.add(m);const p=mesh(tex,M.metal);p.castShadow=false;scene.add(p);UTR.push({m:p,x:0,z:700,r:9999})}
 
 /* ── Räls, slipers, kontaktledning och stängsel ── */

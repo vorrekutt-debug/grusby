@@ -23,7 +23,7 @@ const iSkydd=p=>iStn(p)||iKall(p)||TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);retu
 /* Sektorer [namn, x0, z0, x1, z1] och de tre nyckelpunkterna */
 const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Södra fronten',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10],['Bromma',-300,-300,-214,300],['Essingen',-214,-300,-60,-192],['Solna',-60,-300,120,-192],['Traneberg',-214,-60,-130,60]];
 const sektor=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>GH?uteSek(p.x,p.z):SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';
-const PUNKT=[{id:'A',namn:'Slussen',x:0,z:50,r:13},{id:'B',namn:'Stadshuset',x:-59,z:48,r:13},{id:'C',namn:'Ledningscentralen',x:-18,z:-12,r:14}];
+const PUNKT=[{id:'A',namn:'Slussen',x:0,z:50,r:13},{id:'B',namn:'Rådhuset',x:-59,z:48,r:13},{id:'C',namn:'Ledningscentralen',x:-18,z:-12,r:14}];
 /* granithällar [x, z, radie, höjd] */
 const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-150,-250,34,16],[150,-250,38,22],[250,-190,36,18],[255,60,34,15],[240,220,40,20],[60,262,34,14],[-110,240,36,17],[-258,150,32,13],[250,-60,30,12],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
 /* stadsdelar utanför kärnan [x0, z0, x1, z1, kullersten]: marken jämnas till gatunivå */

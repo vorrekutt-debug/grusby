@@ -48,6 +48,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 #cool{position:absolute;inset:auto 0 0 0;height:100%;background:rgba(255,205,0,.2);transform-origin:left;transform:scaleX(0)}
 #hp{position:absolute;left:24px;bottom:26px;width:min(170px,20vw);font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
 #hp{white-space:nowrap}#hp div{height:8px;background:#0008;border-radius:2px;margin-top:3px}#hp i{display:block;height:100%;background:#fff;border-radius:2px;transition:width .2s}
+#plos{position:absolute;left:50%;top:calc(50% + min(30vh,30vw));transform:translateX(-50%);display:flex;gap:10px;align-items:center;font:600 15px/1 ui-monospace,monospace;color:#ffb35a;text-shadow:0 0 3px #000}#plos[hidden]{display:none}#plos i{width:96px;height:5px;background:linear-gradient(90deg,currentColor var(--k),#0007 var(--k))}#plos.ok{color:#8dff7a}
 #note{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-weight:600;font-size:18px;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .3s;text-align:center}
 #phys{position:absolute;left:20px;top:470px;background:var(--panel);border-radius:6px;padding:10px 14px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:pre;tab-size:130px}
 #piplabel{position:absolute;right:24px;top:72px;font-size:14px;font-weight:600;width:min(320px,30vw);padding:5px 10px;text-shadow:0 1px 3px #000}
@@ -105,7 +106,7 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
 <canvas id="c"></canvas>
 <div id="menu">
   <div class="sign"><svg viewBox="0 0 190 52" fill="#fff" aria-hidden="true"><path d="M0 52V34l13-9 13 9v18h5V22l6-22 6 22v9h27v21h6V26h30v26h6V36l16-11 16 11v16h6V30h34v22z"/></svg><h1>Stockholm</h1></div>
-  <p><b>Försvar:</b> invasionen har nått Stockholm. Håll Slussen, Stadshuset och Ledningscentralen mot landstigning, pansar och drönare. <b>Erövring:</b> fienden håller staden, ta tillbaka den område för område och jämna vattentornet med marken.</p>
+  <p><b>Försvar:</b> invasionen har nått Stockholm. Håll Slussen, Rådhuset och Ledningscentralen mot landstigning, pansar och drönare. <b>Erövring:</b> fienden håller staden, ta tillbaka den område för område och jämna vattentornet med marken.</p>
   <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>J</dt><dd>vapenförråd</dd><dt>X</dt><dd>bygg hinder och lägg minor</dd><dt>G</dt><dd>karta och Archer-eld</dd><dt>Enter</dt><dd>starta vågen direkt</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Försvar</button><button id="m2" type="button">Erövring</button><button id="m0" type="button">Fri lek</button></div>
