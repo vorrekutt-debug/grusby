@@ -57,6 +57,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `20-bygge.js` | Sandsäckar, minor med olika utlösning (`BYGG`), kartan |
 | `20-z-forsvar.js` | Gångbar mark vid Slottet och Centralen, Ksp 88, soldater som minerar, radio och eldledarkarta |
 | `20-harry.js` | Harry B. James, rockbaren på Regeringsgatan |
+| `23-z-tangenter.js` | Tangentlistan (Tab) och knapparna som visas i siktena |
 | `23-z-snabb.js` | Färre ritanrop: egna material för instanser, små och skymda delar hoppas över |
 | `24-a-marken.js` | Blå trianglar över egna soldater och fordon |
 | `19-ras.js` | Husen utanför kärnan och landmärkena rasar av explosioner |

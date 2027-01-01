@@ -20,11 +20,12 @@ function setFas(n){const v=FS.n;FS.n=n;FS.t0=now;if(!NET.cli)NET.ev('fas',n);
  else if(n===3)radio('Röd Adam till alla enheter, fientlig helikopterkonvoj passerar nu Bromma inlopp.',5500);
  else if(n===4&&v!==4)radio('Fienden är inne i staden. Alla enheter: försvara kvarter för kvarter.',5500)}
 /* ── Spelarens startplats: lastbilen vid kullen ── */
-const TGB={x:-149,z:-29,yaw:.5},FSP=V(-144.5,0,-25);
+/* lastbilar med förråd: kullen vid Bromma, startplatsen i fri lek och startplatsen i Erövring */
+const TGB={x:-149,z:-29,yaw:.5},TGBS=[TGB,{x:5.3,z:33,yaw:0},{x:5.3,z:172,yaw:0}],FSP=V(-144.5,0,-25);
 const fasSpawn=()=>V(FSP.x,0,FSP.z);
 function fasStart(){if(MODE!==1||P.started)return;P.pos.set(FSP.x,groundH(FSP.x,FSP.z)+1.4,FSP.z);P.yaw=.95;P.pitch=.12;P.ey=undefined;P.vel.set(0,0,0);pBody.setTranslation(P.pos,true)}
 const tgbG=mergeGeometries([rbox(2.35,1.5,1.9,0x4d5a3c,0,1.85,-2.55),part(box(2.1,.75,.05),0x10181c,0,2.15,-3.52),part(box(2.3,.35,6.9),0x23251f,0,.95,.1),rbox(2.4,1.75,4.2,0x3f4a33,0,2.15,1.15),part(box(2.44,.28,4.24),0x4d5a3c,0,1.25,1.15),part(box(.5,.12,.06),0xf2efe2,-.75,1.25,-3.54),part(box(.5,.12,.06),0xf2efe2,.75,1.25,-3.54),...[-1,1].flatMap(s=>[part(box(.05,.7,.95),0x10181c,s*1.17,2.15,-2.7),...[-2.5,1,2.3].map(z=>part(cyl(.56,.36,20),0x141414,s*1.02,.56,z,0,0,T))])]);
-prop({g:mesh(tgbG,M.matte),x:TGB.x,z:TGB.z,y:gy(TGB.x,TGB.z)+.05,yaw:TGB.yaw,fixed:true,mat:'metal',hp:300,rad:2.6,cols:[CD.cuboid(1.2,1.35,3.5).setTranslation(0,1.5,0).setDensity(200)]});
+for(const b of TGBS){prop({g:mesh(tgbG,M.matte),x:b.x,z:b.z,y:gy(b.x,b.z)+.05,yaw:b.yaw,fixed:true,mat:'metal',hp:300,rad:2.6,cols:[CD.cuboid(1.2,1.35,3.5).setTranslation(0,1.5,0).setDensity(200)]});if(b!==TGB)for(let i=gc(b.x-1.6);i<=gc(b.x+1.6);i++)for(let j=gc(b.z-4);j<=gc(b.z+4);j++)gridB[i*GB+j]++}
 /* ── RBS 70 ── */
 const DELN={l88:'lavetten till tunga kulsprutan',k88:'tunga kulsprutan, Ksp 88',lav:'lavetten',sik:'siktet',lank:'radarlänken',rad:'fältradion',rob:'en reservrobot'},DELAR=['lav','sik','lank','rad'],RBS={p:V(-167,0,-57),yaw:1.2,del:{lav:0,sik:0,lank:0,rad:0},rob:0,lager:5,vem:null,rl:0,h:0,t:0};
 const OG=0x4a5138,OG2=0x343a2a,SV=0x17181a;
@@ -41,7 +42,7 @@ for(const[a,b,r]of[[-146.4,-31.6,.4],[-147.6,-33,.9]])prop({g:mesh(ammoG,M.matte
 ammo.push(objs[objs.length-1]);
 function flyttaRbs(x,z){const p=RBS.p;p.set(x,groundH(x,z),z);rbM.lav.position.copy(p);rbM.lank.position.set(x+1.9,groundH(x+1.9,z+1.2),z+1.2);rbM.rad.position.set(x+1.3,groundH(x+1.3,z-1.3),z-1.3);rbTop.position.set(x,p.y+1.28,z)}
 const rbsKlar=()=>RBS.del.lav&&RBS.del.sik,/* lavetten får stå var som helst på kullen. Delarna runt den flyttar med */
- paKulle=p=>Math.hypot(p.x+167,p.z+57)<46&&groundH(p.x,p.z)>9.4,rbsVid=(r=2.6)=>Math.hypot(P.pos.x-RBS.p.x,P.pos.z-RBS.p.z)<r,tgbVid=()=>Math.hypot(P.pos.x-TGB.x,P.pos.z-TGB.z)<6.6;
+ paKulle=p=>Math.hypot(p.x+167,p.z+57)<46&&groundH(p.x,p.z)>9.4,rbsVid=(r=2.6)=>Math.hypot(P.pos.x-RBS.p.x,P.pos.z-RBS.p.z)<r,tgbVid=()=>TGBS.some(b=>Math.hypot(P.pos.x-b.x,P.pos.z-b.z)<(b===TGB?6.6:5.2));
 function rbsVisa(){for(const k of DELAR)rbM[k].visible=!!RBS.del[k];rbM.rob.visible=RBS.rob>0&&!!rbsKlar();const L=RBS.del;if(!NET.cli)NET.ev('rbsS',L.lav,L.sik,L.lank,L.rad,RBS.rob,RBS.lager,RBS.vem===P?1:RBS.vem?.peer||0,RBS.p.x,RBS.p.z)}
 /* delar som ställts ner på marken ligger kvar tills någon tar upp dem */
 const TAPP={},tapM={};for(const k in rbG){const m=tapM[k]=mesh(rbG[k],M.matte);m.visible=false;scene.add(m)}
@@ -50,9 +51,9 @@ function stallNer(){const k=P.bar;if(!k)return;P.bar=null;if(k==='rob'&&TAPP.rob
 const tappVid=()=>Object.keys(TAPP).find(k=>!(K88.on&&k[1]==='8')&&Math.hypot(P.pos.x-TAPP[k][0],P.pos.z-TAPP[k][2])<2.2);
 const nastaDel=()=>DELAR.find(k=>!RBS.del[k]&&!TAPP[k]&&!(P.bar===k))||(RBS.lager>0?'rob':null);
 function rbsMont(k,x,z){if(k==='lav'&&!RBS.del.lav&&Number.isFinite(x)&&paKulle({x,z}))flyttaRbs(x,z);if(k==='rob'){if(RBS.rob>=6)return;RBS.rob++}else{if(RBS.del[k])return;RBS.del[k]=1;if(k==='rad')eldKvar+=2}snd.clank();rbsVisa()}
-function rbsText(){if(MODE!==1||P.tank)return'';if(P.rbs==='k88')return k88Text();if(P.rbs)return'F: lämna luftvärnet';if(P.mont)return'Monterar '+DELN[P.bar]+' …';if(P.bar==='k88')return K88.on||!TAPP.l88?'Ställ ut lavetten först. F: ställ ner':Math.hypot(P.pos.x-TAPP.l88[0],P.pos.z-TAPP.l88[2])<2.8?'F: montera Ksp 88 på lavetten':'Bär Ksp 88 till lavetten. F: ställ ner';if(P.bar==='l88')return'F: ställ ut lavetten här';if(P.bar==='lav')return paKulle(P.pos)?'F: ställ upp lavetten här':'Bär lavetten upp på kullen, valfri plats. F: ställ ner';if(P.bar){if(rbsVid())return P.bar!=='lav'&&!RBS.del.lav?'Lavetten måste stå först':'F: montera '+DELN[P.bar];return'Bär '+DELN[P.bar]+' till lavetten. F: ställ ner'}if(K88.on&&k88Vid())return'F: bemanna Ksp 88';
+function rbsText(){if(P.tank)return'';if(P.rbs==='k88')return k88Text();if(P.rbs)return'F: lämna luftvärnet';if(P.mont)return'Monterar '+DELN[P.bar]+' …';if(P.bar==='k88')return K88.on||!TAPP.l88?'Ställ ut lavetten först. F: ställ ner':Math.hypot(P.pos.x-TAPP.l88[0],P.pos.z-TAPP.l88[2])<2.8?'F: montera Ksp 88 på lavetten':'Bär Ksp 88 till lavetten. F: ställ ner';if(P.bar==='l88')return'F: ställ ut lavetten här';if(P.bar==='lav')return paKulle(P.pos)?'F: ställ upp lavetten här':'Bär lavetten upp på kullen, valfri plats. F: ställ ner';if(P.bar){if(rbsVid())return P.bar!=='lav'&&!RBS.del.lav?'Lavetten måste stå först':'F: montera '+DELN[P.bar];return'Bär '+DELN[P.bar]+' till lavetten. F: ställ ner'}if(K88.on&&k88Vid())return'F: bemanna Ksp 88';
  {const k=tappVid();if(k)return'F: ta upp '+DELN[k]}if(rbsVid(2.2)&&rbsKlar())return RBS.vem?'Någon annan sitter vid luftvärnet':'F: bemanna RBS 70';if(tgbVid())return'F: öppna vapenförrådet';return''}
-function rbsF(){if(MODE!==1||P.tank||P.dead||P.lad||P.man)return false;if(P.rbs){rbsUt();return true}if(P.mont)return true;
+function rbsF(){if(P.tank||P.dead||P.lad||P.man)return false;if(P.rbs){rbsUt();return true}if(P.mont)return true;
  if(P.bar==='k88'&&TAPP.l88&&!K88.on&&Math.hypot(P.pos.x-TAPP.l88[0],P.pos.z-TAPP.l88[2])<2.8){P.bar=null;k88Mont();return true}
  if(P.bar==='lav'&&paKulle(P.pos)&&!RBS.del.lav){const d=aimDir();P.monP=[P.pos.x+d.x*.9,P.pos.z+d.z*.9];if(!paKulle({x:P.monP[0],z:P.monP[1]}))P.monP=[P.pos.x,P.pos.z];P.mont=now+1.8;snd.click(0,700);snd.click(.5,1100);snd.click(1,900);return true}
  if(P.bar&&P.bar[1]!=='8'&&P.bar!=='lav'){if(rbsVid()){if(P.bar!=='lav'&&!RBS.del.lav){note('Ställ upp lavetten först');return true}P.mont=now+(P.bar==='rob'?1:1.8);snd.click(0,700);snd.click(.5,1100);snd.click(1,900);return true}stallNer();snd.thud(P.pos,.5);return true}
@@ -191,7 +192,7 @@ let lmT=0;function fasHud(){if(kmdT&&now>kmdT)visaKmd(false);if(KIK.on&&(P.dead|
  else if(FS.rad)h+='<p>'+FS.rad+'</p>';else if(FS.n===2)h+='<p>Skjut ner robotarna innan de når Bromma och elnätet</p>';else if(FS.n===3)h+='<p>Håll Bromma. Stoppa helikoptrarna i inloppet</p>';else h+='<p>Håll nyckelpunkterna. Z: order till gruppen</p>';sattT(uppE,h)}
 /* ── Takten ── */
 const LAGE=[()=>{const k=PUNKT.filter(k=>k.a>k.d&&!k.tagen)[0];return k&&'Blå Bertil här: hårt tryck mot '+k.namn+', behöver understöd.'},()=>luft.some(l=>l.ty==='mi8')&&'Luftbevakning: transporthelikoptrar i inloppet, kurs norr.',()=>luft.some(l=>l.ty==='ka52')&&'Varning, attackhelikopter över '+(sektor(luft.find(l=>l.ty==='ka52').pos))+'.',()=>vehs.some(v=>v.team&&v.aktiv)&&'Röd Adam: fientligt pansar i '+sektor(vehs.find(v=>v.team&&v.aktiv).pos)+'.',()=>MORKT.size&&'Elnätet är utslaget i '+[...MORKT].join(' och ')+'.'];
-function stepFaser(dt){if(MODE===1){if(play&&!FS.on){FS.on=true;if(!NET.cli)setFas(FS.n)}
+function stepFaser(dt){if(MODE!==1&&P.dead){if(P.bar)stallNer();if(P.rbs)rbsUt()}if(MODE===1){if(play&&!FS.on){FS.on=true;if(!NET.cli)setFas(FS.n)}
   if(FS.siren&&now>FS.siren&&play){snd.hesa?.();FS.siren=++FS.sn<(FS.n===1?5:3)?now+21:0;if(!FS.siren)FS.sn=0}
   if(P.mont&&now>P.mont){P.mont=0;if(P.bar&&(P.bar==='lav'?P.monP:rbsVid(3.4))&&!P.dead){const k=P.bar,m=k==='lav'?P.monP:[];P.bar=null;P.monP=null;if(NET.cli)NET.ev('rbs','m',k,...m);else rbsMont(k,...m);note(k==='rob'?'Robot på plats':DELN[k][0].toUpperCase()+DELN[k].slice(1)+' är på plats')}}
   if(P.dead){if(P.bar)stallNer();P.mont=0;rbsUt()}
