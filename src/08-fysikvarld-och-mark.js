@@ -150,7 +150,7 @@ for(const[x,z,k]of OLD)crater({x,z},k,k*.36);normals(0,GN,0,GN);for(const k in g
 rebuildGround();
 /* Gränsen sköts med keepIn() i stället för väggar: kolliderare längs hela kanten gjorde fysiksteget dubbelt så dyrt */
 const keepIn=(p,ute)=>{if(ute){p.x=clamp(p.x,SPX[0]-60,SPX[1]+60);p.z=clamp(p.z,SPZ[0]-60,SPZ[1]+60);return}const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,498)};
-{const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
+{const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%3===0)u(c)}}
 /* ── Vattnet ──
    Gerstnervågor i fem längder. Samma vågor räknas i skuggaren och i vag(x, z), så att båtar och simmare följer ytan som syns.
    Ytan ritas av ett cirkelrunt nät kring kameran, tätast närmast. Strömmen i kärnan är smal och har lägre vågor än fjärdarna. */
