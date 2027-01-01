@@ -41,12 +41,18 @@ for(const[a,b,r]of[[-146.4,-31.6,.4],[-147.6,-33,.9]])prop({g:mesh(ammoG,M.matte
 ammo.push(objs[objs.length-1]);
 const rbsKlar=()=>RBS.del.lav&&RBS.del.sik,rbsVid=(r=2.6)=>Math.hypot(P.pos.x-RBS.p.x,P.pos.z-RBS.p.z)<r,tgbVid=()=>Math.hypot(P.pos.x-TGB.x,P.pos.z-TGB.z)<6.6;
 function rbsVisa(){for(const k of DELAR)rbM[k].visible=!!RBS.del[k];rbM.rob.visible=RBS.rob>0&&!!rbsKlar();const L=RBS.del;if(!NET.cli)NET.ev('rbsS',L.lav,L.sik,L.lank,L.rad,RBS.rob,RBS.lager,RBS.vem===P?1:RBS.vem?.peer||0)}
-const nastaDel=()=>DELAR.find(k=>!RBS.del[k]&&!(P.bar===k))||(RBS.lager>0?'rob':null);
+/* delar som ställts ner på marken ligger kvar tills någon tar upp dem */
+const TAPP={},tapM={};for(const k in rbG){const m=tapM[k]=mesh(rbG[k],M.matte);m.visible=false;scene.add(m)}
+function tappVisa(k,x,y,z){if(!Object.hasOwn(tapM,k))return;const m=tapM[k];if(x===undefined){delete TAPP[k];m.visible=false;return}TAPP[k]=[x,y,z];m.visible=true;m.position.set(x,y+(k==='rob'?.1:k==='sik'?.17:0),z)}
+function stallNer(){const k=P.bar;if(!k)return;P.bar=null;if(k==='rob'&&TAPP.rob){NET.cli?NET.ev('rbs','lag'):RBS.lager++;note('Roboten ligger i lastbilen');return}const d=aimDir(),x=P.pos.x+d.x*.8,z=P.pos.z+d.z*.8,h=cast(V(x,P.pos.y+.4,z),V(0,-1,0),6,pBody),y=h?P.pos.y+.4-h.timeOfImpact:groundH(x,z);tappVisa(k,x,y,z);NET.ev('tapp',k,x,y,z)}
+const tappVid=()=>Object.keys(TAPP).find(k=>Math.hypot(P.pos.x-TAPP[k][0],P.pos.z-TAPP[k][2])<2.2);
+const nastaDel=()=>DELAR.find(k=>!RBS.del[k]&&!TAPP[k]&&!(P.bar===k))||(RBS.lager>0?'rob':null);
 function rbsMont(k){if(k==='rob'){if(RBS.rob>=6)return;RBS.rob++}else{if(RBS.del[k])return;RBS.del[k]=1;if(k==='rad')eldKvar+=2}snd.clank();rbsVisa()}
 function rbsText(){if(MODE!==1||P.tank)return'';if(P.rbs)return'F: lämna luftvärnet';if(P.mont)return'Monterar '+DELN[P.bar]+' …';if(P.bar){if(rbsVid())return P.bar!=='lav'&&!RBS.del.lav?'Lavetten måste stå först':'F: montera '+DELN[P.bar];return'Bär '+DELN[P.bar]+' till toppen av kullen. F: ställ ner'}
- if(rbsVid(2.2)&&rbsKlar())return RBS.vem?'Någon annan sitter vid luftvärnet':'F: bemanna RBS 70';if(tgbVid()){const k=nastaDel();return k?'F: ta '+DELN[k]:''}return''}
+ {const k=tappVid();if(k)return'F: ta upp '+DELN[k]}if(rbsVid(2.2)&&rbsKlar())return RBS.vem?'Någon annan sitter vid luftvärnet':'F: bemanna RBS 70';if(tgbVid()){const k=nastaDel();return k?'F: ta '+DELN[k]:''}return''}
 function rbsF(){if(MODE!==1||P.tank||P.dead||P.lad||P.man)return false;if(P.rbs){rbsUt();return true}if(P.mont)return true;
- if(P.bar){if(rbsVid()){if(P.bar!=='lav'&&!RBS.del.lav){note('Ställ upp lavetten först');return true}P.mont=now+(P.bar==='rob'?1:1.8);snd.click(0,700);snd.click(.5,1100);snd.click(1,900);return true}if(P.bar==='rob')NET.cli?NET.ev('rbs','lag'):RBS.lager++;P.bar=null;snd.thud(P.pos,.5);return true}
+ if(P.bar){if(rbsVid()){if(P.bar!=='lav'&&!RBS.del.lav){note('Ställ upp lavetten först');return true}P.mont=now+(P.bar==='rob'?1:1.8);snd.click(0,700);snd.click(.5,1100);snd.click(1,900);return true}stallNer();snd.thud(P.pos,.5);return true}
+ {const k=tappVid();if(k&&!byggPa){P.bar=k;tappVisa(k);NET.ev('tapp',k);snd.clank();return true}}
  if(rbsVid(2.2)&&rbsKlar()){if(RBS.vem)return true;P.rbs=true;P.yaw=RBS.h||RBS.yaw;P.pitch=.1;firing=false;noZ();setBygg(false);if(NET.cli)NET.ev('rbs','in');else{RBS.vem=P;rbsVisa()}snd.clank();note('Håll siktet på målet tills roboten är framme. Höger musknapp: förstora',4000);return true}
  if(tgbVid()&&!byggPa){const k=nastaDel();if(!k)return false;P.bar=k;if(k==='rob')NET.cli?NET.ev('rbs','tag'):(RBS.lager--,rbsVisa());snd.clank();return true}return false}
 function rbsUt(){if(!P.rbs)return;P.rbs=false;noZ();RBS.h=P.yaw;P.sw=now;if(NET.cli)NET.ev('rbs','ut');else if(RBS.vem===P){RBS.vem=null;rbsVisa()}}
@@ -180,11 +186,11 @@ const LAGE=[()=>{const k=PUNKT.filter(k=>k.a>k.d&&!k.tagen)[0];return k&&'Blå B
 function stepFaser(dt){if(MODE===1){if(play&&!FS.on){FS.on=true;if(!NET.cli)setFas(FS.n)}
   if(FS.siren&&now>FS.siren&&play){snd.hesa?.();FS.siren=++FS.sn<(FS.n===1?5:3)?now+21:0;if(!FS.siren)FS.sn=0}
   if(P.mont&&now>P.mont){P.mont=0;if(P.bar&&rbsVid(3.4)&&!P.dead){const k=P.bar;P.bar=null;if(NET.cli)NET.ev('rbs','m',k);else rbsMont(k);note(k==='rob'?'Robot på plats':DELN[k][0].toUpperCase()+DELN[k].slice(1)+' är på plats')}}
-  if(P.dead){if(P.bar){if(P.bar==='rob')NET.cli?NET.ev('rbs','lag'):RBS.lager++;P.bar=null}P.mont=0;rbsUt()}
+  if(P.dead){if(P.bar)stallNer();P.mont=0;rbsUt()}
   if(P.rbs&&firing){firing=false;rbsSkjut()}
   if(!NET.cli){if(RBS.vem&&RBS.vem!==P&&RBS.vem.dead){RBS.vem=null;rbsVisa()}if(FS.n>1&&now>FS.rap){FS.rap=now+R(16,26);const L=LAGE.map(f=>f()).filter(Boolean);if(L.length)radioAll(L[Math.random()*L.length|0])}}
   for(const t of[...tag])t.step(dt)}
  stepLV(dt);for(const l of[...luft])l.step(dt)}
 FS.sn=0;
-function faserNytt(){for(const l of[...luft])l.bort();for(const t of[...tag])t.bort();civ.length=0;civQ=[];sarNytt();Object.assign(RBS,{del:{lav:0,sik:0,lank:0,rad:0},rob:0,lager:5,vem:null,rl:0});P.bar=null;P.rbs=false;P.mont=0;FS.n=1;FS.on=false;FS.sn=0;FS.siren=0;prepT=PREP1;rbsVisa()}
+function faserNytt(){for(const l of[...luft])l.bort();for(const t of[...tag])t.bort();civ.length=0;civQ=[];sarNytt();Object.assign(RBS,{del:{lav:0,sik:0,lank:0,rad:0},rob:0,lager:5,vem:null,rl:0});for(const k in TAPP)tappVisa(k);P.bar=null;P.rbs=false;P.mont=0;FS.n=1;FS.on=false;FS.sn=0;FS.siren=0;prepT=PREP1;rbsVisa()}
 const PREP1=240;

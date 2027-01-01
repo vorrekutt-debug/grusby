@@ -38,7 +38,7 @@ function killDyn(o,keep){if(o.dead)return;o.dead=true;colMap.delete(o.c.handle);
 /* Över budget: vilande bråte blir stillbild utan stelkropp, annars tonas de minsta bitarna bort */
 const baked=[];
 function trimDyn(){let n=0;for(const o of dyns)if(!o.dead&&!o.fade)n++;n-=q.dyn;if(n<=0)return;const L=dyns.filter(o=>!o.dead&&!o.fade&&now-o.born>1.2);
- for(const o of L){if(n<=0)return;if(!o.body.isSleeping())continue;o.pool.set(o.id,o.body.translation(),o.body.rotation(),o.size);baked.push({pool:o.pool,id:o.id,mat:o.mat,col:o.col,size:o.size,pos:V().copy(o.body.translation()),q:new THREE.Quaternion().copy(o.body.rotation())});killDyn(o,true);n--}
+ for(const o of L){if(n<=0)return;if(!o.body.isSleeping())continue;/* ligger still: bilden blir kvar utan fysik */o.pool.set(o.id,o.body.translation(),o.body.rotation(),o.size);baked.push({pool:o.pool,id:o.id,mat:o.mat,col:o.col,size:o.size,pos:V().copy(o.body.translation()),q:new THREE.Quaternion().copy(o.body.rotation())});killDyn(o,true);n--}
  n-=q.dyn*.6;if(n>0)for(const o of L.filter(o=>!o.dead).sort((a,b)=>a.rad-b.rad)){if(n--<=0)break;o.fade=now}
  while(baked.length>1500){const b=baked.shift();b.pool.del(b.id)}}
 function blastBaked(p,r){for(let i=baked.length-1;i>=0;i--){const b=baked[i];if(b.pos.distanceTo(p)<r){b.pool.del(b.id);if(i%2)bitsFrom(b,3,b.pos.clone().sub(p).setLength(7));baked.splice(i,1)}}}
@@ -49,7 +49,8 @@ function shatter(p,v){if(!detach(p))return;p.pool.del(p.id);bitsFrom(p,Math.roun
 function dust(p,mat,s=1,n=1,v){const c=dustC[mat];if(!c)return;for(let i=0;i<n;i++)puff({p:V(p.x+R(-.3,.3)*s,p.y+R(-.2,.3)*s,p.z+R(-.3,.3)*s),v:V(R(-.7,.7)*s+(v?.x||0)*.12,R(.1,.9)*s,R(-.7,.7)*s+(v?.z||0)*.12),s0:.4*s,s1:R(1.6,2.8)*s,l:R(1.6,3.4)*Math.sqrt(s),c,a:.42,dr:1.3})}
 function dustCloud(c,r,n){for(let i=0;i<n;i++){const a=R(0,6.28),d=R(.2,1.1)*r;puff({p:V(c.x+Math.cos(a)*d,groundH(c.x+Math.cos(a)*d,c.z+Math.sin(a)*d)+R(.4,3.5),c.z+Math.sin(a)*d),v:V(Math.cos(a)*R(1,5),R(.3,2),Math.sin(a)*R(1,5)),s0:2,s1:R(6,10),l:R(5,10),c:[.6,.56,.5],a:.5,dr:.8})}}
 /* tak för antalet rörliga bitar: vid riktigt stora ras blir de minsta till grus och damm i stället för stelkroppar */
-const DCAP=[450,850,1500][qi];
+/* högst så många lösa bitar. Taket sjunker när processorn inte hinner med och stiger igen när den gör det */
+const DCAP0=[260,480,850][qi];let DCAP=DCAP0;
 /* Spräck en del i oregelbundna bitar */
 function fracture(p,v,ctr,pow=1,depth=0){const dyn=p.kind==='dyn';if(dyn?p.dead:!p.alive)return;if(p.mat==='glass')return shatter(p,v);
  const pos=dyn?V().copy(p.body.translation()):p.pos,quat=dyn?new THREE.Quaternion().copy(p.body.rotation()):p.q,base=dyn?V().copy(p.body.linvel()):V();

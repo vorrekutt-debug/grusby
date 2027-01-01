@@ -62,13 +62,15 @@ const chunkG=(()=>{const g=new THREE.BoxGeometry(1,1,1,2,2,2).toNonIndexed(),p=g
  for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].join();if(!m.has(k)){const e=k.split(',').filter(a=>Math.abs(a)>.4).length,s=e===3?.74:e===2?.9:1;m.set(k,[s+rnd(-.1,.1),s+rnd(-.1,.1),s+rnd(-.1,.1)])}const s=m.get(k);p.setXYZ(i,p.getX(i)*s[0],p.getY(i)*s[1],p.getZ(i)*s[2])}g.computeVertexNormals();return g})();
 const tM=new THREE.Matrix4(),tP=V(),tQ=new THREE.Quaternion(),tS=V(),tC=new THREE.Color(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
 const qS=new THREE.Quaternion();
+/* Bara ändrade delar av en lista skickas till grafikkortet, i block om 32 */
+function delvis(a){const n=a.itemSize*32,m=new Uint8Array(Math.ceil(a.count/32));a.smuts=i=>{const b=i>>5;if(!m[b]){m[b]=1;a.addUpdateRange(b*n,Math.min(n,a.array.length-b*n))}a.needsUpdate=true};a.onUpload?.(()=>m.fill(0));a.onUploadCallback=()=>m.fill(0);return a}
 class Pool{
  constructor(geo,mat,cap,shadow=true){const g=geo.clone();this.off=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);g.setAttribute('aOff',this.off);
-  const m=this.m=new THREE.InstancedMesh(g,mat,cap);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);m.count=0;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;this.free=[];this.cap=cap;scene.add(m)}
+  const m=this.m=new THREE.InstancedMesh(g,mat,cap);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);m.count=0;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;this.free=[];this.cap=cap;for(const a of[m.instanceMatrix,m.instanceColor,this.off])delvis(a);m.renderOrder=1;scene.add(m)}
  add(p,quat,s,off,col){let i;if(this.free.length)i=this.free.pop();else if(this.m.count<this.cap)i=this.m.count++;else return -1;
-  this.off.setXYZ(i,off.x,off.y,off.z);this.off.needsUpdate=true;this.m.setColorAt(i,col);this.m.instanceColor.needsUpdate=true;this.set(i,p,quat,s);return i}
- set(i,p,quat,s){if(i<0)return;this.m.setMatrixAt(i,tM.compose(p,qS.copy(quat),s));this.m.instanceMatrix.needsUpdate=true}
- del(i){if(i<0)return;this.m.setMatrixAt(i,ZERO);this.m.instanceMatrix.needsUpdate=true;this.free.push(i)}}
+  this.off.setXYZ(i,off.x,off.y,off.z);this.off.smuts(i);this.m.setColorAt(i,col);this.m.instanceColor.smuts(i);this.set(i,p,quat,s);return i}
+ set(i,p,quat,s){if(i<0)return;this.m.setMatrixAt(i,tM.compose(p,qS.copy(quat),s));this.m.instanceMatrix.smuts(i)}
+ del(i){if(i<0)return;this.m.setMatrixAt(i,ZERO);this.m.instanceMatrix.smuts(i);this.free.push(i)}}
 /* Detaljrika delar (fönster, räcken, lister, rör) sållas per bild mot kamerans synfält och ett största avstånd.
    mm, om, cm är alla instanser, nätet innehåller bara de synliga. De kastar ingen egen skugga. */
 const DPOOLS=[],FRU=new THREE.Frustum(),FRM=new THREE.Matrix4();

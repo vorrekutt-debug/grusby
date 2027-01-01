@@ -34,7 +34,7 @@ void main(){vec3 v=normalize(d);float y=max(v.y,0.);float mu=max(dot(v,sol),0.);
  /* dis vid horisonten, och eldsken från en brinnande stad om natten */
  c=mix(fogc*1.02,c,smoothstep(-.01,.13,v.y));c+=vec3(1.,.32,.08)*eld*exp(-y*9.)*(.5+.5*n(v.xz*3.+t*.05))*.09*natt;
  gl_FragColor=vec4(c,1.);}`});
-const sky=new THREE.Mesh(new THREE.SphereGeometry(400,48,24),skyMat);sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(400,48,24),skyMat);sky.frustumCulled=false;sky.renderOrder=95/* sist, så att bara den himmel som syns räknas ut */;scene.add(sky);
 const envS=new THREE.Scene(),envG=new THREE.Mesh(new THREE.CircleGeometry(300,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial());envG.position.y=-4;envS.add(sky.clone(),envG);const pmr=new THREE.PMREMGenerator(renderer);let envRT=null,envRT0=null;/* den första bilden används även av ikonerna */
 function nyMiljo(){envG.material.color.copy(FOG).multiplyScalar(.36);const o=envRT;envRT=pmr.fromScene(envS,.02,.1,1000);scene.environment=envRT.texture;if(o&&o!==envRT0)o.dispose();envRT0=envRT0||envRT}
 /* solens läge en oktoberdag i Stockholm: öster är +x, söder +z */

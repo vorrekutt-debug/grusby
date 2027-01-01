@@ -12,8 +12,8 @@ fasP.onBeforeCompile=s=>{fasM.onBeforeCompile(s);const by=(k,a,b)=>{if(!s[k].inc
    else if(m>3.04)c=vec3(.3,.29,.27)*(.55+.8*n9);
    else{float s9=hh(rm+fl9*7.3+vH.x*31.);c=s9<.3?vec3(.5,.45,.33):s9<.55?vec3(.36,.43,.39):s9<.78?vec3(.55,.52,.47):vec3(.46,.3,.25);c*=1.-.1*step(.5,fract((fx?vL.z:vL.x)*3.6));if(v>4.2&&m<.13)c=vec3(.56,.55,.5);c*=.65+.5*n9;}}}
   diffuseColor.rgb=c;`)};
-class FasPool extends Pool{constructor(cap){super(boxG,fasP,cap);const g=this.m.geometry;for(const k of['hi','hs'])g.setAttribute(k,this[k]=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3))}
- add(p,q0,s,off,col){const i=super.add(p,q0,s,off,col),o=this.hus;if(i>=0&&o){this.hi.setXYZ(i,o.s,o.b,o.st);this.hs.setXYZ(i,o.w,o.h,o.d);this.hi.needsUpdate=this.hs.needsUpdate=true}return i}
+class FasPool extends Pool{constructor(cap){super(boxG,fasP,cap);const g=this.m.geometry;for(const k of['hi','hs'])g.setAttribute(k,this[k]=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3));delvis(this.hi);delvis(this.hs)}
+ add(p,q0,s,off,col){const i=super.add(p,q0,s,off,col),o=this.hus;if(i>=0&&o){this.hi.setXYZ(i,o.s,o.b,o.st);this.hs.setXYZ(i,o.w,o.h,o.d);this.hi.smuts(i);this.hs.smuts(i)}return i}
  get kvar(){return this.cap-this.m.count+this.free.length}}
 PO.fas=new FasPool([7000,18000,30000][qi]);PO.plat=new Pool(boxG,uTakM,[700,1600,2600][qi]);
 HUSU.forEach((o,i)=>{o.nr=i;UF[o.uf][9]={kind:'mur',mat:o.st===1?'brick':'plaster',hus:o}});
