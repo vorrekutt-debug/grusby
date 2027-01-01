@@ -35,6 +35,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `09-z-kvarter.js` | Innerstadens kvarter, parker och markbeläggning runt de rivbara husen |
 | `07-x-handgrepp.js` | Omladdning och handgrepp: stötar och glidningar genom resonatorbankar, egna för varje vapen |
 | `17-a-kropp.js` | Händer, ärmar och kroppsdelar som mjuka nät ur avståndsfält |
+| `13-z-arkitektur.js` | Hörntorn, burspråk, källare, vindar och båthus |
 | `13-zz-landmarken.js` | Slottet, Gamla stans kyrkor, Riksdagshuset, Riddarholmskyrkan, Stadshuset, Centralstationen, Dramaten, Vasamuseet, af Chapman |
 | `13-storstad.js` | Hus, broar, kajer, räls och landmärken utanför kärnan |
 | `14-sjalvkorande-bilar.js` | Bilar och trafik |
@@ -48,9 +49,16 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
 | `19-vagnar.js` | Köra bil inifrån kupén |
 | `19-ute.js` | Träd, lyktor och parkerade bilar runt spelaren, tågen |
+| `19-z-batar.js` | Vågor, simning, dykning och båtar |
 | `19-luftfart.js` | Fiendens pickuper, helikopter, luftvärn, stridsvagns-AI och JAS 39 Gripen |
 | `20-fiendetyper.js` | Raketskyttar, motorcyklar, FPV-drönare, granatkastare och regissören `stepDir` |
 | `20-krigslage.js` | Kompass, träffindikatorer, fjärran artilleri |
+| `20-gatuliv.js` | Skyltar, linspända lampor, reklam, cyklar, vägspärrar, avspärrade gator och trafiken i den yttre staden |
+| `18-z-ansikten.js` | Ansikten, hår, huvudbonader och utrustning per person |
+| `20-prat.js` | Samtal (F), rop i strid, röster och vakter vid spärrarna |
+| `20-sarade.js` | Svårt skadade soldater och civila, sjukvård (H), bärning och ambulanser |
+| `20-skyar.js` | Stridsflyg, kondensstrimmor, luftvärn och front i fjärran |
+| `20-vader.js` | Väder och ljus från menyn, regn, dis, strömavbrott och eko efter plats |
 | `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `20-faser.js` | Krigets fyra faser, luftvärn, gruppkommandon |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
@@ -58,6 +66,12 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `24-spelslinga.js` | Kamera och huvudloop |
 | `25-coop.js` | Co-op, värden bestämmer |
 | `26-modeller.js` | Laddar glTF-modeller med reserv |
+
+## Bra att veta
+
+- **Röster:** replikerna läses av datorns svenska röst om en finns installerad. På Mac läggs den till under Systeminställningar → Hjälpmedel → Uppläst innehåll. Annars används en enkel talsyntes, och texten visas alltid.
+- **Väder:** klar dag är grundläget. Dygn, duggregn och natt väljs i menyn.
+- **Bara i eget spel:** sårade och sjukvård, vakter vid spärrarna och båtar. Co-op gäller läget Försvar.
 
 ## Externa filer
 
