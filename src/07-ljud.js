@@ -5,7 +5,7 @@ function initAudio(){if(S.ctx){S.ctx.resume();return}const A=window.AudioContext
  S.ear=c.createBiquadFilter();S.ear.type='lowpass';S.ear.frequency.value=20000;S.ear.Q.value=.3;S.ear.connect(S.mst);S.duck=c.createGain();S.duck.connect(S.ear);S.out=c.createGain();S.out.gain.value=.7;S.out.connect(S.duck);S.gun=c.createGain();S.gun.gain.value=1.35;S.gun.connect(S.ear);
  const n=S.noise=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const ir=c.createBuffer(2,c.sampleRate*2.2,c.sampleRate);for(let k=0;k<2;k++){const e=ir.getChannelData(k);for(let i=0;i<e.length;i++)e[i]=(Math.random()*2-1)*Math.pow(1-i/e.length,3.4)*(i%4409<60?1.6:.5)}
- S.rev=c.createConvolver();S.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.35;S.rev.connect(rg).connect(S.out);
+ S.rev=c.createConvolver();S.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.35;S.rg=rg;S.rev.connect(rg).connect(S.out);
  const loop=(f,g,type)=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;const a=c.createGain();a.gain.value=g;s.connect(b).connect(a).connect(S.out);s.start();return{f:b,g:a}};
  S.wind=loop(320,.035,'lowpass');S.heli=loop(240,0,'lowpass');{const o=c.createOscillator(),l=c.createGain();o.type='sawtooth';o.frequency.value=13.5;l.gain.value=0;o.connect(l).connect(S.heli.g.gain);o.start();S.heliL=l}S.jet=loop(700,0,'bandpass');S.fire=loop(1200,0,'bandpass');
  const o=c.createOscillator();o.type='sawtooth';o.frequency.value=50;const lf=c.createBiquadFilter();lf.type='lowpass';lf.frequency.value=260;S.eng=c.createGain();S.eng.gain.value=0;o.connect(lf).connect(S.eng).connect(S.out);o.start();S.engO=o;gsBuild()}

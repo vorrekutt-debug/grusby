@@ -71,7 +71,7 @@ const gridB=new Uint16Array(GB*GB),gc=v=>clamp((v+GH)/2|0,0,GB-1);
 for(let i=0;i<GB;i++)for(let j=0;j<GB;j++)if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*GB+j]++;
 
 const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
-groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap},kmT:{value:kmT}});
+groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{vatt:vattU,gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap},kmT:{value:kmT}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float burn;attribute vec2 info;varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBu=burn;vI=info;vW=position;vH=position;vN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN,kmT;float ste,spr=0.,brn=0.,plt=0.;float kG,kV,kC;
@@ -122,12 +122,12 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  /* blöt strandkant och slam under ytan */
  float wetk=smoothstep(-1.55,-1.95,vH.y);c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),wetk);
  diffuseColor.rgb*=c;`)
- .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);')
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);roughnessFactor*=1.-.6*vatt*(1.-.6*max(kG,kV));diffuseColor.rgb*=1.-.3*vatt;')
  .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG);gn=mix(gn,texture2D(cN,vW.xz*.5).xyz,kC)*2.-1.;
  mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=(1.-pud*.985)*mix(.55,1.,max(max(kG,kV),kC))*(1.-.6*plt);normal=normalize(tb*vec3(gn.xy,gn.z));
  {/* fasade kanter på plattorna, sprickor som kanter */float na=1.-smoothstep(10.,40.,length(vViewPosition));if(plt>.3){vec2 g=vW.xz*vec2(1.43,2.86);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),f=fract(g)-.5;float r=fract(sin(dot(i,vec2(41.3,17.7)))*9543.1);vec2 b=sign(f)*vec2(smoothstep(.45,.49,abs(f.x)),smoothstep(.42,.485,abs(f.y)))*.55+(vec2(r,fract(r*7.3))-.5)*.05;normal=normalize(normal+(viewMatrix*vec4(b.x,0.,b.y,0.)).xyz*na*plt);}}`)
  /* alfakanalen bär hur mycket ytan speglar: blanka pölar, läses i 22 */
- .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};
+ .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;');s.fragmentShader='uniform float vatt;\n'+s.fragmentShader};
 const gg=new THREE.BufferGeometry(),gPos=new Float32Array((GN+1)**2*3),gNor=new Float32Array((GN+1)**2*3),gUv=new Float32Array((GN+1)**2*2);
 {for(let i=0;i<=GN;i++)for(let j=0;j<=GN;j++){const a=gi(i,j);gPos[a*3]=i-GH;gPos[a*3+1]=heights[a];gPos[a*3+2]=j-GH;gNor[a*3+1]=1}
  gg.setAttribute('position',new THREE.BufferAttribute(gPos,3));gg.setAttribute('normal',new THREE.BufferAttribute(gNor,3));gg.setAttribute('uv',new THREE.BufferAttribute(gUv,2));gg.setAttribute('burn',new THREE.BufferAttribute(burn,1));gg.setAttribute('info',new THREE.BufferAttribute(gInfo,2))}
