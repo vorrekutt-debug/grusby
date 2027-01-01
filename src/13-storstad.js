@@ -39,9 +39,10 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  float ln=0.,wear=smoothstep(.35,.62,n2);
  if(ov>5.){if(hw>6.){ln=step(abs(dm-.16),.06);ln=max(ln,step(abs(dm-hw*.5),.07)*step(.62,fract(lg/9.)));if(hw>9.)ln=max(ln,step(abs(dm-hw+2.3),.06));}else ln=step(dm,.06)*step(.55,fract(lg/6.));}
  if(ov>.7&&ov<3.7)ln=step(.5,fract((nx?w.x:w.y)));if(ov>4.6&&ov<5.05&&hw>6.)ln=1.;
+ {float s1=texture2D(nt,w*2.3).g,s2=texture2D(nt,w*5.1+.3).r,na=1.-smoothstep(14.,45.,length(vViewPosition));c*=1.+na*((s1-.5)*.5+(s2-.5)*.35);float a1=texture2D(nt,w*.043+texture2D(nt,w*.21).rg*.05).r;c*=1.-.6*na*(1.-smoothstep(.0,.0045,abs(a1-.5)))*smoothstep(.45,.62,texture2D(nt,w*.011).r);}
  c=mix(c,vec3(.62),ln*road*(.4+.5*wear));
  /* gatsten i gatans rännsten, granitkant och trottoarplattor */
- vec3 pl=texture2D(pA,w*.5).rgb*(.62+n*.6);float fog=1.-.35*smoothstep(.485,.5,abs(fract(w.x*.5)-.5));
+ vec2 pg0=w*vec2(1.43,2.86);pg0.x+=.5*mod(floor(pg0.y),2.);vec2 pf=abs(fract(pg0)-.5);float pr0=h1(floor(pg0)*.37);vec3 pl=mix(vec3(.168,.165,.16),vec3(.2,.188,.172),pr0)*(.8+.3*pr0)*(.66+.55*n2)*(.86+.3*texture2D(nt,w*1.9).g);float fog=1.-.72*max(smoothstep(.478,.492,pf.x),smoothstep(.455,.485,pf.y));
  vec3 st=mix(pl*fog,pl*vec3(1.05,.98,.9),step(4.,e));if(e>0.&&e<.32){st=vec3(.42,.4,.385)*(.7+n2*.6);st*=1.-.6*step(.975,fract(lg));st*=e<.05?.35:1.;}
  vec3 g=texture2D(gA,w*.21).rgb*(.6+texture2D(gA,w*.037).g*2.2),v=texture2D(vA,w*.4).rgb*(.6+n*.6);v=mix(v,v*vec3(.75,.7,.68),step(.5,mk.b));
  float lv=smoothstep(.56,.75,texture2D(nt,w*.011+.3).g);g=mix(g,vec3(.24,.17,.075)*(.4+n2*1.2),lv*.45);
@@ -50,7 +51,7 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  float pn=texture2D(nt,w*.052+.37).r;pud=smoothstep(.6-.16*vat,.64-.13*vat,pn)*step(.985,vNw.y)*max(road,sten*.7)*smoothstep(0.,.3,vat);float damp=max(smoothstep(.5,.6,pn)*.25,vat)*(1.-kG*.6);c*=1.-.42*damp;c=mix(c,c*.3,pud);
  c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),smoothstep(-1.55,-1.95,vW.y));diffuseColor.rgb*=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*.95,.96,max(max(kG,kV),kB));roughnessFactor=mix(roughnessFactor*(1.-.25*pud-.35*vat*(1.-kG)),.035,pud);')
- .replace('#include <normal_fragment_maps>',`vec3 gn=mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(gN,vW.xz*.21).xyz,max(kG,kB))*2.-1.;gn.xy*=(1.-pud*.985)*(1.+kB);
+ .replace('#include <normal_fragment_maps>',`vec3 gn=mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(gN,vW.xz*.21).xyz,max(kG,kB))*2.-1.;gn.xy*=(1.-pud*.985)*(1.+kB)*mix(.55,1.,max(kG,max(kB,kV)));
  mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);normal=normalize(tb*gn);`)
  .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};
 /* ── Terräng i 64 rutor, kolliderare som ett enda höjdfält ── */
@@ -68,7 +69,7 @@ const fasM=new THREE.MeshStandardMaterial({map:TX.plaster.map,roughness:.9});/* 
 fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{value:TX.plaster.normalMap},bn:{value:TX.brick.normalMap},nt:{value:noiseT},el:utEl,natt:nattU,vat:vatU,wt:watU});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 hi;varying vec3 vL,vS,vH,vO,vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=vec3(instanceMatrix[0].x,instanceMatrix[1].y,instanceMatrix[2].z);vL=position*vS;vH=hi;vO=normal;vWp=(instanceMatrix*vec4(position,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt,pn,bn;uniform float el,natt,vat,wt;float glas,lys,rg;vec3 rumC;vec3 lysC;vec2 lut;
+ varying vec3 vL,vS,vH,vO,vWp;uniform sampler2D bk,nt,pn,bn;uniform float el,natt,vat,wt;float glas,lys,rg,tegl=0.;vec3 rumC;vec3 lysC;vec2 lut;
  float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  /* rum bakom fönstret: strålen följs till väggar, golv och tak i ett inrett rum. p läge i fönsterplanet, h halv bredd och höjd, D djup */
  vec3 rum(vec2 p,vec2 dv,vec2 h,float D,float s){float tx=((dv.x>0.?h.x:-h.x)-p.x)/(abs(dv.x)<1e-4?1e-4:dv.x),ty=((dv.y>0.?h.y:0.)-p.y)/(abs(dv.y)<1e-4?1e-4:dv.y),t=min(D,min(tx,ty));vec3 q=vec3(p+dv*t,t),v=hh(vec2(s,1.))<.5?mix(vec3(.62,.55,.42),vec3(.42,.5,.46),hh(vec2(s,2.))):mix(vec3(.66,.63,.58),vec3(.55,.3,.24),hh(vec2(s,3.))*.6),c=v;
@@ -88,7 +89,8 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{v
  if(st>1.5){/* glasfasad med band och poster */
   vec2 q=vec2(u/1.6,v/3.4),i=floor(q),f=fract(q);float br=step(f.y,.3),po=step(abs(f.x-.5),.46);float gd=po*(1.-br)*step(1.,v)*step(v,top-1.2);c=mix(c*(.85+.2*nt1),g*1.6,gd);glas=gd;c*=1.-.25*br*(1.-gd);if(hh(i+sd)<.16+.3*natt)lys=gd;if(gd>.5&&dst<520.){rumC=rum(vec2((f.x-.5)*1.6,(f.y)*3.4),dv,vec2(.8+.8*step(.5,hh(i.yx+sd)),3.4),5.5,hh(i+sd)*91.);rg=1.;}lut=(vec2(hh(i+sd),hh(i-sd))-.5)*.02;
  }else{
-  vec2 tuv=vec2(u,v)*.25;vec3 wl=st>.5?texture2D(bk,vec2(u,v)*.45).rgb*1.5:mix(texture2D(map,tuv).rgb,texture2D(map,tuv.yx*.37+sd).rgb,.45);c*=wl*(1.-.28*smoothstep(.45,.75,nt2)*smoothstep(0.,top,v)-.12*(1.-nt1));
+  vec2 tuv=vec2(u,v)*.25;vec3 wl=st>.5?texture2D(bk,vec2(u,v)*.45).rgb*1.5:mix(texture2D(map,tuv).rgb,texture2D(map,tuv.yx*.37+sd).rgb,.45);c*=wl*(1.-.28*smoothstep(.45,.75,nt2)*smoothstep(0.,top,v)-.12*(1.-nt1));{float l0=dot(c,vec3(.3,.6,.1));c=mix(vec3(l0),c,.8)*.9;/* putsbortfall som visar teglet under */float pb=texture2D(nt,vec2(u*.045+sd,v*.05)).r*.7+texture2D(nt,vec2(u*.23+sd,v*.21)).g*.3,gr0=hh(vec2(sd,21.));if(st<.5&&dst<260.){float pm=smoothstep(.635,.645,pb+.05*gr0+.05*smoothstep(3.,0.,v));float kn=smoothstep(.61,.637,pb+.05*gr0+.05*smoothstep(3.,0.,v))*(1.-pm);c=mix(c*(1.-.35*kn),texture2D(bk,vec2(u,v)*.45).rgb*.62,pm);tegl=pm;}
+  /* smuts uppifrån och stänk från gatan */float ri=texture2D(nt,vec2(u*.9+sd,v*.018)).r;c*=1.-.3*smoothstep(.52,.72,ri)*smoothstep(top-5.5,top-.6,v);c*=mix(vec3(.58,.55,.5),vec3(1.),smoothstep(.1,1.7,v+1.2*(nt1-.5)));}
   float nb=max(1.,floor(W/2.9)),bw=W/nb,ci=floor(u/bw),cu=(fract(u/bw)-.5)*bw;bool bot=v<4.2;float fl=bot?0.:1.+floor((v-4.2)/3.3),cv=bot?v:mod(v-4.2,3.3);
   float dorr=bot&&ci==floor(nb*.5)?1.:0.,but=hh(vec2(sd,3.))>.35?1.:0.;vec2 a,b;if(bot){if(dorr>.5){a=vec2(-.8,.0);b=vec2(.8,2.9);}else if(but>.5){a=vec2(-bw*.5+.28,.55);b=vec2(bw*.5-.28,3.15);}else{a=vec2(-.55,1.2);b=vec2(.55,2.9);}}else{a=vec2(-.56,.85);b=vec2(.56,2.7);}
   if(bot){c*=.74;float fg=abs(fract(v/.52)-.5);if(but<.5||dorr>.5)c*=1.-.35*smoothstep(.46,.5,fg)*step(.55,v);if(v<.55)c=vec3(.21,.2,.195)*(.6+.7*nt2);}
@@ -102,14 +104,14 @@ fasM.onBeforeCompile=s=>{Object.assign(s.uniforms,{bk:{value:TX.brick.map},pn:{v
      float r=hh(vec2(ci+sd*3.,fl+sd));glas=1.-kr;vec2 pi=p2+dv*.9;float gar=bot?0.:smoothstep(.2,.32,abs(pi.x))*step(.3,r);g=mix(g*(1.+1.5*r),vec3(.16,.15,.13)*(.5+r),gar*.6);
      /* krossade rutor närmast striden */
      float kro=step(.93-.2*smoothstep(900.,320.,length(vWp.xz)),hh(vec2(ci*5.+sd,fl)));g=mix(g,vec3(.004),kro);c=mix(g,kf,kr);glas*=1.-kro;lys=glas*step(r,bot?.35+.3*natt:.05+.42*natt)*(1.-.5*gar);if(dst<520.){rumC=rum(p2,dv,vec2(bw*.5,bot?4.:3.25),bot?6.5:4.4,r*91.+sd);rg=(1.-gar)*(1.-kro);rumC=mix(rumC,vec3(.5),gar);}lut=(vec2(r,hh(vec2(fl,ci+sd)))-.5)*.05;}}
-  }else if(ok>.5){float fo=step(o,.13)*(bot?0.:1.);c=mix(c,c*1.3+.03,fo);c*=1.-.35*step(abs(p.y-a.y+.09),.045)*step(abs(p.x),b.x+.1);float so=step(.9,hh(vec2(ci*5.+sd,fl)))*step(length(vWp.xz),800.);c*=1.-so*.75*smoothstep(b.x+.7,0.,abs(p.x))*smoothstep(-.1,.1,p.y-b.y+.1);}
+  }else if(ok>.5){float fo=step(o,.13)*(bot?0.:1.);c=mix(c,c*1.18+.02,fo);/* rinnmärken under fönsterblecket och skugga kring nischen */if(!bot){float un=step(p.y,a.y-.1)*smoothstep(a.y-1.5,a.y-.1,p.y)*smoothstep(b.x+.16,b.x-.02,abs(p.x));c*=1.-.42*un*smoothstep(.42,.66,texture2D(nt,vec2(u*1.7+sd,v*.05)).r);}c*=1.-.3*smoothstep(.16,.0,o)*(1.-fo*.6);c*=1.-.35*step(abs(p.y-a.y+.09),.045)*step(abs(p.x),b.x+.1);float so=step(.9,hh(vec2(ci*5.+sd,fl)))*step(length(vWp.xz),800.);c*=1.-so*.75*smoothstep(b.x+.7,0.,abs(p.x))*smoothstep(-.1,.1,p.y-b.y+.1);}
   /* listverk */
   float li=max(step(abs(v-4.05),.14),step(abs(v-top+.35),.36));c=mix(c,c*1.28+.02,li);c*=1.-.5*smoothstep(.0,.22,v-3.68)*step(v,3.91)*(bot?1.:0.)-.55*smoothstep(-1.15,-.72,v-top)*step(v,top-.71);
   if(but>.5&&bot&&v>3.3&&v<3.8){vec3 sk=vec3(hh(vec2(sd,11.)),hh(vec2(sd,12.)),hh(vec2(sd,13.)));c=sk*sk*.35+.015;float bo=step(.32,hh(floor(vec2(u*4.+sd,1.))))*step(.12,fract(u*4.))*step(abs(v-3.55),.13)*step(abs(u-W*.5),W*.28);c=mix(c,vec3(.8),bo);lys=max(lys,bo*.6);}
   c*=mix(.62,1.,smoothstep(0.,.8,v));}
  lysC=mix(vec3(1.,.62,.28),vec3(.8,.85,1.),step(.85,hh(vec2(sd,floor(v/3.3)))));diffuseColor.rgb=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.9-.25*vat,.07,glas);')
- .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(fx?0.:lut.x,lut.y,fx?lut.x:0.,0.)).xyz*glas);if(glas<.5&&length(vWp-cameraPosition)<90.){bool fx=abs(vO.x)>.5;vec2 tu=vec2(fx?vL.z:vL.x,vL.y);vec3 nn=(vH.z>.5&&vH.z<1.5?texture2D(bn,tu*.45).xyz:texture2D(pn,tu*.5).xyz)*2.-1.;normal=normalize(normal+(viewMatrix*vec4(fx?0.:nn.x,nn.y,fx?nn.x:0.,0.)).xyz*.8);}')
+ .replace('#include <normal_fragment_maps>','normal=normalize(normal+(viewMatrix*vec4(fx?0.:lut.x,lut.y,fx?lut.x:0.,0.)).xyz*glas);if(glas<.5&&length(vWp-cameraPosition)<90.){bool fx=abs(vO.x)>.5;vec2 tu=vec2(fx?vL.z:vL.x,vL.y);vec3 nn=(vH.z>.5&&vH.z<1.5?texture2D(bn,tu*.45).xyz:texture2D(pn,tu*.5).xyz)*2.-1.;normal=normalize(normal+(viewMatrix*vec4(fx?0.:nn.x,nn.y,fx?nn.x:0.,0.)).xyz*(vH.z>.5?.7:.42));}')
  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=lysC*lys*rumC*el*(.35+1.5*natt)+rumC*glas*rg*.075*(1.-natt);')};
 const uTakM=new THREE.MeshStandardMaterial({roughness:.5,metalness:.35});
 uTakM.onBeforeCompile=s=>{s.uniforms.nt={value:noiseT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vOn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(instanceMatrix*vec4(position,1.)).xyz;vOn=mat3(instanceMatrix)*normal;');

@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button[aria-pressed=true]{background:#fff;color:#10151a}
 #play{background:var(--yellow);color:#14181c;font-weight:800;font-size:19px;min-height:54px;padding:4px 30px 0}
 #play:hover{background:#ffdb4d}#play:disabled{background:#7d8287;color:#22272b;cursor:default}
-#coop{display:grid;gap:8px}#coop input{font:800 20px/1 Overpass,Arial,sans-serif;letter-spacing:.08em;color:#fff;background:#0007;border:2px solid #fff8;border-radius:6px;min-height:44px;width:9.5em;padding:4px 12px 0;user-select:text;-webkit-user-select:text}#coop input:focus-visible{outline:3px solid #fff;outline-offset:2px}#cSt:empty{display:none}
+#coop{display:grid;gap:8px}#coop input{font:800 20px/1 Overpass,Arial,sans-serif;letter-spacing:.08em;color:#fff;background:#0007;border:2px solid #fff8;border-radius:6px;min-height:44px;width:9.5em;padding:4px 12px 0;user-select:text;-webkit-user-select:text}#coop input:focus-visible{outline:3px solid #fff;outline-offset:2px}#cKod{flex-wrap:wrap}#coop #cUrl{width:100%;font-size:14px;letter-spacing:0}#cSt:empty{display:none}
 #van span{position:absolute;left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000}#van span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#7dff9a}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2}
 #cross{position:absolute;left:50%;top:50%;--g:7px}
@@ -110,9 +110,9 @@ button[aria-pressed=true]{background:#fff;color:#10151a}
   <dl><dt>W A S D</dt><dd>gå</dd><dt>Shift</dt><dd>sprinta</dd><dt>Mellanslag / C</dt><dd>hoppa, häv dig över kanter / huka</dd><dt>Mus</dt><dd>titta, vänster skjuter, höger siktar</dd><dt>E</dt><dd>sikta, tryck igen för att släppa</dd><dt>F / V</dt><dd>stridsvagn eller stege / tredjeperson</dd><dt>B</dt><dd>lägg förband</dd><dt>1–7 / hjul</dt><dd>byt vapen</dd><dt>R / T</dt><dd>ladda om / slow motion</dd><dt>J</dt><dd>vapenförråd</dd><dt>X</dt><dd>bygg hinder och lägg minor</dd><dt>G</dt><dd>karta och Archer-eld</dd><dt>Enter</dt><dd>starta vågen direkt</dd><dt>P / M</dt><dd>fysikdata / ljud av</dd></dl>
   <div class="row" id="qual" role="group" aria-label="Grafik"><span>Grafik</span><button id="q0" type="button">Låg</button><button id="q1" type="button">Medel</button><button id="q2" type="button">Hög</button></div>
   <div class="row" role="group" aria-label="Läge"><span>Läge</span><button id="m1" type="button">Försvar</button><button id="m2" type="button">Erövring</button><button id="m0" type="button">Fri lek</button></div>
-  <div id="coop"><div class="row" role="group" aria-label="Co-op"><span>Co-op</span><button id="cSkapa" type="button">Skapa co-op-match</button><button id="cGa" type="button">Gå med i match</button></div>
-   <div class="row" id="cKod" hidden><label for="cId">Matchkod</label><input id="cId" readonly><button id="cKopia" type="button">Kopiera</button></div>
-   <form class="row" id="cForm" hidden><label for="cIn">Matchkod</label><input id="cIn" autocomplete="off" spellcheck="false" maxlength="60"><button type="submit">Anslut</button></form>
+  <div id="coop"><div class="row" role="group" aria-label="Spela ihop"><span>Spela ihop</span><button id="cSkapa" type="button">Skapa rum</button><button id="cGa" type="button">Gå med i rum</button></div>
+   <div class="row" id="cKod" hidden><label for="cId">Rumskod</label><input id="cId" readonly><button id="cKopia" type="button">Kopiera kod</button><button id="cLank" type="button">Kopiera länk</button><input id="cUrl" aria-label="Länk till rummet" readonly></div>
+   <form class="row" id="cForm" hidden><label for="cIn">Rumskod</label><input id="cIn" autocomplete="off" spellcheck="false" maxlength="60"><button type="submit">Anslut</button></form>
    <p id="cSt" role="status"></p></div>
   <div class="row"><button id="play" type="button" disabled>Laddar motorn …</button><button id="armB" type="button" disabled>Vapenförråd</button><button id="reset" type="button" hidden>Bygg upp staden igen</button></div>
 </div>

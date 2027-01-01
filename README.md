@@ -2,7 +2,15 @@
 
 Ett fysikbaserat krigsspel i webbläsaren, byggt med Three.js (grafik) och Rapier (stelkroppsfysik). Fototexturer och en del 3D-modeller hämtas från öppna källor när spelet startar. Resten av grafiken och allt ljud skapas i koden. Går en fil inte att hämta används en inbyggd ersättare.
 
-## Köra spelet
+## Spela i webbläsaren
+
+https://vorrekutt-debug.github.io/grusby/
+
+Sidan byggs om automatiskt när `main` ändras.
+
+**Spela ihop:** tryck Skapa rum i menyn och skicka länken eller den koden på sju tecken till dina vänner (högst fyra spelare). Spelet går direkt mellan datorerna över WebRTC, utan egen server. Den som skapade rummet måste ha spelet öppet.
+
+## Köra spelet på egen dator
 
 Kräver Node 18 eller senare.
 
@@ -45,6 +53,8 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `17-x-engangsvapen.js` | Pansarskott m/86 och Robot 57: handgrepp, kastade rör och robotens styrning längs förutsagd siktlinje |
 | `19-ras.js` | Husen utanför kärnan och landmärkena rasar av explosioner |
 | `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn. Synkon, hörsel och rök styr vad fienden vet |
+| `18-z-blod.js` | Blod: stänk på väggar och mark, pölar som växer och torkar |
+| `19-utz-fasader.js` | Fönsteromfattningar, lister och gesimser i 3D på husen nära spelaren, kantsten |
 | `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
 | `19-vagnar.js` | Köra bil inifrån kupén |
 | `19-ute.js` | Träd, lyktor och parkerade bilar runt spelaren, tågen |

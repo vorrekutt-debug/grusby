@@ -2,18 +2,18 @@
    Ingen egen server: PeerJS kopplar ihop datorerna, sedan går allt direkt mellan dem.
    Värden räknar fiendernas AI, fysik, skador och vågor och skickar lägesbilder 20 gånger i sekunden plus händelser (skott, sprängningar, delar som går sönder).
    En ansluten styr bara sin egen soldat eller stridsvagn, skickar läge och skott, och visar resten som dockor. Lös bråte räknas lokalt och kan ligga olika. */
-const CO={v:2,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
+const CO={v:3,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),WEBB='https://vorrekutt-debug.github.io/grusby/',FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
 /* Facit över stadens grundskick. Bara likadana städer kan spela ihop. */
-const COFP=(()=>{let a=structs.length*7+N0*13,b=0;for(const s of structs){a=(a*31+s.nn)%1000003;b=(b*31+Math.round((s.o.x+s.o.z*3)*10)+1e6)%1000003}return a+'.'+b})();
+const COFP=(()=>{let a=structs.length*7+N0*13+HUSU.length*17+LMK.length,b=0;for(const s of structs){a=(a*31+s.nn)%1000003;b=(b*31+Math.round((s.o.x+s.o.z*3)*10)+1e6)%1000003}return a+'.'+b})();
 /* Vad som har hänt med staden sedan start, för den som ansluter sent */
-const HIST={dead:[],pd:[],pf:[],bygg:[],krat:[],strom:[],bro:0},orord=()=>!P.started&&!camp.on&&!HIST.dead.length&&!HIST.pd.length&&!HIST.pf.length&&!HIST.bygg.length;
+const HIST={dead:[],pd:[],pf:[],bygg:[],krat:[],strom:[],rh:[],rl:[],bro:0},orord=()=>!P.started&&!camp.on&&!HIST.dead.length&&!HIST.pd.length&&!HIST.pf.length&&!HIST.bygg.length;
 const r2=v=>Math.round(v*100)/100,statisk=n=>typeof n!=='number'||n<N0,talOk=a=>a.every(v=>typeof v!=='number'||Number.isFinite(v)&&Math.abs(v)<1e6);
 NET.dead=(p,satt)=>{if(NET.cli)return;HIST.dead.push(p.s.nid,p.nid);if(NET.host)CO.dp.push(p.s.nid,p.nid,satt)};
 NET.krat=(x,z,r,d)=>{if(!NET.cli)HIST.krat.push(r2(x),r2(z),r2(r),r2(d))};
 /* till: adresserat till en spelare. upp: det en ansluten får skicka till värden. */
-const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil']);
+const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['sk','rk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil']);
 NET.ev=(n,...a)=>{if(CO.tyst)return;
- if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
+ if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='rh')HIST.rh.push(a[0]);else if(n==='rl')HIST.rl.push(a.map(r2));else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
  for(let i=0;i<a.length;i++)if(typeof a[i]==='number')a[i]=r2(a[i]);
  if(NET.host){const till=TILL.has(n)?a.shift():0;for(const p of CO.peers)if((p.redo||p.redoQ)&&(till?p.nr===till:p.nr!==CO.from))p.q.push([n,...a])}
  else if(NET.cli&&UPP.has(n))CO.q.push([n,...a])};
@@ -31,7 +31,7 @@ function bortSoldat(s,v){const i=sols.indexOf(s);if(i<0)return;sols.splice(i,1);
 /* en stupad spelare lämnar en kropp efter sig, men dockan finns kvar till återkomsten */
 function kropp(s){if(slots.length<3)return;const t=dockaSoldat(0,s.pos.x,s.pos.z);if(!t)return;t.pos.copy(s.pos);t.yaw=s.yaw;t.cr=s.cr;pose(t,0);bortSoldat(t,V(0,1,0))}
 /* Medspelarens vapen: samma modell som i förstapersonsvyn, utan händer */
-function vapenval(s,i){if(s.wep===i)return;s.wep=i;if(s.vap){scene.remove(s.vap);s.vap=null}if(i===0||!W[i])return;const g=new THREE.Group();W[i].g.traverse(c=>{if(!c.isMesh||c.noIcon||c.material===vmHand||c.material===vmSl)return;const m=mesh(c.geometry,c.material.map?M.matte:M.metal);let q0=c;const L=[];while(q0&&q0!==W[i].g){L.unshift(q0);q0=q0.parent}m.matrixAutoUpdate=false;m.matrix.identity();for(const k of L){k.updateMatrix();m.matrix.multiply(k.matrix)}g.add(m)});s.vap=g;scene.add(g)}
+function vapenval(s,i){if(s.wep===i)return;s.wep=i;if(s.vap){scene.remove(s.vap);s.vap=null}const w=ARS[AIX[i]];if(!w||w.id==='ak47')return;const g=new THREE.Group(),rot0=wg(w);rot0.traverse(c=>{if(!c.isMesh||c.noIcon||c.material===vmHand||c.material===vmSl)return;const m=mesh(c.geometry,c.material.map?M.matte:M.metal);let q0=c;const L=[];while(q0&&q0!==rot0){L.unshift(q0);q0=q0.parent}m.matrixAutoUpdate=false;m.matrix.identity();for(const k of L){k.updateMatrix();m.matrix.multiply(k.matrix)}g.add(m)});s.vap=g;scene.add(g)}
 function doltLage(s,dold){dold=!!dold;if(s.dolt===dold)return;s.dolt=dold;s.dold=dold;s.c.setEnabled(!dold)}
 function stegSoldat(s,dt){if(!s.m)return;folj(s.pos,s.m,dt);s.yaw+=wrap(s.my-s.yaw)*(1-Math.exp(-14*dt));s.pitch=lerp(s.pitch,s.mp,1-Math.exp(-14*dt));s.cr=lerp(s.cr,s.mc,1-Math.exp(-10*dt));if(!s.dead)s.body.setNextKinematicTranslation({x:s.pos.x,y:s.pos.y+.87,z:s.pos.z})}
 /* Stridsvagn som körs vid en annan dator, eller av värden */
@@ -39,23 +39,23 @@ NET.stridsvagn=(t,dt)=>{const b=t.body,m=t.m;t.pos.copy(b.translation());if(m){c
  t.fwd.set(0,0,1).applyQuaternion(b.rotation());t.trk[0]+=t.spd*dt;t.trk[1]+=t.spd*dt;t.rec*=Math.exp(-5*dt);if(t.dead&&now<t.dead+30&&Math.random()<dt*24)fire(V(R(-.7,.7),1.2,R(-.8,.8)).add(t.pos),1.5)};
 function fjarrstyr(t,on){if(!!t.fj===on)return;t.fj=on;kinem(t,on);if(!on)t.m=null}
 
-/* ── Lägesbild ── heltal i 16 bitar: centimeter, vinklar i tiotusendels radian */
-const cm=v=>clamp(Math.round(v*100),-32767,32767),vi=v=>Math.round(wrap(v)*10000),qn4=q=>[q.x,q.y,q.z,q.w].map(v=>Math.round(v*32000));
+/* ── Lägesbild ── heltal i 32 bitar: centimeter, vinklar i tiotusendels radian */
+const cm=v=>clamp(Math.round(v*100),-1e6,1e6),vi=v=>Math.round(wrap(v)*10000),qn4=q=>[q.x,q.y,q.z,q.w].map(v=>Math.round(v*32000));
 function lagesbild(){const B=[CO.snapN++&32767],lista=(L,f)=>{B.push(L.length);for(const o of L)B.push(...f(o))},syns=o=>now-(o.sedd??-99)<7?8:0;
  B.push(fas==='prep'?0:1,wave,Math.max(-1,Math.ceil(prepT)),stepWar.foes||0,ko.length,kills&32767);for(const k of PUNKT)B.push(Math.round(k.hall),k.a||0,k.d||0,k.tagen?1:0);
  const S0=sols.filter(s=>!s.pup&&!s.dead).map(s=>[s.nid,s.team|(s.aim?2:0)|syns(s),cm(s.pos.x),cm(s.pos.y),cm(s.pos.z),vi(s.yaw),vi(s.pitch),cm(s.cr),cm(s.vx),cm(s.vz),0,0]),J=sols.filter(s=>s.pup).map(s=>[s.nid,(s.aim?2:0)|(s.dold?4:0)|(s.dead?16:0),cm(s.pos.x),cm(s.pos.y),cm(s.pos.z),vi(s.yaw),vi(s.pitch),cm(s.cr),cm(s.vx),cm(s.vz),s.peer,s.wep||0]);
- const e=egenLage();lista([...S0,...J,[0,e[7]|0,cm(e[0]),cm(e[1]),cm(e[2]),vi(e[3]),vi(e[4]),cm(e[5]),cm(P.vel.x),cm(P.vel.z),1,P.cur]],a=>a);
+ const e=egenLage();lista([...S0,...J,[0,e[7]|0,cm(e[0]),cm(e[1]),cm(e[2]),vi(e[3]),vi(e[4]),cm(e[5]),cm(P.vel.x),cm(P.vel.z),1,e[6]]],a=>a);
  lista(vehs,v=>[v.id,FTY.indexOf(v.ty),cm(v.pos.x),cm(v.pos.y),cm(v.pos.z),vi(v.h),vi(v.lu||0),vi(v.ro||0),vi(v.ta),vi(v.tp),cm(v.spd),Math.round(clamp(v.hp,-99,100)),(v.dead?1:0)|(v.klar?2:0)|(v.team?4:0)|syns(v)]);
  lista(drones,d=>[d.id,d.ty==='span'?0:1,cm(d.pos.x),cm(d.pos.y),cm(d.pos.z),cm(d.v.x),cm(d.v.y),cm(d.v.z)]);
  lista(luft,l=>[l.id,LTY.indexOf(l.ty),cm(l.pos.x),cm(l.pos.y),cm(l.pos.z),vi(l.h),vi(l.lu),vi(l.ro),cm(l.v.x),cm(l.v.y),cm(l.v.z),l.dead?1:0]);
  lista(tanks,t=>[t.driver?1:t.peer||0,cm(t.pos.x),cm(t.pos.y),cm(t.pos.z),...qn4(t.body.rotation()),vi(t.ty),vi(t.tp),cm(t.spd),Math.round(clamp(t.hp,-99,100)),(t.dead?1:0)|(t.brand?2:0),...CMOD.map(k=>Math.round(t.mod[k]))]);
  if(CO.snapN%2){B.push(1);lista(cars.filter(c=>!c.gone),c=>{const h=c.paint.color.getHex(),v=c.body.linvel();return[c.nid,CTY.indexOf(c.ty),h>>12,h&4095,cm(c.pos.x),cm(c.pos.y),cm(c.pos.z),...qn4(c.body.rotation()),cm(v.x),cm(v.z),Math.round(clamp(c.hp,-99,100)),c.dead?1:0]});
   lista(objs.filter(o=>!o.dead&&!o.fixed&&typeof o.nid==='number'&&o.nid<N0&&!o.body.isSleeping()).slice(0,50),o=>{const t=o.body.translation();return[o.nid,cm(t.x),cm(t.y),cm(t.z),...qn4(o.body.rotation())]})}else B.push(0);
- return Int16Array.from(B)}
+ return Int32Array.from(B)}
 /* det egna läget: fot, blick, huk, flaggor (2 siktar, 4 i vagn, 16 stupad), vapen */
-function egenLage(){return[P.pos.x,P.pos.y-.89,P.pos.z,P.yaw,P.pitch*.8,P.crouch,P.cur,(P.run?0:2)|(P.tank?4:0)|(P.dead?16:0)]}
+function egenLage(){return[P.pos.x,P.pos.y-.89,P.pos.z,P.yaw,P.pitch*.8,P.crouch,AIX.indexOf(W[P.cur].id),(P.run?0:2)|(P.tank?4:0)|(P.dead?16:0)]}
 const cars0=new Map(),veh0=new Map(),dron0=new Map(),luft0=new Map(),sol0=new Map(),prop0=new Map(objs.map(o=>[o.nid,o]));
-function lasBild(buf){const A=buf instanceof ArrayBuffer?new Int16Array(buf):new Int16Array(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));let i=0;const n=()=>A[i++],c=()=>A[i++]/100,a=()=>A[i++]/10000,kv=q0=>q0.set(n(),n(),n(),n()).normalize(),sett=new Set(),rad=f=>{for(let k=n();k>0;k--)f()},gallra=(M0,bort)=>{for(const[id,o]of M0)if(!sett.has(id)){M0.delete(id);bort(o)}sett.clear()};
+function lasBild(buf){const A=buf instanceof ArrayBuffer?new Int32Array(buf):new Int32Array(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));let i=0;const n=()=>A[i++],c=()=>A[i++]/100,a=()=>A[i++]/10000,kv=q0=>q0.set(n(),n(),n(),n()).normalize(),sett=new Set(),rad=f=>{for(let k=n();k>0;k--)f()},gallra=(M0,bort)=>{for(const[id,o]of M0)if(!sett.has(id)){M0.delete(id);bort(o)}sett.clear()};
  n();fas=n()?'anfall':'prep';wave=n();prepT=n();CO.foes=n();CO.ko=n();kills=n();for(const k of PUNKT){k.hall=n();k.a=n();k.d=n();k.tagen=!!n()}
  rad(()=>{const id=n(),f=n(),x=c(),y=c(),z=c(),yw=a(),pt=a(),cr=c(),vx=c(),vz=c(),pr=n(),wp=n();if(pr===CO.nr)return;sett.add(id);let s=sol0.get(id);if(!s){s=dockaSoldat(f&1,x,z);if(!s)return;s.nid=id;s.pos.set(x,y,z);s.yaw=yw;sol0.set(id,s)}
   mal(s,x,y,z,vx,0,vz);s.vx=vx;s.vz=vz;s.my=yw;s.mp=pt;s.mc=cr;s.aim=!!(f&2);if(f&8)s.sedd=now;if(pr){s.peer=pr;vapenval(s,wp);const d=!!(f&16);if(d&&!s.dead)kropp(s);s.dead=d?s.dead||now||1:0;doltLage(s,f&4||d)}});
@@ -87,7 +87,9 @@ const mottag={
  dod(id,x,y,z){const s=sol0.get(id);if(s&&!s.peer){sol0.delete(id);bortSoldat(s,V(x,y,z))}},
  vdod(id){const v=veh0.get(id);if(v&&!v.dead){v.dead=now||1;v.doFx()}},
  sk(x,y,z,dx,dy,dz,ai,nid,vid,team){const A=AMMO[AID[ai]],by=vid?veh0.get(vid):nid>=0?sol0.get(nid):null,p=V(x,y,z),d=V(dx,dy,dz);if(!A)return;fireBullet(p,d,0,by?.body||null,by||{team},A);if(by&&by.kind==='sol')by.rk=1;else if(by)by.rec=1;puff({p,v:d.clone().multiplyScalar(3),s0:.22,s1:.45,l:.05,c:[12,6,2],a:1,add:1});if(A.he?.r>2.5||A.rod&&A.pen>300)snd.boom(p,1.1);else snd.far(p)},
- gr(x,y,z,a,b,c,f,foe){spawnNade(V(x,y,z),V(a,b,c),f,!!foe)},
+ gr(x,y,z,a,b,c,f,fl){spawnNade(V(x,y,z),V(a,b,c),f,!!(fl&1),!!(fl&2))},
+ rk(x,y,z,a,b,c,i){const w=ARS[AIX[i]],p=V(x,y,z);if(!w||w.t!=='raket')return;spawnRk(p,V(a,b,c),w);gplay(w.snd,1,{p,ref:16})},
+ rh(i){if(HUSU[i])rasHus(HUSU[i])},rl(i,x,z){if(LMK[i])rasLM(LMK[i],V(x,0,z))},
  gl(x,y,z,a,b,c,ap){spawnGl(V(x,y,z),V(a,b,c),!!ap);if(ap)snd.boom(V(x,y,z),1.1)},
  tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},
  dorr(i,m,f,l){dorrNat(i,m,f,l)},bro(){sprangBro()},strom(s){strombort(String(s))},
@@ -98,9 +100,11 @@ const mottag={
  nytt(){fyllForrad();faserNytt();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead},fallit(){$('dead').textContent='Stockholm har fallit';$('dead').hidden=false},
  sar(z,aid,en,x,y,w){if(!AMMO[aid]||!ZON[z])return;woundP(z,AMMO[aid],en);hitFrom(V(x,y,w))},slag(d){hurt(d)}};
 /* ── Händelser hos värden. Skada räknas alltid från värdens egna tabeller, aldrig från det som skickas. ── */
-const PSKOTT={'762x39':24,'762psg':130,'762':30},mottagV={
- sk(p,x,y,z,dx,dy,dz,ai){const A=AMMO[AID[ai]],dm=A&&PSKOTT[A.id],d=V(dx,dy,dz);if(!dm||!p.s||d.lengthSq()<.5)return;p.s.rk=1;lastShot=now;const o=V(x,y,z);fireBullet(o,d.normalize(),dm,p.s.tk?.body||p.s.body,p.s,A);if(A.id==='762psg')snd.boom(o,.5);else snd.far(o)},
- gr(p,x,y,z,a,b,c,f){spawnNade(V(x,y,z),V(a,b,c).clampLength(0,32),clamp(f,.5,4)).by=p.s},
+const PSKOTT={};for(const k of AIX){const w=ARS[k];if(w.dmg)PSKOTT[w.am]=Math.max(PSKOTT[w.am]||0,w.dmg)}
+const mottagV={
+ sk(p,x,y,z,dx,dy,dz,ai){const A=AMMO[AID[ai]],dm=A&&PSKOTT[A.id],d=V(dx,dy,dz);if(!dm||!p.s||d.lengthSq()<.5)return;p.s.rk=1;lastShot=now;const o=V(x,y,z);fireBullet(o,d.normalize(),dm,p.s.tk?.body||p.s.body,p.s,A);const w=ARS[AIX[p.s.wep]];if(w?.snd&&!p.s.tk&&now-(p.ljT||0)>.03){p.ljT=now;gplay(w.snd,.9,{p:o,ref:12})}else if(p.s.tk)snd.far(o)},
+ gr(p,x,y,z,a,b,c,f,fl){spawnNade(V(x,y,z),V(a,b,c).clampLength(0,32),clamp(f,.5,4),false,!!(fl&2)).by=p.s},
+ rk(p,x,y,z,a,b,c,i){const w=ARS[AIX[i]],o=V(x,y,z);if(!w||w.t!=='raket'||!p.s||p.s.dead||now<(p.rkT||0))return;p.rkT=now+.3;spawnRk(o,V(a,b,c).clampLength(1,w.v),w,p.s,p.s.body);gplay(w.snd,1,{p:o,ref:16})},
  gl(p,x,y,z,a,b,c,ap){if(ap&&!p.s.tk)return;const o=V(x,y,z);spawnGl(o,V(a,b,c).clampLength(0,ap?260:66),!!ap,ap?p.s.tk.body:p.s.body,p.s);if(ap){snd.boom(o,1.1);p.s.tk.rec=1}},
  tom(p,x,y,z,a,b,c){if(now<(p.tomT||0))return;p.tomT=now+6;tomUt(V(x,y,z),V(a,b,c))},
  bom(p,x,y,z){CO.from=0;explode(V(x,y,z),4.6,270,{small:true,by:p.s})},
@@ -118,7 +122,7 @@ function lasRbs(a){const L=a.map(v=>clamp(v|0,0,9));DELAR.forEach((k,i)=>RBS.del
 function dorrNat(i,m,f,l){const D=DORR[i];if(!D)return;if(D.las&&!l)brytUpp(D);dorrTill(D,m,f,!!l)}
 /* Läget från en ansluten: [x,y,z,yaw,pitch,huk,vapen,flaggor,vx,vz, vagn (-1 = ingen), vagnens läge …] */
 function lagePeer(p,L){if(!Array.isArray(L)||!talOk(L)||L.length<11)return;const[x,y,z,yw,pt,cr,wp,f,vx,vz,ti]=L;let s=p.s;if(!s){s=p.s=dockaSoldat(0,x,z);if(!s)return;s.peer=p.nr;s.pos.set(x,y,z)}
- mal(s,clamp(x,-GH,GH),y,clamp(z,-GH,GH),vx,0,vz);s.vx=vx;s.vz=vz;s.my=yw;s.mp=clamp(pt,-1.5,1.5);s.mc=clamp(cr,0,1);s.aim=!!(f&2);vapenval(s,clamp(wp|0,0,7));const d=!!(f&16);if(d&&!s.dead){feed('Kamrat stupad');kropp(s)}s.dead=d?s.dead||now||1:0;
+ mal(s,clamp(x,-2040,2040),y,clamp(z,-2040,2040),vx,0,vz);s.vx=vx;s.vz=vz;s.my=yw;s.mp=clamp(pt,-1.5,1.5);s.mc=clamp(cr,0,1);s.aim=!!(f&2);vapenval(s,clamp(wp|0,0,AIX.length-1));const d=!!(f&16);if(d&&!s.dead){feed('Kamrat stupad');kropp(s)}s.dead=d?s.dead||now||1:0;
  const t=ti>=0&&tanks[ti]&&!tanks[ti].driver&&!tanks[ti].dead&&(!tanks[ti].peer||tanks[ti].peer===p.nr)?tanks[ti]:null;if(s.tk&&s.tk!==t){s.tk.peer=0;s.tk.frep=false;fjarrstyr(s.tk,false);s.tk=null}
  if(t){s.tk=t;t.peer=p.nr;fjarrstyr(t,true);mal(t,L[11],L[12],L[13],t.fwd.x*L[20],0,t.fwd.z*L[20]).q.set(L[14],L[15],L[16],L[17]).normalize();t.mty=L[18];t.mtp=L[19];t.ms=L[20];t.frep=!!L[21]}doltLage(s,f&4||d)}
 
@@ -141,13 +145,13 @@ function bakgrund(){if(CO.w)return;CO.w=new Worker(URL.createObjectURL(new Blob(
 
 /* ── Uppkoppling ── */
 const cSt=t=>$('cSt').textContent=t,kod=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint32Array(7));return[...b].map(v=>A[v%A.length]).join('')};
-const cFel=e=>({'peer-unavailable':'Hittar ingen match med den koden. Kontrollera koden och att värden har spelet öppet.','network':'Ingen kontakt med anslutningstjänsten. Kontrollera nätet och försök igen.','server-error':'Anslutningstjänsten svarar inte just nu. Försök igen om en stund.','browser-incompatible':'Webbläsaren saknar stöd för WebRTC.'}[e?.type]||'Anslutningen misslyckades. Försök igen.');
+const cFel=e=>({'peer-unavailable':'Hittar inget rum med den koden. Kontrollera koden och att värden har spelet öppet.','network':'Ingen kontakt med anslutningstjänsten. Kontrollera nätet, eller spela via '+WEBB,'server-error':'Anslutningstjänsten svarar inte just nu. Försök igen om en stund.','browser-incompatible':'Webbläsaren saknar stöd för WebRTC.'}[e?.type]||'Anslutningen misslyckades. Försök igen.');
 async function nyPeer(id){const{Peer}=await import('peerjs');return new Promise((ok,nej)=>{const p=id?new Peer(id):new Peer();p.on('open',()=>ok(p));p.on('error',nej)})}
 const cLas=b=>{for(const k of['cSkapa','cGa'])$(k).disabled=b;for(const e of $('cForm').elements)e.disabled=b};
-async function skapaMatch(){if(NET.on)return;if(camp.on){cSt('Co-op gäller försvaret. Tryck Bygg upp staden igen först.');return}cLas(true);$('cForm').hidden=true;cSt('Skapar matchen …');try{let id=kod(),p;try{p=await nyPeer(CO.pre+id)}catch(e){if(e?.type!=='unavailable-id')throw e;id=kod();p=await nyPeer(CO.pre+id)}
-  CO.peer=p;NET.host=NET.on=true;slow=false;setMode(1);$('cId').value=id;$('cKod').hidden=false;antal();bakgrund();p.on('connection',nyGast);/* tappad kontakt med tjänsten påverkar inte dem som redan är med */p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},3000)})}catch(e){cLas(false);cSt(cFel(e))}}
-function antal(){const n=CO.peers.filter(p=>p.redo).length;cSt(n?n+(n===1?' medspelare ansluten.':' medspelare anslutna.')+' Tryck Spela.':'Skicka koden till dina medspelare. De väljer Gå med i match. Du kan börja spela direkt.')}
-function nyGast(c){const neka=o=>{c.send({nej:o});setTimeout(()=>c.close(),800)};c.on('open',()=>{const m=c.metadata||{};if(m.v!==CO.v)return neka({fel:'Ni har olika versioner av spelet. Hämta senaste versionen båda två.'});if(m.fp!==COFP)return neka(m.qi!==qi?{qi}:{fel:'Ni har olika versioner av spelet. Hämta senaste versionen båda två.'});if(CO.peers.length>=CO.max)return neka({fel:'Matchen är full.'});
+async function skapaMatch(){if(NET.on)return;if(camp.on){cSt('Man kan inte spela ihop i Erövring. Tryck Bygg upp staden igen först.');return}cLas(true);$('cForm').hidden=true;cSt('Skapar rummet …');try{let id=kod(),p;try{p=await nyPeer(CO.pre+id)}catch(e){if(e?.type!=='unavailable-id')throw e;id=kod();p=await nyPeer(CO.pre+id)}
+  CO.peer=p;NET.host=NET.on=true;slow=false;setMode(1);$('cId').value=id;/* länken går till sidan där spelet ligger öppet för alla */$('cUrl').value=(/github\.io|localhost|127\.0|t\.test/.test(location.hostname)?location.href.replace(/[#?].*$/,''):WEBB)+'#match='+id;$('cKod').hidden=false;antal();bakgrund();p.on('connection',nyGast);/* tappad kontakt med tjänsten påverkar inte dem som redan är med */p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},3000)})}catch(e){cLas(false);cSt(cFel(e))}}
+function antal(){const n=CO.peers.filter(p=>p.redo).length;cSt(n?n+(n===1?' medspelare ansluten.':' medspelare anslutna.')+' Tryck Spela.':'Skicka länken eller koden till dina vänner. Länken öppnar spelet och ansluter direkt. Du kan börja spela medan du väntar.')}
+function nyGast(c){const neka=o=>{c.send({nej:o});setTimeout(()=>c.close(),800)};c.on('open',()=>{const m=c.metadata||{};if(m.v!==CO.v)return neka({fel:'Ni har olika versioner av spelet. Hämta senaste versionen båda två.'});if(m.fp!==COFP)return neka(m.qi!==qi?{qi}:{fel:'Ni har olika versioner av spelet. Hämta senaste versionen båda två.'});if(CO.peers.length>=CO.max)return neka({fel:'Rummet är fullt.'});
   let nr=2;while(CO.peers.some(p=>p.nr===nr))nr++;const p={nr,c,q:[],redo:false,t:performance.now(),s:null};CO.peers.push(p);
   c.on('data',d=>{p.t=performance.now();if(!d||typeof d!=='object')return;if(d.redo&&!p.redo){p.redo=true;feed('Spelare '+nr+' har anslutit',true);note('Spelare '+nr+' har anslutit');antal();return}if(!p.redo)return;if(d.l)lagePeer(p,d.l);if(Array.isArray(d.e)&&p.s)for(const e of d.e.slice(0,200)){if(!Array.isArray(e)||!Object.hasOwn(mottagV,e[0])||!talOk(e))continue;CO.from=nr;try{mottagV[e[0]](p,...e.slice(1))}catch(x){console.warn('co-op',e[0],x)}CO.from=0}});
   const bort=()=>tappa(p);c.on('close',bort);c.on('error',bort);
@@ -157,7 +161,7 @@ function tappa(p){for(const c of cars)if(c.drv&&c.drv.nr===p.nr)c.drv=null;if(p.
 async function gaMed(txt){if(NET.on)return;const id=String(txt).toUpperCase().replace(/^.*MATCH=/,'').replace(/[^A-Z0-9]/g,'');if(id.length!==7){cSt('Koden ska ha sju tecken.');return}
  /* staden måste vara orörd, annars börjar vi om från grunden och ansluter efter omladdningen */
  if(!orord())return omstart(id);cLas(true);cSt('Ansluter …');try{const p=CO.peer=await nyPeer(),c=CO.conn=p.connect(CO.pre+id,{reliable:true,metadata:{v:CO.v,fp:COFP,qi}});const tid=setTimeout(()=>fel(null,'Värden svarar inte. Ibland stoppar ett nätverk direkta anslutningar, prova ett annat nät.'),20000),fel=(e,t)=>{clearTimeout(tid);if(NET.cli)return;CO.conn=null;p.destroy();cLas(false);cSt(t||cFel(e))};
-  p.on('error',e=>fel(e));c.on('error',e=>fel(e));c.on('close',()=>NET.cli?brutet('Värden avslutade matchen'):0);
+  p.on('error',e=>fel(e));c.on('error',e=>fel(e));c.on('close',()=>NET.cli?brutet('Värden stängde rummet'):0);
   c.on('data',d=>{CO.t=performance.now();if(d.nej){if(Number.isInteger(d.nej.qi)&&!/omg=1/.test(location.hash)){store.set('grusby-q',clamp(d.nej.qi,0,2));return omstart(id,'&omg=1')}return fel(null,String(d.nej.fel||'Ni har olika versioner av spelet.'))}
    if(d.in){clearTimeout(tid);if(!orord())return omstart(id);anslut(d.in);return}if(!NET.cli)return;CO.tyst=true;if(d.e)for(const e of d.e)if(Object.hasOwn(mottag,e[0])){try{mottag[e[0]](...e.slice(1))}catch(x){console.warn('co-op',e[0],x)}NET.app=false}if(d.s)lasBild(d.s);CO.tyst=false})}catch(e){cLas(false);cSt(cFel(e))}}
 function omstart(id,x=''){location.hash='match='+id+x;location.reload()}
@@ -166,14 +170,15 @@ function anslut(d){NET.cli=NET.on=true;CO.nr=d.nr;CO.q=[];CO.t=performance.now()
  for(const t of tanks){fjarrstyr(t,true);for(let i=0;i<t.body.numColliders();i++)t.body.collider(i).setCollisionGroups((8<<16)|0xffff)}
  const h=d.hist;CO.tyst=true;for(const b of h.bygg)byggUt(...b);for(let i=0;i<h.krat.length;i+=4)crater(V(h.krat[i],0,h.krat[i+1]),h.krat[i+2],h.krat[i+3]);
  for(let i=0;i<h.dead.length;i+=2){const p=delN(h.dead[i],h.dead[i+1]);if(p){NET.app=true;if(detach(p))p.pool.del(p.id);NET.app=false}}
- if(h.bro)sprangBro(true);for(const s of h.strom||[])strombort(String(s),true);for(const[i,a,l]of h.dorr||[]){const D=DORR[i];if(D){D.a=D.mal=a;D.las=!!l;dorrPose(D)}}for(const id of h.pd){const o=propNr(id);if(o)killProp(o)}for(const id of h.pf){const o=propNr(id);if(o&&!o.dead&&o.fixed){NET.app=true;freeProp(o);NET.app=false}}CO.tyst=false;
+ if(h.bro)sprangBro(true);for(const i of h.rh||[])mottag.rh(i);for(const a of h.rl||[])mottag.rl(...a);for(const s of h.strom||[])strombort(String(s),true);for(const[i,a,l]of h.dorr||[]){const D=DORR[i];if(D){D.a=D.mal=a;D.las=!!l;dorrPose(D)}}for(const id of h.pd){const o=propNr(id);if(o)killProp(o)}for(const id of h.pf){const o=propNr(id);if(o&&!o.dead&&o.fixed){NET.app=true;freeProp(o);NET.app=false}}CO.tyst=false;
  for(const l of[...luft])l.bort();FS.n=clamp(d.fas|0,1,4);if(Array.isArray(d.rbs))lasRbs(d.rbs);
  bakgrund();$('cForm').hidden=true;cSt('Ansluten som spelare '+d.nr+'. Tryck Spela.');history.replaceState(null,'',location.pathname+location.search);CO.redo=true;CO.conn.send({redo:1})}
 function brutet(t){if(!NET.cli||CO.slut)return;CO.slut=true;CO.redo=false;NET.on=false;try{CO.peer.destroy()}catch{}document.exitPointerLock?.();pause();$('play').disabled=true;cSt(t+'. Tryck Bygg upp staden igen för att börja om.')}
 $('cSkapa').onclick=skapaMatch;$('cGa').onclick=()=>{$('cForm').hidden=!$('cForm').hidden;if(!$('cForm').hidden)$('cIn').focus()};$('cForm').onsubmit=e=>{e.preventDefault();gaMed($('cIn').value)};
-$('cKopia').onclick=async()=>{try{await navigator.clipboard.writeText($('cId').value);$('cKopia').textContent='Kopierad'}catch{$('cId').select();$('cKopia').textContent='Tryck Cmd/Ctrl+C'}setTimeout(()=>$('cKopia').textContent='Kopiera',1800)};
+const kopiera=(b,f,e)=>$(b).onclick=async()=>{const t=$(b).textContent;try{await navigator.clipboard.writeText(f());$(b).textContent='Kopierad'}catch{$(e).select();$(b).textContent='Tryck Cmd/Ctrl+C'}setTimeout(()=>$(b).textContent=t,1800)};
+kopiera('cKopia',()=>$('cId').value,'cId');kopiera('cLank',()=>$('cUrl').value,'cUrl');
 addEventListener('pagehide',()=>{try{CO.peer?.destroy()}catch{}});
 /* Namn över medspelarna */
 const vanE=new Map();NET.hud=()=>{for(const[s,e]of vanE)if(!sols.includes(s)){e.remove();vanE.delete(s)}for(const s of sols){if(!s.peer)continue;let e=vanE.get(s);if(!e){e=document.createElement('span');e.textContent=s.peer===1?'Värd':'Spelare '+s.peer;$('van').append(e);vanE.set(s,e)}mkV.set(s.pos.x,s.pos.y+(s.dold&&!s.dead?3.4:2.15),s.pos.z).project(camera);const syn=!s.dead&&mkV.z<1&&Math.abs(mkV.x)<1&&Math.abs(mkV.y)<1&&!kartaPa;e.style.display=syn?'':'none';if(syn)e.style.transform=`translate(${(mkV.x*.5+.5)*innerWidth}px,${(-mkV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}};
-Object.assign(window.__g,{CO,NET,HIST,COFP,skapaMatch,gaMed,lagesbild,sol0,veh0,cars0,structs});
+Object.assign(window.__g,{ARS,AIX,wg,shells,shootGun,shootRk,throwNade,HUSU,CO,NET,HIST,COFP,skapaMatch,gaMed,lagesbild,sol0,veh0,cars0,structs});
 {const m=/match=([A-Za-z0-9]+)/.exec(location.hash);if(m){$('cForm').hidden=false;$('cIn').value=m[1].toUpperCase();gaMed(m[1])}}

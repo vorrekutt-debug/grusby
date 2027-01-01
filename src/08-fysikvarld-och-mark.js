@@ -74,7 +74,7 @@ const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
 groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap},kmT:{value:kmT}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float burn;attribute vec2 info;varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBu=burn;vI=info;vW=position;vH=position;vN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN,kmT;float ste;float kG,kV,kC;
+ varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN,kmT;float ste,spr=0.,brn=0.,plt=0.;float kG,kV,kC;
  float bx(vec2 p,float a,float b,float c,float d){return max(max(a-p.x,p.x-c),max(b-p.y,p.y-d));}
  float hart(vec2 p){return min(min(min(min(min(min(min(min(min(min(min(min(99.,bx(p,-290.0,-284.0,-270.0,-20.0)),bx(p,-262.5,-281.0,-253.5,-24.0)),bx(p,-271.0,-280.0,-253.0,-271.0)),bx(p,-271.0,-154.0,-253.0,-145.0)),bx(p,-271.0,-33.0,-253.0,-24.0)),bx(p,-254.0,-286.0,-217.0,-58.0)),bx(p,-241.0,-60.0,-233.0,-3.0)),bx(p,3.0,-262.0,61.0,-208.0)),bx(p,-218.0,-206.0,-206.0,-198.0)),bx(p,-30.0,-206.0,3.0,-198.0)),bx(p,-44.0,-237.0,-4.0,-227.0)),bx(p,-255.0,3.0,-245.0,41.0));}
  float rx(vec2 w){w=abs(w);float d=w.x;if(w.y<60.)d=min(d,abs(w.x-56.));if(w.y<134.)d=min(d,abs(w.x-130.));return d;}float pud;`)
@@ -86,6 +86,11 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  kV=max(yard*(1.-road),smoothstep(.62,.7,n2)*.5*(1.-road));kG=(1.-road)*(1.-kV);kV*=1.-rg;kG=mix(kG,(1.-road)*smoothstep(.4,.6,km.g),rg);ste=rg*(1.-road)*smoothstep(.35,.65,km.r);
  vec2 w2=mat2(.8,.6,-.6,.8)*w;vec3 c=mix(texture2D(map,w*.33).rgb,texture2D(map,w2*.21).rgb,smoothstep(.4,.6,n))*(.75+n*.5);{float ol=smoothstep(.74,.86,texture2D(nt,w*.21+.7).r+.25*n2);c*=1.-.45*ol*road;}
  float wear=smoothstep(.35,.6,n2);vec2 al=w;
+ /* asfaltens detaljer nära kameran: sten i bindemedlet, sprickor, lagningar och brunnslock */
+ {float nara=1.-smoothstep(14.,45.,length(vViewPosition)),s1=texture2D(nt,w*2.3).g,s2=texture2D(nt,w*5.1+.3).r;c*=1.+nara*((s1-.5)*.5+(s2-.5)*.35);
+  float a1=texture2D(nt,w*.043+texture2D(nt,w*.21).rg*.05).r,a2=texture2D(nt,w*.037+.5+texture2D(nt,w*.27).gr*.05).g;spr=(1.-smoothstep(.0,.0045,abs(a1-.5)))*smoothstep(.45,.62,texture2D(nt,w*.011).r)+(1.-smoothstep(.0,.0035,abs(a2-.47)))*smoothstep(.52,.66,texture2D(nt,w*.013+.4).g);spr=clamp(spr,0.,1.);c*=1.-.62*spr*nara;
+  vec2 q=w/vec2(11.,15.),i=floor(q),f=fract(q)-.5;float r0=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453),r3=fract(r0*57.3),r4=fract(r0*91.7);if(r0>.66){vec2 z=abs(f)-vec2(.14+.2*r3,.07+.24*r4);float p=max(z.x*11.,z.y*15.);c*=p<0.?.66:1.;c*=1.-.6*(1.-smoothstep(.02,.07,abs(p)));}
+  vec2 m=(q-i-vec2(.3+.4*r3,.3+.4*r4))*vec2(11.,15.);float Rr=length(m);if(r0<.3&&Rr<.36&&r<3.4){float mo=step(.45,fract(m.x*9.))*step(.45,fract(m.y*9.));c=mix(vec3(.035),vec3(.13,.125,.12),mo*.7+.15)*(Rr>.3?.5:1.);brn=1.;}}
  float ln=0.;if(rr.x<4.&&rr.y>9.)ln=step(rr.x,.07)*step(.45,fract(w.y/6.));if(rr.y<4.&&rr.x>9.)ln=max(ln,step(rr.y,.07)*step(.45,fract(w.x/6.)));
  if(mw<66.&&rr.x<3.6&&rr.y>5.&&rr.y<7.6)ln=step(.5,fract(w.x*.9));if(mw<66.&&rr.y<3.6&&rr.x>5.&&rr.x<7.6)ln=step(.5,fract(w.y*.9));
  /* Bromma: betongplattor, bana med trösklar, mittlinje och svarta sättningsspår, gula taxilinjer */
@@ -96,7 +101,7 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  c=mix(c,vec3(.6),ln*(.35+.5*wear));
  c*=1.-.25*smoothstep(1.3,.0,abs(abs(r-2.)-.8))*(1.-ln);
  vec3 g=texture2D(gA,w*.21).rgb*(.6+texture2D(gA,w*.037).g*2.2),v=texture2D(vA,w*.3).rgb*(.7+n*.5);
- c*=1.-.34*rg*(1.-road);c=mix(mix(c,v,kV),g,kG);{vec3 pl=texture2D(cA,w*.5).rgb*(.55+.6*n);vec2 pf=abs(fract(w*1.43)-.5);vec3 sl=vec3(.175,.172,.166)*(.72+.5*n2)*(1.-.5*smoothstep(.465,.49,max(pf.x,pf.y)));c=mix(c,mix(sl,pl,smoothstep(.45,.55,n)*.25),ste);c=mix(c,vec3(.44,.43,.41)*(.7+.5*n2),rg*(1.-road)*smoothstep(.4,.6,km.b)*(1.-step(.5,km.g)));}
+ c*=1.-.34*rg*(1.-road);c=mix(mix(c,v,kV),g,kG);{vec3 pl=texture2D(cA,w*.5).rgb*(.55+.6*n);vec2 pg0=w*vec2(1.43,2.86);pg0.x+=.5*mod(floor(pg0.y),2.);vec2 pi0=floor(pg0),pf=abs(fract(pg0)-.5);float pr0=fract(sin(dot(pi0,vec2(41.3,17.7)))*9543.1);plt=ste;float fg0=max(smoothstep(.478,.492,pf.x),smoothstep(.455,.485,pf.y));vec3 sl=mix(vec3(.168,.165,.16),vec3(.2,.188,.172),pr0)*(.8+.3*pr0)*(.66+.55*n2)*(.86+.3*texture2D(nt,w*1.9).g)*(1.-.72*fg0);sl*=1.-.3*smoothstep(.55,.75,texture2D(nt,w*.07+.2).r);c=mix(c,mix(sl,pl,smoothstep(.45,.55,n)*.25),ste);c=mix(c,vec3(.44,.43,.41)*(.7+.5*n2),rg*(1.-road)*smoothstep(.4,.6,km.b)*(1.-step(.5,km.g)));}
  float fld=0.;
  vec3 soil=vec3(.17,.118,.075)*(.55+n2*.9);
  float tw=smoothstep(.25,1.4,abs(vH.y-vI.y<-.6&&vI.x<.1?1.4:0.));c=mix(c,soil*.8,tw);
@@ -119,7 +124,8 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  diffuseColor.rgb*=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*(.75+.3*texture2D(nt,vW.xz*.05).r),.96,max(max(kG,kV),smoothstep(0.,.4,vBu)));roughnessFactor=mix(roughnessFactor*(1.-.25*pud),.035,pud);')
  .replace('#include <normal_fragment_maps>',`vec3 gn=mix(mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(vNm,vW.xz*.3).xyz,kV),texture2D(gN,vW.xz*.21).xyz,kG);gn=mix(gn,texture2D(cN,vW.xz*.5).xyz,kC)*2.-1.;
- mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=1.-pud*.985;normal=normalize(tb*vec3(gn.xy,gn.z));`)
+ mat3 tb=mat3(normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),normal);gn.xy*=(1.-pud*.985)*mix(.55,1.,max(max(kG,kV),kC))*(1.-.6*plt);normal=normalize(tb*vec3(gn.xy,gn.z));
+ {/* fasade kanter på plattorna, sprickor som kanter */float na=1.-smoothstep(10.,40.,length(vViewPosition));if(plt>.3){vec2 g=vW.xz*vec2(1.43,2.86);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),f=fract(g)-.5;float r=fract(sin(dot(i,vec2(41.3,17.7)))*9543.1);vec2 b=sign(f)*vec2(smoothstep(.45,.49,abs(f.x)),smoothstep(.42,.485,abs(f.y)))*.55+(vec2(r,fract(r*7.3))-.5)*.05;normal=normalize(normal+(viewMatrix*vec4(b.x,0.,b.y,0.)).xyz*na*plt);}}`)
  /* alfakanalen bär hur mycket ytan speglar: blanka pölar, läses i 22 */
  .replace('#include <dithering_fragment>','gl_FragColor.a=1.-pud*.9;')};
 const gg=new THREE.BufferGeometry(),gPos=new Float32Array((GN+1)**2*3),gNor=new Float32Array((GN+1)**2*3),gUv=new Float32Array((GN+1)**2*2);

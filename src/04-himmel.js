@@ -2,9 +2,9 @@
    Enkel spridning i luft (Rayleigh och Mie) längs siktlinjen, två molnlager med egenskugga, stjärnor och måne.
    SUN är riktningen till det ljus som lyser: solen på dagen, månen på natten. SOL är alltid solen. */
 const SOL=V(-.66,.4,.44).normalize(),TID={h:13.2,fart:0,pa:false},LJUS={dag:1,mulen:-.28}/* alltid dagsljus och klart väder */;
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sol:{value:SOL},t:{value:0},fogc:{value:FOG},natt:nattU,mulen:{value:.35},eld:{value:0}},
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sol:{value:SOL},t:{value:0},fogc:{value:FOG},natt:nattU,mulen:{value:.35},eld:{value:0},skiva:{value:1}},
 vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-fragmentShader:`varying vec3 d;uniform vec3 sol,fogc;uniform float t,natt,mulen,eld;
+fragmentShader:`varying vec3 d;uniform vec3 sol,fogc;uniform float t,natt,mulen,eld,skiva;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<6;i++){s+=a*n(p);p=m*p*2.03+17.;a*=.5;}return s;}
@@ -30,7 +30,7 @@ void main(){vec3 v=normalize(d);float y=max(v.y,0.);float mu=max(dot(v,sol),0.);
    vec3 cc=mix(sk*.8,lju*1.15+sk*.55,l)+lju*pow(mu,12.)*(1.-dn)*1.6;float a=dn*.5*(1.-T);C+=cc*a;T+=a;}
   float f=smoothstep(.012,.16,v.y);c=mix(c,C/max(T,.001),T*f*.96);}
  /* sol, mjuk skiva med gloria */
- c+=solC*(smoothstep(.99988,.99996,dot(v,sol))*42.*step(-.01,v.y)+pow(mu,900.)*2.+pow(mu,60.)*.22)*(1.-mulen*.5);
+ c+=solC*(smoothstep(.99988,.99996,dot(v,sol))*42.*skiva*step(-.01,v.y)+pow(mu,900.)*2.+pow(mu,60.)*.22)*(1.-mulen*.5);
  /* dis vid horisonten, och eldsken från en brinnande stad om natten */
  c=mix(fogc*1.02,c,smoothstep(-.01,.13,v.y));c+=vec3(1.,.32,.08)*eld*exp(-y*9.)*(.5+.5*n(v.xz*3.+t*.05))*.09*natt;
  gl_FragColor=vec4(c,1.);}`});
@@ -44,8 +44,8 @@ let dyT=0,dyV=V();
 const now0=()=>performance.now()/1000;
 function dygn(dt,tv){if(TID.pa&&!tv)TID.h=(TID.h+dt*TID.fart)%24;solLage(TID.h,SOL);const e=SOL.y;let i=0;while(i<DAGF.length-2&&e>DAGF[i+1][0])i++;const A=DAGF[i],B=DAGF[i+1],t=clamp((e-A[0])/(B[0]-A[0]),0,1),mu=LJUS.mulen;FOG.setRGB(lerp(A[1],B[1],t),lerp(A[2],B[2],t),lerp(A[3],B[3],t));FOG.multiplyScalar(1-mu*.22);scene.fog.color.copy(FOG);
  const nt=nattU.value=sstep(.06,-.13,e),dag=LJUS.dag=1-nt;skyMat.uniforms.mulen.value=mu;
- const ds=sstep(-.02,.14,e),mk=sstep(-.1,-.2,e);if(mk>0){SUN.set(-SOL.x,Math.max(.42,-SOL.y),-SOL.z).normalize();sun.color.setRGB(.55,.7,1);sun.intensity=.42*mk*(1-mu*.6)}else{SUN.copy(SOL);if(SUN.y<.075)SUN.setY(.075).normalize();const w=sstep(.42,.02,e);sun.color.setRGB(1,lerp(.9,.5,w),lerp(.76,.2,w));sun.intensity=5.6*ds*(1-mu*.62)}
- hemi.intensity=lerp(.085,.85,sstep(-.18,.2,e))*(1+mu*.25);hemi.color.setRGB(.42+.0*dag,.6,.82);scene.environmentIntensity=lerp(.75,1.1,dag);
+ const ds=sstep(-.02,.14,e),mk=sstep(-.1,-.2,e);if(mk>0){SUN.set(-SOL.x,Math.max(.42,-SOL.y),-SOL.z).normalize();sun.color.setRGB(.55,.7,1);sun.intensity=.42*mk*(1-mu*.6)}else{SUN.copy(SOL);if(SUN.y<.075)SUN.setY(.075).normalize();const w=sstep(.42,.02,e);sun.color.setRGB(1,lerp(.945,.5,w),lerp(.85,.2,w));sun.intensity=5.6*ds*(1-mu*.62)}
+ hemi.intensity=lerp(.085,.62,sstep(-.18,.2,e));hemi.color.setRGB(.62,.7,.8);scene.environmentIntensity=lerp(.75,1.35,dag);
  if(tv||now0()-dyT>9&&dyV.distanceTo(SOL)>.03){dyT=now0();dyV.copy(SOL);nyMiljo()}}
 dyV.set(9,9,9);
 /* TID.pa styrs av spelslingan; första läget räknas här så att resten av laddningen har ljus */
