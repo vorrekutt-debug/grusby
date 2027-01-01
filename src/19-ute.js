@@ -43,9 +43,9 @@ const UTNR={value:104};
   const im=new THREE.InstancedMesh(B[k].g,B[k].m,L.length);L.forEach((a,q0)=>im.setMatrixAt(q0,tM.compose(V(a[0],groundH(a[0],a[1])-.1,a[1]),tQ.setFromAxisAngle(YAW,a[0]),V(a[3],a[3],a[3]))));im.computeBoundingSphere();scene.add(im);UTR.push({m:im,x:(i+.5)*512-2048,z:(j+.5)*512-2048,r:1400})}}
 /* ── Kolliderare nära spelaren ── */
 const ufC=new Map(),ufR=new Map(),ufPa=new Map();UF.forEach((u,i)=>{const r=Math.max(u[3],u[5]),x0=u[0]-(r>30?r:0),x1=u[0]+(r>30?r:0);utL(ufC,u[0],u[2]).push(i);if(r>30)for(const[a,b]of[[-r,0],[r,0],[0,-r],[0,r]])if(u[3]>30?a:b)utL(ufC,u[0]+a,u[2]+b).push(i)});
-const ufC0=new Set(UF.keys());const ufE=new THREE.Euler(),mkM={};
+const ufC0=new Set(UF.keys());setTimeout(()=>UF.forEach((u,i)=>{if(u.fast)ufOn(i)}));const ufE=new THREE.Euler(),mkM={};
 function ufOn(i){if(ufPa.has(i))return;const u=UF[i];if(u.bort)return;ufE.set(u[7],u[6],0,'YXZ');const c=world.createCollider(CD.cuboid(u[3],u[4],u[5]).setTranslation(u[0],u[1],u[2]).setRotation(tQ.setFromEuler(ufE)).setFriction(.9));colMap.set(c.handle,mkM[u[8]]??={kind:'mur',mat:u[8]});ufPa.set(i,c)}
-function ufOff(i){const c=ufPa.get(i);if(c){colMap.delete(c.handle);world.removeCollider(c,false);ufPa.delete(i)}}
+function ufOff(i){const c=ufPa.get(i);if(c&&(!UF[i].fast||UF[i].bort)){colMap.delete(c.handle);world.removeCollider(c,false);ufPa.delete(i)}}
 let utX=1e9,utZ=0,utC0='',utNt=0;
 function utFyll(x,z){const c0=Math.floor((x+2048)/UT_CELL),c1=Math.floor((z+2048)/UT_CELL),n={},G={};for(let a=c0-3;a<=c0+3;a++)for(let b=c1-3;b<=c1+3;b++){const l=a>=0&&b>=0&&utI.get((a<<8)|b);if(l)for(const e of l){if(e.bort)continue;const t=e.t==='bil'?'bil_'+e.k:e.t,p=utP[t];if(!p)continue;const d=Math.hypot(e.x-x,e.z-z);if(d<p.r)(G[t]||(G[t]=[])).push([d,e])}}
  let min=120;for(const t in utP){const p=utP[t],g=G[t]||[];if(g.length>p.cap){g.sort((a,b)=>a[0]-b[0]);if(t.startsWith('trad'))min=Math.min(min,g[p.cap-1][0]);g.length=p.cap}for(const im of p.L){g.forEach(([,e],i)=>{im.setMatrixAt(i,tM.compose(tP.set(e.x,e.y,e.z),tQ.setFromAxisAngle(YAW,e.h),tS.set(e.sx||e.s,p.sy?e.sy:e.s,e.s)))});im.count=g.length;im.instanceMatrix.needsUpdate=true}if(p.farg){const im=p.L[0];g.forEach(([,e],i)=>im.setColorAt(i,tC.set(e.c)));if(im.instanceColor)im.instanceColor.needsUpdate=true}}UTNR.value=min-14}

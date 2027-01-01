@@ -7,8 +7,8 @@ function part(g,c,x=0,y=0,z=0,rx=0,ry=0,rz=0){g=g.index?g.toNonIndexed():g;for(c
 const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(r,h,n=14,r2=r)=>new THREE.CylinderGeometry(r2,r,h,n);
 const mesh=(list,mat)=>{const m=new THREE.Mesh(Array.isArray(list)?mergeGeometries(list):list,mat);m.castShadow=m.receiveShadow=true;return m};
 /* o: fast tills den träffas (fixed) eller lös från start */
-let propN=0;const TOUGH={metal:230,concrete:300,car:260,plast:60,wood:90,cloth:60}; // hållfasthet för föremål utan eget sätt att gå sönder
-function prop(o){o.nid=o.shard?'s':propN++;const g=o.g,b=world.createRigidBody((o.fixed?RAPIER.RigidBodyDesc.fixed():RAPIER.RigidBodyDesc.dynamic()).setTranslation(o.x,o.y||0,o.z).setRotation(tQ.setFromAxisAngle(YAW,o.yaw||0)).setAngularDamping(.3));
+let LADDAT=false,propN=0;const TOUGH={metal:230,concrete:300,car:260,plast:60,wood:90,cloth:60}; // hållfasthet för föremål utan eget sätt att gå sönder
+function prop(o){if(!LADDAT&&iKvart(o.x,o.z,.9)){const[a,b]=friFr(o.x,o.z,1.3);o.y=(o.y||0)+groundH(a,b)-groundH(o.x,o.z);o.x=a;o.z=b}o.nid=o.shard?'s':propN++;const g=o.g,b=world.createRigidBody((o.fixed?RAPIER.RigidBodyDesc.fixed():RAPIER.RigidBodyDesc.dynamic()).setTranslation(o.x,o.y||0,o.z).setRotation(tQ.setFromAxisAngle(YAW,o.yaw||0)).setAngularDamping(.3));
  o.cs=o.cols.map(d=>{const c=world.createCollider(d.setFriction(.7).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(o.fixed?9000:2500),b);colMap.set(c.handle,o);return c});
  Object.assign(o,{kind:'prop',body:b,hp:o.hp??100,rad:o.rad||1});mortal(o);o.pos=g.position;g.position.copy(b.translation());g.quaternion.copy(b.rotation());if(o.inst)instSet(o);else scene.add(g);objs.push(o);return o}
 function instSet(o,zero){o.g.updateMatrix();for(const m of o.inst){m.setMatrixAt(o.ii,zero?ZERO:o.g.matrix);m.instanceMatrix.needsUpdate=true}}

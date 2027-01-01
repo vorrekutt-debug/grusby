@@ -8,7 +8,7 @@ scene.add(camera);
 const nattU={value:0};
 const SUN=V(-.66,.4,.44).normalize();
 const FOG=new THREE.Color(.56,.59,.62);
-scene.fog=new THREE.FogExp2(FOG,.0021);
+scene.fog=new THREE.FogExp2(FOG,.0008);
 const sun=new THREE.DirectionalLight(new THREE.Color(1,.8,.55),5.6);
 sun.castShadow=true;sun.shadow.mapSize.set(q.shadow,q.shadow);sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;
 {const c=sun.shadow.camera;c.left=c.bottom=-58;c.right=c.top=58;c.near=1;c.far=260}

@@ -209,9 +209,9 @@ function pieceAt(H,p){const l=p.clone().sub(H.o).applyQuaternion(tQ.copy(H.yaw).
 function blockPile(x,z,list,yaw=0,y=groundH(x,z)){const H=new Struct(x,z,yaw,y);for(const[m,p,s,g,o]of list)H.add(m,m,p,s,{ground:g,...o}).lvl=0;H.done();return H}
 
 
-/* kyrka och torg i nordväst */
-house({x:-38,z:-34,w:16,d:10,fl:2,tint:'vit',yaw:0,pitch:1.05,big:1,seedDoor:0});
-house({x:-26.4,z:-34,w:6,d:6,fl:4,tint:'vit',roof:'spire',seedDoor:1});
+/* Klara kyrka i rött tegel */
+house({x:-38,z:-34,w:16,d:10,fl:2,mat:'brick',tint:'tegel',yaw:0,pitch:1.05,big:1,seedDoor:0});
+house({x:-26.4,z:-34,w:6,d:6,fl:5,mat:'brick',tint:'tegel',roof:'spire',seedDoor:1});
 /* glasobelisken på Sergels torg */
 {const L=[];for(let k=0;k<2;k++)L.push(['concrete',V(0,.2+k*.35,0),V(4-k*1.2,.38,4-k*1.2),k===0]);for(let k=0;k<7;k++){L.push(['metal',V(0,1.35+k*1.2,0),V(.22,1.2,.22),0,{hp:2,col:col([.7,.74,.78])}]);for(const[a,b]of[[.4,0],[-.4,0],[0,.4],[0,-.4]])L.push(['glass',V(a,1.35+k*1.2,b),a?V(.1,1.16,.9):V(.7,1.16,.1),0])}blockPile(-15.5,-12.5,L)}
 /* Tunnelbanenedgångar: betongväggar runt sänkan, tjockt tak över rummet */
@@ -246,14 +246,14 @@ function rad(ax,c,from,yaw,d,L){let u=from;for(const h of L){if(typeof h==='numb
 /* Gamla stan i väster: smala gränder, 2,5 m som trängst, och ett litet torg */
 {const G={win:'gammal',fh:2.8};
  rad('z',-118.85,8.25,-T,9.2,[[1,1,3,'plaster','ockra','rod','sadel',{...G,kupa:1}],[0,1,4,'plaster','terra','svart','gavel',G],[1,2,3,'plaster','gul','rod','mansard',{...G,kupa:1}],36.25,[1,1,2,'brick','tegel','svart','gavel',G],[1,0,3,'plaster','rosa','koppar','gavel',G],[0,2,4,'plaster','gra','svart','sadel',{...G,balc:2}]]);
- if(qi)rad('z',-107,8.25,T,9.5,[[1,2,3,'plaster','vit','rod','sadel',{...G,shop:2}],22.25,[1,1,4,'plaster','terra','koppar','mansard',{...G,burs:1}],[2,2,3,'plaster','ockra','svart','sadel',{...G,kupa:1,list:1}],[0,1,2,'planks','rodt','svart','gavel',G],52.25,[1,0,3,'plaster','gul','rod','gavel',G]]);
+ if(qi)rad('z',-107,8.25,T,9.5,[[1,2,3,'plaster','vit','rod','sadel',{...G,shop:2}],22.25,[1,1,4,'plaster','terra','koppar','mansard',{...G,burs:1}],[2,2,3,'plaster','ockra','svart','sadel',{...G,kupa:1,list:1}],[0,1,2,'plaster','rodt','svart','gavel',G],52.25,[1,0,3,'plaster','gul','rod','gavel',G]]);
  rad('z',-95,8.25,-T,9.5,[[1,1,3,'plaster','rosa','svart','gavel',{...G,shop:2}],[0,2,4,'plaster','gul','koppar','mansard',{...G,burs:1}],28.25,[1,0,3,'plaster','gron','rod','gavel',G],[1,2,4,'brick','tegel','koppar','sadel',{...G,shop:1,kupa:1}],48.25,[1,2,3,'plaster','bla','svart','sadel',{...G,kupa:1}]]);
- rad('z',-81.25,8.25,T,8.9,[[2,1,4,'plaster','ockra','svart','mansard',{...G,shop:2,list:1}],38.25,[1,1,3,'plaster','vit','rod','gavel',{...G,shop:2}],[1,2,2,'planks','rodt','svart','sadel',G]])}
+ rad('z',-81.25,8.25,T,8.9,[[2,1,4,'plaster','ockra','svart','mansard',{...G,shop:2,list:1}],38.25,[1,1,3,'plaster','vit','rod','gavel',{...G,shop:2}],[1,2,2,'plaster','rodt','svart','sadel',G]])}
 /* Söder om strömmen: trähus och låga stenhus */
 if(qi){const G={win:'gammal',fh:2.8};
- rad('x',93,-123.75,HP2,9.4,[[1,2,2,'planks','rodt','svart','sadel',{...G,kupa:1}],[1,1,3,'plaster','gul','rod','gavel',G],-101.75,[2,2,3,'plaster','gra','svart','mansard',{...G,list:1}],[0,1,2,'planks','gron','svart','gavel',G],-79.75,[1,1,2,'planks','ockra','rod','gavel',{...G,shop:2}],[1,0,3,'planks','vit','svart','gavel',G]]);
- rad('x',107,-123.75,0,9.5,[[0,2,3,'plaster','rosa','svart','sadel',{...G,shop:2}],[1,2,2,'planks','rodt','rod','sadel',G],-101.75,[1,1,4,'brick','tegel','svart','platt',{win:'funkis',balc:1}],[1,2,3,'plaster','terra','koppar','sadel',{...G,burs:1}],-79.75,[2,1,3,'plaster','ockra','svart','mansard',{...G,kupa:1}]]);
- rad('x',119,-123.75,HP2,9.4,[[1,1,2,'planks','gul','svart','gavel',G],[1,1,2,'planks','rodt','rod','gavel',G],-103.75,[1,1,2,'planks','vit','svart','gavel',G],-93.75,[1,2,2,'planks','rodt','svart','sadel',{...G,balc:2}],-79.75,[1,1,2,'planks','bla','rod','gavel',G],[0,1,2,'planks','rodt','svart','gavel',G]])}
+ rad('x',93,-123.75,HP2,9.4,[[1,2,2,'plaster','rodt','svart','sadel',{...G,kupa:1}],[1,1,3,'plaster','gul','rod','gavel',G],-101.75,[2,2,3,'plaster','gra','svart','mansard',{...G,list:1}],[0,1,2,'plaster','gron','svart','gavel',G],-79.75,[1,1,2,'plaster','ockra','rod','gavel',{...G,shop:2}],[1,0,3,'plaster','vit','svart','gavel',G]]);
+ rad('x',107,-123.75,0,9.5,[[0,2,3,'plaster','rosa','svart','sadel',{...G,shop:2}],[1,2,2,'plaster','rodt','rod','sadel',G],-101.75,[1,1,4,'brick','tegel','svart','platt',{win:'funkis',balc:1}],[1,2,3,'plaster','terra','koppar','sadel',{...G,burs:1}],-79.75,[2,1,3,'plaster','ockra','svart','mansard',{...G,kupa:1}]]);
+ rad('x',119,-123.75,HP2,9.4,[[1,1,2,'plaster','gul','svart','gavel',G],[1,1,2,'plaster','rodt','rod','gavel',G],-103.75,[1,1,2,'plaster','vit','svart','gavel',G],-93.75,[1,2,2,'plaster','rodt','svart','sadel',{...G,balc:2}],-79.75,[1,1,2,'plaster','bla','rod','gavel',G],[0,1,2,'plaster','rodt','svart','gavel',G]])}
 /* Norrort: lamellhus och ett punkthus i funkis */
 if(qi)[[-46,-145.5,0,2,2,4,'vit'],[-26,-145.5,0,2,3,4,'gul'],[-46,-165,0,2,2,4,'gron'],[-24,-164,T,1,1,7,'gra'],[-47,-181,HP2,2,2,3,'rosa'],[-26,-181,HP2,3,2,3,'ockra']].forEach(([x,z,yaw,nl,nr,fl,tint],i)=>cityHouse({x,z,yaw,nl,nr,fl,d:10+i%2,tint,mat:i===3?'brick':'plaster',plat:'svart',roof:i%3===1?'sadel':'platt',win:'funkis',fh:2.8,balc:1+i%2}));
 /* Öster: tunga kvarter med en trång bakgata */
@@ -282,6 +282,6 @@ await new Promise(r=>setTimeout(r));
 /* trädgårdsmurar */
 for(const[x,z,n,yaw]of[[28,-28,5,0],[28,-24.5,3,T],[-28,28,4,T],[28,30,4,0],[-45,-14,5,0]]){const L=[];for(let i=0;i<n;i++){const a=(i-n/2+.5)*1.8,g=groundH(x+a*Math.cos(yaw),z-a*Math.sin(yaw))-groundH(x,z)-.12;for(let j=0;j<2;j++)L.push(['brick',V(a,.32+j*.62+g,0),V(1.8,.62,.32),j===0]);L.push(['concrete',V(a,1.29+g,0),V(1.8,.1,.46),0])}blockPile(x,z,L,yaw)}
 /* torgkiosk */
-{const c=col([.3,.42,.36]),L=[];for(const[a,b,w,d]of[[-1.4,0,.12,2.2],[1.4,0,.12,2.2],[0,-1.05,2.7,.12]])L.push(['planks',V(a,1.2,b),V(w,2.4,d),1,{col:c}]);L.push(['planks',V(0,.5,1.05),V(2.7,1,.12),1,{col:c}],['wood',V(0,1.05,1.15),V(2.7,.08,.5),0],['metal',V(0,2.45,.2),V(3.3,.12,3),0,{col:col([.5,.12,.1])}]);blockPile(-13,-30,L,-T,groundH(-13,-30)-.04)}
+{const c=col([.3,.42,.36]),L=[];for(const[a,b,w,d]of[[-1.4,0,.12,2.2],[1.4,0,.12,2.2],[0,-1.05,2.7,.12]])L.push(['plaster',V(a,1.2,b),V(w,2.4,d),1,{col:c}]);L.push(['plaster',V(0,.5,1.05),V(2.7,1,.12),1,{col:c}],['wood',V(0,1.05,1.15),V(2.7,.08,.5),0],['metal',V(0,2.45,.2),V(3.3,.12,3),0,{col:col([.5,.12,.1])}]);blockPile(-13,-30,L,-T,groundH(-13,-30)-.04)}
 await new Promise(r=>setTimeout(r));
 

@@ -30,8 +30,11 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `05-fototexturer.js` | Fotograferade PBR-texturer och lövverk, med beräknade som reserv |
 | `08-geografi.js` | Gator, kvarter, vatten och höjder på kartan på 4x4 km |
 | `09-byggnader.js` | Stadshus med interiörer, stadsdelar (`rad`), brandstegar, kajer, broar, bärighet, sprickbildning och sovande hus |
-| `10`–`12` | Rekvisita, växter och zonerna utanför byn |
+| `10`–`12` | Rekvisita, växter och höghus, mack och Telefontornet |
 | `13-mobler.js` | Möbler som läggs in när spelaren är nära ett hus |
+| `09-z-kvarter.js` | Innerstadens kvarter, parker och markbeläggning runt de rivbara husen |
+| `07-x-handgrepp.js` | Omladdning och handgrepp: stötar och glidningar genom resonatorbankar, egna för varje vapen |
+| `17-a-kropp.js` | Händer, ärmar och kroppsdelar som mjuka nät ur avståndsfält |
 | `13-zz-landmarken.js` | Slottet, Gamla stans kyrkor, Riksdagshuset, Riddarholmskyrkan, Stadshuset, Centralstationen, Dramaten, Vasamuseet, af Chapman |
 | `13-storstad.js` | Hus, broar, kajer, räls och landmärken utanför kärnan |
 | `14-sjalvkorande-bilar.js` | Bilar och trafik |

@@ -1,7 +1,7 @@
 /* ───────────── Himmel och dygn ─────────────
    Enkel spridning i luft (Rayleigh och Mie) längs siktlinjen, två molnlager med egenskugga, stjärnor och måne.
    SUN är riktningen till det ljus som lyser: solen på dagen, månen på natten. SOL är alltid solen. */
-const SOL=V(-.66,.4,.44).normalize(),TID={h:14.4,fart:1/52,pa:true},LJUS={dag:1,mulen:.35};
+const SOL=V(-.66,.4,.44).normalize(),TID={h:13.2,fart:0,pa:false},LJUS={dag:1,mulen:-.28}/* alltid dagsljus och klart väder */;
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sol:{value:SOL},t:{value:0},fogc:{value:FOG},natt:nattU,mulen:{value:.35},eld:{value:0}},
 vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
 fragmentShader:`varying vec3 d;uniform vec3 sol,fogc;uniform float t,natt,mulen,eld;
@@ -24,7 +24,7 @@ void main(){vec3 v=normalize(d);float y=max(v.y,0.);float mu=max(dot(v,sol),0.);
  vec3 solC=exp(-(bR+bM)*min(lm(max(sol.y,0.)+.005),30.)*.8)*smoothstep(-.1,.06,sol.y);vec3 lju=solC*1.5+vec3(.05,.065,.1)*natt*.6,sk=fogc*.75+vec3(.05,.07,.1)*(1.-natt)*.5;
  if(v.y>.012){
   /* höga slöjmoln */
-  vec2 p=v.xz/(v.y+.12);float ci=fb(p*vec2(.7,2.4)+t*.003+30.);c=mix(c,lju*.75+sk*.6,smoothstep(.5,.85,ci)*.42*smoothstep(.03,.3,v.y));
+  vec2 p=v.xz/(v.y+.12);float ci=fb(p*vec2(.7,2.4)+t*.003+30.);c=mix(c,lju*.75+sk*.6,smoothstep(.56,.92,ci)*.2*smoothstep(.03,.3,v.y));
   /* stackmoln, marschade i fyra skikt för djup */
   float T=0.;vec3 C=vec3(0.);vec3 Ld=normalize(vec3(sol.x,max(sol.y,.12),sol.z));if(natt>.6)Ld=mn;for(int i=0;i<5;i++){float hh=1.+float(i)*.085;vec2 q=v.xz/(v.y+.14)*hh*1.35+t*.006;float k=fb(q),pr=1.-abs(float(i)-1.6)*.13;float dn=smoothstep(.62-.32*mulen,.86-.26*mulen,k*pr+.08);if(dn<.01)continue;float k2=fb(q+Ld.xz*.17);float l=clamp(.42+(k-k2)*4.2+float(i)*.1,0.,1.);
    vec3 cc=mix(sk*.8,lju*1.15+sk*.55,l)+lju*pow(mu,12.)*(1.-dn)*1.6;float a=dn*.5*(1.-T);C+=cc*a;T+=a;}
@@ -38,8 +38,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(400,48,24),skyMat);sky.frustum
 const envS=new THREE.Scene(),envG=new THREE.Mesh(new THREE.CircleGeometry(300,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial());envG.position.y=-4;envS.add(sky.clone(),envG);const pmr=new THREE.PMREMGenerator(renderer);let envRT=null,envRT0=null;/* den första bilden används även av ikonerna */
 function nyMiljo(){envG.material.color.copy(FOG).multiplyScalar(.36);const o=envRT;envRT=pmr.fromScene(envS,.02,.1,1000);scene.environment=envRT.texture;if(o&&o!==envRT0)o.dispose();envRT0=envRT0||envRT}
 /* solens läge en oktoberdag i Stockholm: öster är +x, söder +z */
-const solLage=(h,ut)=>{const a=(h-12)/24*6.2832,el=Math.sin(-.1)*.8+Math.cos(a)*.56+.02,az=a*1.06;const c=Math.sqrt(Math.max(.02,1-el*el));return ut.set(-Math.sin(az)*c,el,Math.cos(az)*c).normalize()};
-const DAGF=[[-.3,.012,.016,.028],[-.14,.03,.038,.062],[-.05,.13,.125,.17],[.02,.42,.33,.32],[.1,.52,.47,.45],[.25,.54,.565,.6],[.6,.55,.6,.66]];
+const solLage=(h,ut)=>{const a=(h-12)/24*6.2832,el=Math.sin(-.1)*.8+Math.cos(a)*.74+.02,az=a*1.06;const c=Math.sqrt(Math.max(.02,1-el*el));return ut.set(-Math.sin(az)*c,el,Math.cos(az)*c).normalize()};
+const DAGF=[[-.3,.012,.016,.028],[-.14,.03,.038,.062],[-.05,.13,.125,.17],[.02,.42,.33,.32],[.1,.52,.47,.45],[.25,.54,.565,.6],[.6,.5,.6,.72]];
 let dyT=0,dyV=V();
 const now0=()=>performance.now()/1000;
 function dygn(dt,tv){if(TID.pa&&!tv)TID.h=(TID.h+dt*TID.fart)%24;solLage(TID.h,SOL);const e=SOL.y;let i=0;while(i<DAGF.length-2&&e>DAGF[i+1][0])i++;const A=DAGF[i],B=DAGF[i+1],t=clamp((e-A[0])/(B[0]-A[0]),0,1),mu=LJUS.mulen;FOG.setRGB(lerp(A[1],B[1],t),lerp(A[2],B[2],t),lerp(A[3],B[3],t));FOG.multiplyScalar(1-mu*.22);scene.fog.color.copy(FOG);

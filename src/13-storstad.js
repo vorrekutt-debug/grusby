@@ -15,7 +15,7 @@ function ralsVid(s,o,ut){s=clamp(s,0,RALS.L-.01);let a=0,b=RALS.s.length-1;while
  c.strokeStyle='#0f0';for(const k of KV)if(k.typ==='park'){c.lineWidth=1.6;c.beginPath();const xm=(k.x0+k.x1)/2,zm=(k.z0+k.z1)/2;c.moveTo(mk(k.x0),mk(k.z0));c.quadraticCurveTo(mk(xm+9),mk(zm),mk(k.x1),mk(k.z1));c.moveTo(mk(k.x1),mk(k.z0));c.quadraticCurveTo(mk(xm),mk(zm+9),mk(k.x0),mk(k.z1));c.stroke()}
  /* stigar på Gärdet, Djurgården och i Solna */
  c.lineWidth=1.8;for(const L of[[[966,-1000],[1150,-900],[1400,-760],[1700,-600],[2040,-520]],[[1400,-300],[1430,-100],[1300,20],[966,30]],[[1700,-600],[1640,-250],[1500,30]],[[960,215],[1100,260],[1300,350],[1650,400]],[[-1506,-900],[-1700,-700],[-1900,-300],[-2040,-60]],[[-1506,30],[-1800,120],[-2040,260]],[[484,260],[590,255],[680,270]],[[0,1764],[40,1850],[0,1950],[-60,2040]],[[0,1790],[400,1860],[900,1800],[1900,1880]],[[0,1790],[-600,1850],[-1300,1810],[-2000,1900]]]){c.beginPath();c.moveTo(mk(L[0][0]),mk(L[0][1]));for(let i=1;i<L.length;i++)c.lineTo(mk(L[i][0]),mk(L[i][1]));c.stroke()}
- c.strokeStyle='#00f';c.lineWidth=5.2;c.beginPath();RALS.P.forEach((p,i)=>i?c.lineTo(mk(p[0]),mk(p[1])):c.moveTo(mk(p[0]),mk(p[1])));c.stroke();c.fillStyle='#f00';c.fillRect(mk(-300),mk(300),300,20);c.fillRect(mk(-2044),mk(318),1190,11);for(const h of HOLM)c.fillRect(mk(h[0]),mk(h[1]),(h[2]-h[0])/2,(h[3]-h[1])/2);c.globalCompositeOperation='source-over'}
+ c.strokeStyle='#00f';c.lineWidth=5.2;c.beginPath();RALS.P.forEach((p,i)=>i?c.lineTo(mk(p[0]),mk(p[1])):c.moveTo(mk(p[0]),mk(p[1])));c.stroke();c.fillStyle='#f00';c.fillRect(mk(-300),mk(300),300,20);c.fillRect(mk(-322),mk(-322),322,11);c.fillRect(mk(300),mk(-322),11,322);c.fillRect(mk(-322),mk(-322),11,322);c.fillRect(mk(-2044),mk(318),1190,11);for(const h of HOLM)c.fillRect(mk(h[0]),mk(h[1]),(h[2]-h[0])/2,(h[3]-h[1])/2);c.globalCompositeOperation='source-over'}
 const maskD=maskX.getImageData(0,0,MKN,MKN).data,maskVid=(x,z)=>(clamp(mk(z)|0,0,MKN-1)*MKN+clamp(mk(x)|0,0,MKN-1))*4;
 const arGras=(x,z)=>{const i=maskVid(x,z);return maskD[i]<60&&maskD[i+1]<60&&maskD[i+2]<60};
 uteYta=(x,z)=>{if(uteHojd(x,z)<WATER)return'vat';if(gataVid(x,z)[0]<4.1)return'asf';const i=maskVid(x,z);return maskD[i+2]>90||maskD[i+1]>90?'gru':maskD[i]>90?'asf':'gra'};
@@ -47,7 +47,7 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
  float lv=smoothstep(.56,.75,texture2D(nt,w*.011+.3).g);g=mix(g,vec3(.24,.17,.075)*(.4+n2*1.2),lv*.45);
  vec3 b=texture2D(bA,vec2(w.x+w.y,vW.y)*.16).rgb*texture2D(bA,w*.05).rgb*2.6;
  c=c*road+st*sten*(1.-road)*(1.-kB)+v*kV*(1.-sten)+g*kG+b*kB;
- float pn=texture2D(nt,w*.052+.37).r;pud=smoothstep(.6-.16*vat,.64-.13*vat,pn)*step(.985,vNw.y)*max(road,sten*.7);float damp=max(smoothstep(.5,.6,pn),vat)*(1.-kG*.6);c*=1.-.42*damp;c=mix(c,c*.3,pud);
+ float pn=texture2D(nt,w*.052+.37).r;pud=smoothstep(.6-.16*vat,.64-.13*vat,pn)*step(.985,vNw.y)*max(road,sten*.7)*smoothstep(0.,.3,vat);float damp=max(smoothstep(.5,.6,pn)*.25,vat)*(1.-kG*.6);c*=1.-.42*damp;c=mix(c,c*.3,pud);
  c=mix(c,vec3(.075,.07,.055)*(.6+n2*.8),smoothstep(-1.55,-1.95,vW.y));diffuseColor.rgb*=c;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(texture2D(roughnessMap,vW.xz*.33).g*.95,.96,max(max(kG,kV),kB));roughnessFactor=mix(roughnessFactor*(1.-.25*pud-.35*vat*(1.-kG)),.035,pud);')
  .replace('#include <normal_fragment_maps>',`vec3 gn=mix(texture2D(normalMap,vW.xz*.33).xyz,texture2D(gN,vW.xz*.21).xyz,max(kG,kB))*2.-1.;gn.xy*=(1.-pud*.985)*(1.+kB);
@@ -138,7 +138,9 @@ const HUSU=[];/* {x,z,w,d,y,b,h,ax,n:[nx,nz],c,s,st,rh,rc} */
   hus(54,518,86,531,0,0,1,0,[1,1]);hus(-137,458,-122,498,1,1,0,0,[2,3]);hus(-137,506,-122,546,1,1,0,0,[2,3]);hus(-64,466,-49,510,1,-1,0,0,[2,3]);hus(-116,554,-66,568,0,0,-1,0,[3,3])}
  /* Nybroplan: plats för Dramaten */
  for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-384)<(o.w+52)/2&&Math.abs(o.z-8)<(o.d+28)/2)HUSU.splice(i,1)}
- const ch=new Map();for(const o of HUSU){const k=Math.floor((o.x+2048)/256)+','+Math.floor((o.z+2048)/256);(ch.get(k)||ch.set(k,[]).get(k)).push(o);ufA(o.x,o.y+o.h/2+(o.rh?o.rh*.36:0),o.z,o.w/2,o.h/2+(o.rh?o.rh*.36:0),o.d/2,0,0,o.st===1?'brick':'plaster');o.uf=UF.length-1}
+ /* innerstaden: kvarteren från 09-z-kvarter. De har alltid kolliderare, soldaterna skjuter och ser långt där */
+ {const n0=HUSU.length;for(const h of KHUS)hus(h.x0,h.z0,h.x1,h.z1,h.ax,h.nx,h.nz,0,h.v);for(let i=n0;i<HUSU.length;i++){HUSU[i].karn=KHUS[i-n0]}}
+ const ch=new Map();for(const o of HUSU){const k=Math.floor((o.x+2048)/256)+','+Math.floor((o.z+2048)/256);(ch.get(k)||ch.set(k,[]).get(k)).push(o);ufA(o.x,o.y+o.h/2+(o.rh?o.rh*.36:0),o.z,o.w/2,o.h/2+(o.rh?o.rh*.36:0),o.d/2,0,0,o.st===1?'brick':'plaster');o.uf=UF.length-1;if(o.karn)UF[o.uf].fast=true}
  const kupG=mergeGeometries([part(new THREE.BoxGeometry(1.3,1.7,1.9),0xffffff,0,.85,0),part(new THREE.BoxGeometry(.95,1.25,.04),0x0c1013,0,.9,.96),part(new THREE.BoxGeometry(.06,1.25,.05),0xd8d2c4,0,.9,.98),part(new THREE.CylinderGeometry(.8,.8,2.1,3,1).rotateX(T).rotateZ(Math.PI),0x3a3e40,0,1.85,0)]),skoG=mergeGeometries([part(new THREE.BoxGeometry(1.5,2.2,.7),0x9a5a42,0,1.1,0),part(new THREE.BoxGeometry(1.65,.14,.85),0x55504a,0,2.2,0),...[-.45,0,.45].map(x=>part(new THREE.CylinderGeometry(.13,.15,.5,8),0x8a4634,x,2.5,0))]);
  for(const[k,L]of ch){const cx=(+k.split(',')[0]+.5)*256-2048,cz=(+k.split(',')[1]+.5)*256-2048,g=husKr.clone(),hi=new Float32Array(L.length*3),im=new THREE.InstancedMesh(g,fasM,L.length),tk=new THREE.InstancedMesh(takUG,uTakM,L.length),ku=[],sk=[];
   L.forEach((o,i)=>{o.im=im;o.tk=tk;o.i=i;im.setMatrixAt(i,tM.compose(V(o.x,o.y,o.z),tQ.identity(),V(o.w,o.h,o.d)));im.setColorAt(i,tC.set(o.c));hi.set([o.s,o.b,o.st],i*3);const T0=o.y+o.h;

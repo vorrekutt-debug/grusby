@@ -1,9 +1,9 @@
 /* ───────────── Uppdraget: befria Stockholm ─────────────
    Fienden håller sex områden. Varje område har fasta värn vända mot det väntade anfallet, prickskyttar i fönster med överblick,
    patruller på bestämda rundor och en eldledning (stepCmd) som bara vet det som soldaterna har sett eller hört. */
-const SEC=[{id:'A',name:'Bron',x:0,z:58,r:17},{id:'B',name:'Korsningen',x:0,z:0,r:16},{id:'C',name:'Torget',x:-21,z:-17,r:15},{id:'D',name:'Industriområdet',x:-20,z:-92,r:21},{id:'E',name:'Höghuset',x:78,z:-57,r:17},{id:'F',name:'Vattentornet',x:112,z:-60,r:18}].map(s=>({...s,own:1,cap:0,al:-99,n0:0}));
+const SEC=[{id:'A',name:'Bron',x:0,z:58,r:17},{id:'B',name:'Korsningen',x:0,z:0,r:16},{id:'C',name:'Torget',x:-21,z:-17,r:15},{id:'D',name:'Norrmalm',x:-20,z:-92,r:21},{id:'E',name:'Höghuset',x:78,z:-57,r:17},{id:'F',name:'Telefontornet',x:112,z:-60,r:18}].map(s=>({...s,own:1,cap:0,al:-99,n0:0}));
 const CMD={c:null,hot:0,tick:0,res:null,qrf:null,tick2:[],tickets:15,dt:0},camp={on:false,t0:0,won:false,spawn:V(2.6,0,166),bravo:null,alfa:null};
-const freeAt=(x,z)=>{for(let r=0;r<6;r++)for(let i=0;i<(r?8:1);i++){const a=x+Math.cos(i*.785)*r*1.6,b=z+Math.sin(i*.785)*r*1.6;if(!gridB[gc(a)*GB+gc(b)])return[a,b]}return[x,z]};
+const freeAt=(x,z)=>{for(let r=0;r<22;r++)for(let i=0;i<(r?8:1);i++){const a=x+Math.cos(i*.785)*r*1.6,b=z+Math.sin(i*.785)*r*1.6;if(!gridB[gc(a)*GB+gc(b)])return[a,b]}return[x,z]};
 const secAt=(x,z)=>SEC.reduce((a,s)=>Math.hypot(s.x-x,s.z-z)<Math.hypot(a.x-x,a.z-z)?s:a);
 function alarm(s,q0,seen){const e=s.sec||secAt(s.pos.x,s.pos.z);if(seen&&now-e.al>25&&e.own){snd.siren(s.pos);e.lk=q0.clone()}if(seen)e.al=now;CMD.c={p:q0.clone(),t:now,seen}}
 const cityAt=(x,z)=>structs.find(H=>(H.N||H.hog)&&Math.abs(H.o.x-x)<.1&&Math.abs(H.o.z-z)<.1);
@@ -25,7 +25,7 @@ function garrison(){const S=Math.PI,put=(i,L)=>{const sec=i===null?null:SEC[i],s
  aaSite(62,-72,1.9);aaSite(-20,-107,.3)}
 function ally(i,sqn){const p=camp.on&&camp.t0<now-3?camp.spawn:V(2.6,0,166),[x,z]=freeAt(p.x+R(-5,5),p.z+R(-3,5));return new Garnison(0,x,z,{role:sqn===camp.alfa?'ally':'guard',fi:i,sq:sqn,yaw:0})}
 function campStart(){camp.on=true;camp.t0=now;P.pos.set(2.6,groundH(2.6,163)+1.3,163);P.yaw=0;P.pitch=.02;P.ey=undefined;P.vel.set(0,0,0);pBody.setTranslation(P.pos,true);garrison();camp.alfa={m:[],nt:0};camp.bravo={m:[],nt:0};for(let i=0;i<(qi?4:3);i++)ally(i,camp.alfa);if(qi)for(let i=0;i<4;i++)ally(i,camp.bravo);
- [['Stockholm är ockuperat. Fienden sitter i husen, på taken och runt vattentornet.',1],['Ta staden område för område. Håll dig låg och utom deras synfält så länge du kan.',7],['Huvudmål: jämna vattentornet med marken. Luftvärnet måste bort innan Gripen kan hjälpa dig.',14]].forEach(([t,d])=>todo.push({t:now+d,f:()=>note(t,5600)}));snd.radio()}
+ [['Stockholm är ockuperat. Fienden sitter i husen, på taken och runt Telefontornet.',1],['Ta staden område för område. Håll dig låg och utom deras synfält så länge du kan.',7],['Huvudmål: jämna Telefontornet med marken. Luftvärnet måste bort innan Gripen kan hjälpa dig.',14]].forEach(([t,d])=>todo.push({t:now+d,f:()=>note(t,5600)}));snd.radio()}
 const spawnPt=()=>{if(camp.on)return camp.spawn;const f=MODE===1&&fasSpawn();if(f)return f;const z=roadFree();return V(2.6,0,z)};
 const WTL=()=>{if(!WT.n0)WT.n0=WT.p.length;let n=0;for(const p of WT.p)if(p.alive)n++;return n/WT.n0};
 /* Eldledningen: tar beslut varje sekund utifrån rapporterade kontakter */
@@ -47,7 +47,7 @@ function stepCmd(){const c=CMD.c,fresh=c&&now-c.t<5;if(fresh&&c.seen)CMD.hot=Mat
 function stepCap(dt){const F=sols.filter(s=>s.team),A=sols.filter(s=>!s.team);for(const s of SEC){const inn=o=>Math.hypot(o.pos.x-s.x,o.pos.z-s.z)<s.r,f=F.filter(inn).length,a=A.filter(inn).length,p=!P.dead&&Math.hypot(P.pos.x-s.x,P.pos.z-s.z)<s.r;s.f=f;s.p=p;
   if(s.own){if(!f&&(p||a>2))s.cap=Math.min(1,s.cap+dt/9*(p?1:.6));else if(f)s.cap=Math.max(0,s.cap-dt/18);if(s.cap>=1){s.own=0;s.cap=0;s.ctr=now+R(45,75);camp.spawn=V(s.x,0,s.z+(s.id==='A'?4:s.id==='F'?16:0));const[x,z]=freeAt(s.id==='B'||s.id==='A'?6:s.x,camp.spawn.z);camp.spawn.set(x,0,z);snd.win();const k=SEC.filter(q0=>!q0.own).length;note(s.name+' är befriat. '+k+' av 6 områden tagna.',4500)}}
   else if(f>1&&!p&&!a){s.cap+=dt/14;if(s.cap>=1){s.own=1;s.cap=0;note('Fienden har återtagit '+s.name,4000);snd.siren(V(s.x,3,s.z))}}else s.cap=Math.max(0,s.cap-dt/8)}
- camp.w=WTL();if(!camp.wd&&camp.w<.12){camp.wd=true;note('Vattentornet är totalförstört!',5000);snd.win()}
+ camp.w=WTL();if(!camp.wd&&camp.w<.12){camp.wd=true;note('Telefontornet är totalförstört!',5000);snd.win()}
  if(!camp.won&&camp.wd&&SEC.every(s=>!s.own)){camp.won=true;const m=Math.floor((now-camp.t0)/60),s=Math.floor(now-camp.t0)%60;$('win').innerHTML=`<h2>Stockholm är befriat</h2><p>Tid ${m} min ${s} s. ${kills} fiender utslagna.</p><p>Fortsätt gärna och se dig om. Allt som står kvar går fortfarande att spränga.</p>`;$('win').hidden=false;setTimeout(()=>$('win').hidden=true,12000)}}
 function stepErovring(dt){for(const s of[...sols])if(!s.dead)s.step(dt);stepShots(dt);stepAir(dt);stepFurn();if(!play)return;
  if(MODE===2&&camp.on){CMD.dt-=dt;if(CMD.dt<0){CMD.dt=1;stepCmd();stepDir();stepCap(1)}}
@@ -73,5 +73,5 @@ const mrE=$('marks'),mrS=SEC.map(s=>{const d=document.createElement('div');d.inn
 function place(e,p){tP.copy(p).project(camera);const v=tP.z<1&&Math.abs(tP.x)<.97&&Math.abs(tP.y)<.93;e.style.display=v?'':'none';if(v)e.style.transform=`translate(${(tP.x*.5+.5)*innerWidth}px,${(-tP.y*.5+.5)*innerHeight}px)`;return v}
 function hudCamp(){hudFpv();if(frames%2)return;drawMap();const on=camp.on&&MODE===2;mrS.forEach((e,i)=>{const s=SEC[i],D=Math.hypot(s.x-P.pos.x,s.z-P.pos.z);if(!on||D<s.r){e.style.display='none';return}if(place(e,tS.set(s.x,groundH(s.x,s.z)+(s.id==='F'?21:9),s.z))){e.className=s.own?'':'fri';e.lastChild.textContent=Math.round(D)+' m'}});let k=0;for(const s of sols)if(!s.team&&k<8&&s.pos.distanceTo(P.pos)<90)place(mrA[k++],tS.set(s.pos.x,s.pos.y+2.15-s.cr*.5,s.pos.z));for(;k<8;k++)mrA[k].style.display='none';
  if(!on){if(!warMode)$('war').textContent='';return}const c=SEC.find(s=>s.p),spotted=sols.some(s=>s.team&&s.tg===P)||foeV.some(f=>f.tg===P)||tanks.some(t=>t.foe&&t.tg===P),sus=!spotted&&sols.some(s=>s.team&&s.st!=='idle'&&s.pos.distanceTo(P.pos)<60);
- const h=SEC.map(s=>`<b class="${s.own?'':'fri'}">${s.id}<i style="height:${Math.round(s.cap*100)}%"></i></b>`).join('')+`<p>Vattentornet ${camp.wd?'förstört':Math.round((camp.w??1)*100)+' % kvar'}</p><p class="${spotted?'r':sus?'g':''}">${spotted?'Upptäckt':sus?'Fienden söker':'Oupptäckt'}</p>${c?`<p>${c.name}: ${c.own?(c.f?c.f+' fiende'+(c.f>1?'r':'')+' kvar':'intar '+Math.round(c.cap*100)+' %'):'befriat'}</p>`:''}`;if(h!==hudCamp.h)$('war').innerHTML=hudCamp.h=h}
+ const h=SEC.map(s=>`<b class="${s.own?'':'fri'}">${s.id}<i style="height:${Math.round(s.cap*100)}%"></i></b>`).join('')+`<p>Telefontornet ${camp.wd?'förstört':Math.round((camp.w??1)*100)+' % kvar'}</p><p class="${spotted?'r':sus?'g':''}">${spotted?'Upptäckt':sus?'Fienden söker':'Oupptäckt'}</p>${c?`<p>${c.name}: ${c.own?(c.f?c.f+' fiende'+(c.f>1?'r':'')+' kvar':'intar '+Math.round(c.cap*100)+' %'):'befriat'}</p>`:''}`;if(h!==hudCamp.h)$('war').innerHTML=hudCamp.h=h}
 

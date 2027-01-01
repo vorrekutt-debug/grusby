@@ -52,29 +52,13 @@ const RECEPT={
  gt:[2,{wet:0.25,len:1.3,T:1.7,blast:2.2,crack:.4,body:.02,f0:2400,f1:300,gas:1.8,mid:380,p0:250,p1:92,pd:.07,punch:1.2,drive:1.2,echo:[[.045,.3,2],[.12,.2,3]],tail:.15,tailG:.14,mech:metal([[.12,.16,900,.016]])}]};
 /* mekanik: [längd, antal, funktion] */
 const MEK={
- sprint:[.9,2,a=>{scrape(a,0,.07,.5,3400);clack(a,.07,.8,3300,.05);clack(a,.11,.35,4200,.09);clack(a,.52,.16,3900,.06);clack(a,.6,.1,4400,.05)}],
- sprint57:[.7,2,a=>{scrape(a,0,.11,.45,2300);clack(a,.11,.8,2500,.04);clack(a,.16,.3,3100,.05)}],
- siktupp:[.3,2,a=>{scrape(a,0,.03,.25,2800);clack(a,.035,.9,2300,.012);clack(a,.06,.3,1500,.014)}],
- spann:[.6,2,a=>{scrape(a,0,.11,.6,1400);clack(a,.12,.75,900,.03);clack(a,.27,1,620,.04);clack(a,.285,.6,1700,.016)}],
- sikt57:[.5,1,a=>{scrape(a,0,.16,.35,1100);clack(a,.17,.95,760,.022);clack(a,.19,.4,1900,.01)}],
- lage57:[.7,1,a=>{clack(a,0,.7,2600,.008);const n=GSR*.5|0;/* elektroniken vaknar */mixTo(a,wn(n,()=>0).map((_,i)=>{const t=i/GSR;return Math.sin(6.28319*(t<.12?1480:t<.17?0:1975)*t)*(t<.3?1:Math.exp(-(t-.3)/.02))*.5}),.3,.09)}],
- tub:[.7,3,a=>{for(const[f,g]of[[240,.9],[395,.6],[610,.35]]){const n=GSR*.5|0;mixTo(a,wn(n,()=>0).map((_,i)=>Math.sin(6.28319*f*R(.995,1.005)*i/GSR)*Math.exp(-i/GSR/.05)),g,0)}clack(a,0,.7,820,.02)}],
- repet:[1,2,a=>{clack(a,.02,.5,1500,.012);clack(a,.075,.42,1050,.014);scrape(a,.11,.16,.3,2600);clack(a,.275,.95,780,.026);scrape(a,.4,.17,.26,3000);clack(a,.565,.8,1000,.02);clack(a,.66,.7,1350,.014);clack(a,.695,.45,700,.02)}],
- mantel:[1.1,1,a=>{clack(a,.0,.4,1500,.012);scrape(a,.03,.09,.35,2400);clack(a,.13,.9,900,.022);scrape(a,.22,.06,.4,2800);clack(a,.29,1,1150,.02);clack(a,.31,.5,640,.02)}],
- magut:[.5,1,a=>{clack(a,.01,.7,1700,.012);scrape(a,.05,.1,.25,1800);clack(a,.16,.4,620,.022)}],
- magin:[.5,1,a=>{scrape(a,0,.08,.25,1700);clack(a,.09,.95,680,.024);clack(a,.135,.7,1500,.013)}],
- pump:[.7,1,a=>{scrape(a,.0,.1,.45,1900);clack(a,.11,1,720,.026);scrape(a,.2,.09,.45,2300);clack(a,.3,1,980,.024);clack(a,.325,.5,560,.02)}],
- /* husras: mullret växer, sedan brötar tegel och betong i några sekunder */ras:[5.5,2,a=>{const n=a.length;mixTo(a,bq(wn(n,t=>sstep(0,.5,t)*Math.exp(-t/1.5)*(.6+.4*Math.sin(t*23+2*Math.sin(t*7)))),'lp',260,.8,70),5);mixTo(a,bq(wn(n,t=>sstep(0,.3,t)*Math.exp(-t/1.1)*(Math.random()<.5?1:.4)),'bp',620,.6,240),2.2);for(let i=0;i<70;i++){const t=R(.05,1)**1.4*4.2,g=R(.15,.9)*Math.exp(-t*.55);mixTo(a,bq(wn(3200,s=>Math.exp(-s/R(.006,.03))),'bp',R(160,1500),1.1),g*1.6,t);if(i%3===0)mixTo(a,bq(wn(5000,s=>Math.exp(-s/.04)),'lp',150,.9),g*3,t)}}],
- klick:[.2,1,a=>clack(a,.002,.9,2100,.007)],
- lucka:[1.4,1,a=>{clack(a,.02,.6,420,.05);scrape(a,.1,.3,.3,900);clack(a,.45,1,300,.07);clack(a,.95,.9,360,.06)}]};
+/* husras: mullret växer, sedan brötar tegel och betong i några sekunder */ras:[5.5,2,a=>{const n=a.length;mixTo(a,bq(wn(n,t=>sstep(0,.5,t)*Math.exp(-t/1.5)*(.6+.4*Math.sin(t*23+2*Math.sin(t*7)))),'lp',260,.8,70),5);mixTo(a,bq(wn(n,t=>sstep(0,.3,t)*Math.exp(-t/1.1)*(Math.random()<.5?1:.4)),'bp',620,.6,240),2.2);for(let i=0;i<70;i++){const t=R(.05,1)**1.4*4.2,g=R(.15,.9)*Math.exp(-t*.55);mixTo(a,bq(wn(3200,s=>Math.exp(-s/R(.006,.03))),'bp',R(160,1500),1.1),g*1.6,t);if(i%3===0)mixTo(a,bq(wn(5000,s=>Math.exp(-s/.04)),'lp',150,.9),g*3,t)}}],
+};
 /* ljuden räknas fram i små bitar så att spelet inte hackar: basljuden vid start, övriga vapen när de väljs */
 const gsQ=[],gsHas=new Set();let gsRun=false;
 function gsAdd(k){if(!S.ctx||gsHas.has(k)||!(RECEPT[k]||MEK[k]))return;gsHas.add(k);const L=GS[k]=[],r=RECEPT[k],m=MEK[k],put=w=>{const b=S.ctx.createBuffer(w.length,w[0].length,GSR);w.forEach((d,h)=>b.copyToChannel(d,h));L.push(b)};for(let i=0;i<(r||m)[r?0:1];i++)gsQ.push([i+(r?0:-.5),()=>{if(r)return put(shotWave(r[1]));const a=new Float32Array(m[0]*GSR);m[2](a);for(let j=0;j<a.length;j++)a[j]=Math.tanh(a[j]*1.3);put([norm(a,.9)])}]);gsQ.sort((a,b)=>a[0]-b[0]);if(!gsRun){gsRun=true;const run=()=>{const j=gsQ.shift();if(!j){gsRun=false;return}j[1]();setTimeout(run,gsQ.length&&gsQ[0][0]<1?0:30)};run()}}
-/* laddljuden: samma handgrepp men med vapnets egen klang, tempo och tillbehör */
-const KLANG={ak47:[.92,1.1,1],ak5c:[1.12,.8,.96],ak4:[.84,1.25,1.05],m4:[1.28,.7,.9],stg44:[.76,1.4,1.1],kpist:[1.02,1.7,.94],mg42:[.68,1.6,1.16],ksp90:[1.18,1.2,1.08],ksp58:[.6,1.5,1.2],psg90:[1.06,1,1],ag90:[.5,1.9,1.25],hagel:[.88,1.3,1.02],pistol:[1.55,.6,.82],rpg7:[.72,1.2,1.1],grg18:[.56,2.2,1.22],pskott86:[.8,.9,1],rb57:[.96,.7,1],mgl:[.64,1,1.06]};
-for(const id in KLANG)for(const k of['magut','magin','mantel','repet','pump','klick']){const[n,,f]=MEK[k],[kf,kd,kt]=KLANG[id],band=/^(mg42|ksp)/.test(id);MEK[k+'_'+id]=[n*Math.max(1,kt)+(band?.3:0),1,a=>{KF=kf;KD=kd;KT=kt;f(a);if(band&&k==='magin')for(let i=0;i<11;i++)clack(a,.16+i*.03+R(0,.02),R(.12,.3),R(2600,3900),.02);if(band&&k==='magut')clack(a,.3,.8,420,.04);if(id==='grg18'&&k==='magin')clack(a,.3,1,380,.07);if(id==='m4'&&k==='magut')clack(a,.05,.4,2600,.01);if(id==='kpist'&&k==='mantel')scrape(a,.05,.14,.5,1300);KF=KD=KT=1}]}
 const egen=k=>{const q0=k+'_'+W[P.cur]?.id;return GS[q0]?.length?q0:k};
-function gsNeed(w){if(KLANG[w.id]){for(const k of w.t==='bolt'?['repet']:w.pump?['pump']:w.t==='gun'?['mantel']:[])gsAdd(k+'_'+w.id);for(const k of['magut','magin','klick'])gsAdd(k+'_'+w.id)}if(w.eng)for(const k of['tub',...(w.plos?['sprint57','sikt57','lage57']:['sprint','siktupp','spann'])])gsAdd(k);if(w.snd)gsAdd(w.snd);if(w.pump)gsAdd('pump');if(w.t==='gl')gsAdd('gt')}
+function gsNeed(w){if(GREPP[w.id]){for(const k of w.t==='bolt'?['repet']:w.pump?['pump']:w.t==='gun'?['mantel']:[])gsAdd(k+'_'+w.id);for(const k of['magut','magin','klick'])gsAdd(k+'_'+w.id)}if(w.eng)for(const k of['tub',...(w.plos?['sprint57','sikt57','lage57']:['sprint','siktupp','spann'])])gsAdd(k);if(w.snd)gsAdd(w.snd);if(w.pump)gsAdd('pump');if(w.t==='gl')gsAdd('gt')}
 function gsBuild(){for(const w of W)gsNeed(w);for(const k of['small','ak','repet','mantel','magut','magin','klick','mg','kanon','rpg','lucka','9mm','ras'])gsAdd(k)}
 /* Dynamik: ett eget skott trycker undan alla andra ljud ett ögonblick, så som örat gör */
 function duck(k,t1){const g=S.duck?.gain,t=S.ctx.currentTime;if(!g)return;g.cancelScheduledValues(t);g.setValueAtTime(Math.min(g.value,1-k),t);g.setTargetAtTime(1,t+t1*.3,t1)}

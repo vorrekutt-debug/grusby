@@ -12,8 +12,8 @@ const rdx=(x,z)=>{x=Math.abs(x);z=Math.abs(z);let d=x;if(z<60)d=Math.min(d,Math.
 function onWalk(x,z){const d=road2(x,z);return d>4&&d<6.5&&Math.abs(x)<63&&Math.abs(z)<63}
 /* Terräng i lager: landH = stora höjder som gatorna följer, sedan granithällar, småkullar, tomter, skyttegravar och sist strömmen */
 const WATER=-2.1,BED=-4.4;
-const TRENCH=[[22,88],[36,95],[50,87],[64,96],[80,88],[96,98],[112,92]],TR2=[[64,96],[62,112],[74,120]];
-const PADS=[[88,-40,10],[112,-22,10],[90,-14,10],[90,20,10],[114,22,10],[92,46,10],[114,52,10],[-38,-98,16],[40,-100,15],[-40,100,11],[-118,-16,6],[58,92,0],[-14,-122,6],[-12,-84,6],[15,-90,6],[62,-92,6],[-62,-97,6],[20,-118,5],[-76,-104,5],[78,-84,5],[-36,-34,13],[80,-70,13],[-104,-108,13],[-28,-118,9],[-16,107,12],[-46,117,6],[112,-60,19],[36,118,0],[-69,50,10],[-71,15,7],[11,88,7]];
+const TRENCH=[[22,88]],TR2=[[64,96]];
+const PADS=[[80,-70,13],[-104,-108,13],[-16,107,12],[112,-60,19],[36,118,0],[-69,50,10],[-71,15,7],[11,88,7],[-26,-18,7],[28,22,7],[38,-28,7],[-36,28,7]];
 /* Tunnelbanenedgångar som skyddsrum: [x, z, vridning, namn]. En ramp leder ner till ett rum två meter under gatan, öppningen vetter mot lokala -z */
 const TBANA=[[-26,-18,0,'Sergels torg'],[28,22,0,'Östermalmstorg'],[38,-28,Math.PI/2,'Hötorget'],[-36,28,-Math.PI/2,'Gamla stan'],[-71,15,Math.PI,'Rådhuset']];
 const tbL=(t,x,z)=>{const c=Math.cos(t[2]),s=Math.sin(t[2]),a=x-t[0],b=z-t[1];return[a*c-b*s,a*s+b*c]};
@@ -21,11 +21,11 @@ const tbDjup=(x,z)=>{let d=0;for(const t of TBANA){if(Math.abs(x-t[0])>7||Math.a
 /* i skyddsrum: under taket och nere i rummet */
 const iSkydd=p=>iStn(p)||iKall(p)||TBANA.some(t=>{const[a,b]=tbL(t,p.x,p.z);return Math.abs(a)<2.2&&b>-1.2&&b<4.4&&p.y<landH(p.x,p.z)+1});
 /* Sektorer [namn, x0, z0, x1, z1] och de tre nyckelpunkterna */
-const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Södra fronten',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10],['Bromma',-300,-300,-214,300],['Essingen',-214,-300,-60,-192],['Solna',-60,-300,120,-192],['Traneberg',-214,-60,-130,60]];
-const sektor=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>GH?uteSek(p.x,p.z):SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Utmarken';
+const SEKTOR=[['Slussen',-20,38,20,84],['Kungsholmen',-77,4,-56,64],['Gamla stan',-126,4,-77,64],['Norrmalm',-56,-62,0,38],['Östermalm',0,-62,56,62],['Södermalm',-130,80,-6,190],['Söder',-6,80,130,190],['Vasastan',-60,-192,0,-66],['Värtahamnen',0,-130,130,-62],['Gärdet',56,-62,134,64],['Hammarby',134,-120,192,10],['Bromma',-300,-300,-214,300],['Essingen',-214,-300,-60,-192],['Solna',-60,-300,120,-192],['Traneberg',-214,-60,-130,60]];
+const sektor=p=>Math.max(Math.abs(p.x),Math.abs(p.z))>GH?uteSek(p.x,p.z):SEKTOR.find(s=>p.x>=s[1]&&p.z>=s[2]&&p.x<s[3]&&p.z<s[4])?.[0]||'Innerstaden';
 const PUNKT=[{id:'A',namn:'Slussen',x:0,z:50,r:13},{id:'B',namn:'Rådhuset',x:-59,z:48,r:13},{id:'C',namn:'Ledningscentralen',x:-18,z:-12,r:14}];
 /* granithällar [x, z, radie, höjd] */
-const ROCK=[[102,-96,21,11],[-98,-76,18,10],[-88,-2,0,0],[-165,-62,30,19],[166,24,27,18],[30,-168,30,17],[-92,-166,28,15],[166,-150,30,20],[104,166,30,15],[-150,-250,34,16],[150,-250,38,22],[250,-190,36,18],[255,60,34,15],[240,220,40,20],[60,262,34,14],[-110,240,36,17],[-258,150,32,13],[250,-60,30,12],[-60,168,28,13],[-164,12,24,14],[-112,-60,13,7]].filter(a=>a[2]);
+const ROCK=[[-165,-62,30,19]];/* Observatoriekullen: här står luftvärnet */
 /* stadsdelar utanför kärnan [x0, z0, x1, z1, kullersten]: marken jämnas till gatunivå */
 const DIST=[[-124,8,-77,60,1],[-124,88,-62,125,1],[-56,-190,-10,-138,0],[138,-112,188,-14,0]];
 const distD=(x,z,pav)=>{let m=99;for(const[a,b,c,d,k]of DIST)if(!pav||k)m=Math.min(m,Math.max(a-x,x-c,b-z,z-d));return m};
@@ -56,9 +56,8 @@ function landH(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),s=sstep(2,34,shore
  return(7*sstep(57,-44,z)-3.4*sstep(-62,-112,z)+s*(1.1*Math.sin(x*.031+.6)*Math.cos(z*.02)+.9)+sstep(60,-24,z)*(2.6*sstep(62,122,-x)-2.2*sstep(62,122,x)))*sstep(195,140,m)}
 function rockAt(x,z){let h=0;for(const[a,b,r,k]of ROCK){const d=Math.hypot(x-a,z-b);if(d>r*1.25)continue;h=Math.max(h,k*sstep(r,r*.3,d+(vn(x*.11+70,z*.11+70,512,31)-.5)*r*.45))}return h*sstep(6.5,15,road2(x,z))*sstep(0,8,flatD(x,z))}
 function terrain(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),L=landH(x,z),rd=road2(x,z),sh=shore(x,z);const k=sstep(68,86,m)*sstep(6,17,rd)*sstep(0,14,GH-3-m)*sstep(1,16,sh)*sstep(1,11,distD(x,z))*sstep(0,16,flatD(x,z));
- let h=L+(fbm((x+200)/400,(z+200)/400,8,4,400)-.46)*13*k*(z>66&&m<126?.45:1);const g=rockAt(x,z)*sstep(0,14,GH-3-m);if(g>0)h+=g+(fbm((x+200)/400,(z+200)/400,60,3,410)-.44)*3.2*clamp(g/3,0,1);
+ let h=L;const g=rockAt(x,z)*sstep(0,14,GH-3-m);if(g>0)h+=g+(fbm((x+200)/400,(z+200)/400,60,3,410)-.44)*3.2*clamp(g/3,0,1);
  for(const p of PADS){const w=(1-sstep(p[2],p[2]+8,Math.hypot(x-p[0],z-p[1])))*sstep(6.5,11,rd);if(w>0)h=lerp(h,landH(p[0],p[1]),w)}
- if(z>78&&x>8){const d=Math.min(segD(x,z,TRENCH),segD(x,z,TR2));h=lerp(L,h,sstep(2,9,d))-1.75*(1-sstep(.75,1.9,d))+.42*sstep(1.6,2.4,d)*(1-sstep(2.8,4.6,d))}
  return stnH(x,z,lerp(h,BED,chan(x,z))-tbDjup(x,z))}
 /* gInfo: [granit 0-1, marknivå före kratrar och gravar] */
 const base=new Float32Array((GN+1)**2),gInfo=new Float32Array((GN+1)**2*2);
@@ -67,15 +66,15 @@ const isWet=(x,z)=>groundH(x,z)<WATER+.25;
 /* Husens tomter: [x, z, halv bredd, halvt djup] i världens axlar */
 const FOOT=[],inHouse=(x,z,m=0)=>FOOT.some(f=>Math.abs(x-f[0])<f[2]+m&&Math.abs(z-f[1])<f[3]+m);
 /* gamla kratrar */
-const OLD=[[82,-28,3.4],[100,-6,2.8],[104,12,3],[76,34,2.4],[120,-6,2.6],[30,104,3.4],[48,108,2.6],[90,110,3.6],[104,82,2.6],[16,80,2.6],[-16,-78,2],[-96,-6-6,2.2],[60,-74,2.8],[-52,-80,2.4],[84,60,3],[-26,78,2.4],[33,76,2.2]];
+const OLD=[];
 const gridB=new Uint16Array(GB*GB),gc=v=>clamp((v+GH)/2|0,0,GB-1);
 for(let i=0;i<GB;i++)for(let j=0;j<GB;j++)if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*GB+j]++;
 
 const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
-groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap}});
+groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap},kmT:{value:kmT}});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float burn;attribute vec2 info;varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBu=burn;vI=info;vW=position;vH=position;vN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN;float kG,kV,kC;
+ varying float vBu;varying vec2 vI;varying vec3 vW,vH,vN;uniform sampler2D gA,gN,vA,vNm,nt,cA,cN,kmT;float ste;float kG,kV,kC;
  float bx(vec2 p,float a,float b,float c,float d){return max(max(a-p.x,p.x-c),max(b-p.y,p.y-d));}
  float hart(vec2 p){return min(min(min(min(min(min(min(min(min(min(min(min(99.,bx(p,-290.0,-284.0,-270.0,-20.0)),bx(p,-262.5,-281.0,-253.5,-24.0)),bx(p,-271.0,-280.0,-253.0,-271.0)),bx(p,-271.0,-154.0,-253.0,-145.0)),bx(p,-271.0,-33.0,-253.0,-24.0)),bx(p,-254.0,-286.0,-217.0,-58.0)),bx(p,-241.0,-60.0,-233.0,-3.0)),bx(p,3.0,-262.0,61.0,-208.0)),bx(p,-218.0,-206.0,-206.0,-198.0)),bx(p,-30.0,-206.0,3.0,-198.0)),bx(p,-44.0,-237.0,-4.0,-227.0)),bx(p,-255.0,3.0,-245.0,41.0));}
  float rx(vec2 w){w=abs(w);float d=w.x;if(w.y<60.)d=min(d,abs(w.x-56.));if(w.y<134.)d=min(d,abs(w.x-130.));return d;}float pud;`)
@@ -83,8 +82,8 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  vec2 w=vW.xz;float n=texture2D(nt,w*.031).r,n2=texture2D(nt,w*.13).g;vec2 rr=vec2(rx(w),rx(w.yx));float mw=max(abs(w.x),abs(w.y));float r=min(rr.x,rr.y);
  float hd=1.-smoothstep(-.05,.05,hart(w));float road=max(1.-smoothstep(3.96,4.04,r),hd);
  vec2 bc=abs(abs(w)-28.);float yard=(1.-smoothstep(5.,9.,max(bc.x,bc.y)+(n-.5)*9.));
- if(w.x<0.&&w.y<0.&&mw<56.)yard=1.;float ind=smoothstep(66.,70.,-w.y)*(1.-smoothstep(122.,127.,mw)),war=smoothstep(66.,74.,w.x)*(1.-smoothstep(60.,72.,abs(w.y)))*(1.-smoothstep(120.,127.,mw));yard=max(yard,max(ind,war*smoothstep(.3,.5,n)));
- kV=max(yard*(1.-road),smoothstep(.62,.7,n2)*.5*(1.-road));kG=(1.-road)*(1.-kV);
+ if(w.x<0.&&w.y<0.&&mw<56.)yard=1.;float war=0.;float rg=step(63.,mw);vec3 km=texture2D(kmT,(w+300.)/600.).rgb;
+ kV=max(yard*(1.-road),smoothstep(.62,.7,n2)*.5*(1.-road));kG=(1.-road)*(1.-kV);kV*=1.-rg;kG=mix(kG,(1.-road)*smoothstep(.4,.6,km.g),rg);ste=rg*(1.-road)*smoothstep(.35,.65,km.r);
  vec2 w2=mat2(.8,.6,-.6,.8)*w;vec3 c=mix(texture2D(map,w*.33).rgb,texture2D(map,w2*.21).rgb,smoothstep(.4,.6,n))*(.75+n*.5);{float ol=smoothstep(.74,.86,texture2D(nt,w*.21+.7).r+.25*n2);c*=1.-.45*ol*road;}
  float wear=smoothstep(.35,.6,n2);vec2 al=w;
  float ln=0.;if(rr.x<4.&&rr.y>9.)ln=step(rr.x,.07)*step(.45,fract(w.y/6.));if(rr.y<4.&&rr.x>9.)ln=max(ln,step(rr.y,.07)*step(.45,fract(w.x/6.)));
@@ -97,12 +96,12 @@ groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},
  c=mix(c,vec3(.6),ln*(.35+.5*wear));
  c*=1.-.25*smoothstep(1.3,.0,abs(abs(r-2.)-.8))*(1.-ln);
  vec3 g=texture2D(gA,w*.21).rgb*(.6+texture2D(gA,w*.037).g*2.2),v=texture2D(vA,w*.3).rgb*(.7+n*.5);
- c=mix(mix(c,v,kV),g,kG);
- float fld=smoothstep(74.,78.,w.y)*(1.-smoothstep(120.,125.,mw))*smoothstep(-6.,-10.,w.x)*(1.-road),rowz=.5+.5*sin(w.x*4.2+sin(w.y*.1)*1.5);
- vec3 soil=vec3(.17,.118,.075)*(.55+n2*.9);c=mix(c,soil*(.55+.6*rowz),fld*.8);
- float tw=smoothstep(.25,1.4,abs(vH.y-vI.y<-.6&&vI.x<.1?1.4:0.));c=mix(c,soil*.8,max(tw,smoothstep(.55,.8,n2+war*.25)*.75*(1.-road)*step(66.,mw)));
+ c*=1.-.34*rg*(1.-road);c=mix(mix(c,v,kV),g,kG);{vec3 pl=texture2D(cA,w*.5).rgb*(.55+.6*n);vec2 pf=abs(fract(w*1.43)-.5);vec3 sl=vec3(.175,.172,.166)*(.72+.5*n2)*(1.-.5*smoothstep(.465,.49,max(pf.x,pf.y)));c=mix(c,mix(sl,pl,smoothstep(.45,.55,n)*.25),ste);c=mix(c,vec3(.44,.43,.41)*(.7+.5*n2),rg*(1.-road)*smoothstep(.4,.6,km.b)*(1.-step(.5,km.g)));}
+ float fld=0.;
+ vec3 soil=vec3(.17,.118,.075)*(.55+n2*.9);
+ float tw=smoothstep(.25,1.4,abs(vH.y-vI.y<-.6&&vI.x<.1?1.4:0.));c=mix(c,soil*.8,tw);
  c=mix(c,c*vec3(.72,.68,.6)+vec3(.02,.014,.008),road*smoothstep(.42,.62,n)*.8);
- pud=smoothstep(.565,.6,texture2D(nt,w*.052+.37).r+(1.-vH.y*0.)*.0)*step(.985,vN.y)*(road*.95+kV*.9)*(1.-smoothstep(.1,.3,vBu));pud*=1.-hd*(1.-smoothstep(.66,.7,texture2D(nt,w*.052+.37).r));float damp=smoothstep(.5,.6,texture2D(nt,w*.052+.37).r)*(road*(1.-.6*hd)+kV);c*=1.-.42*damp;c=mix(c,c*vec3(.3,.29,.27),pud);
+ pud=smoothstep(.565,.6,texture2D(nt,w*.052+.37).r+(1.-vH.y*0.)*.0)*step(.985,vN.y)*0.;pud*=1.-hd*(1.-smoothstep(.66,.7,texture2D(nt,w*.052+.37).r));float damp=.25*smoothstep(.5,.6,texture2D(nt,w*.052+.37).r)*road;c*=1.-.42*damp;c=mix(c,c*vec3(.3,.29,.27),pud);
  c=mix(c,vec3(.115,.085,.06)*(.5+n2*1.2),smoothstep(.35,.75,vBu+n2*.25-.1));c*=1.-.62*smoothstep(.02,.5,vBu+(n2-.5)*.2)*(1.-smoothstep(.55,1.,vBu)*.6);
  /* kullersten i gamla stan: förskjutna rader med mörka fogar */
  float torg=(1.-road)*smoothstep(-4.,-5.,max(w.x,w.y))*smoothstep(-51.,-50.,min(w.x,w.y));
