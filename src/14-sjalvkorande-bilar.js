@@ -6,9 +6,10 @@ const TYPES={
  hatch:{L:4.1,W:.88,top:[[-2.05,.8],[-2,1.02],[-1.7,1.42],[-.4,1.53],[.3,1.5],[1.05,1.02],[1.85,.88],[2.05,.68]],cab:[-2.02,1.1]},
  pickup:{L:4.9,W:.94,top:[[-2.45,.88],[-2.4,1.04],[-.66,1.06],[-.54,1.74],[.35,1.78],[1.02,1.2],[2.2,1.08],[2.45,.72]],cab:[-.62,1.1]},
  van:{L:4.9,W:.96,top:[[-2.45,.8],[-2.4,2.0],[-1.5,2.08],[.9,2.06],[1.65,1.2],[2.3,1.02],[2.45,.7]],cab:[.35,1.72]},
+ kombi:{L:4.8,W:.92,top:[[-2.4,.8],[-2.34,1.04],[-2.02,1.43],[-.4,1.52],[.25,1.47],[1.05,1.03],[2.05,.88],[2.4,.68]],cab:[-2.3,1.12]},
  /* Terrängbil 16 Galten: hög, kantig och bepansrad, stora hjul */
  galt:{L:5.5,W:1.14,top:[[-2.75,1.3],[-2.7,1.98],[-1.2,2.08],[.62,2.08],[1.14,1.42],[2.5,1.26],[2.75,.98]],cab:[-1.5,1.25],belt:1.4,sill:.42,wz:1.68,wr:.5,ar:.6,m:3400,terr:1,gun:[0,2.42,-.45]}};
-TYPES.tek={...TYPES.pickup,terr:1,m:1650,gun:[0,1.72,-1.35]};TYPES.amb={...TYPES.van,m:1750};
+TYPES.tek={...TYPES.pickup,terr:1,m:1650,gun:[0,1.72,-1.35]};TYPES.amb={...TYPES.van,m:1750};TYPES.polis={...TYPES.kombi,m:1700};TYPES.taxi={...TYPES.kombi};
 const WZ=1.34,WR=.34;
 function carGeo(ty){const t=TYPES[ty],n=76,rows=[],h=t.L/2;for(let i=0;i<=n;i++){const z=-h+t.L*i/n,e=Math.abs(z)/h,w=t.W*(1-.13*e**6-.03*e*e),top=plerp(t.top,z);const wz=t.wz||WZ,ar=t.ar||.42;let sill=(t.sill||.23)+.1*e**8;for(const zw of[-wz,wz]){const d=Math.abs(z-zw);if(d<ar)sill=Math.max(sill,.34+Math.sqrt(ar*ar-d*d)*.92)}
   const belt=Math.min(top-.05,t.belt?lerp(t.belt,t.belt-.12,sstep(-1,2.2,z)):lerp(.99,.84,sstep(-1,2.2,z))),cabin=top-belt>.13,wt=cabin?w*(ty==='van'?.86:lerp(.93,.7,clamp((top-belt)/.5,0,1))):w*.9;
@@ -28,6 +29,8 @@ function carDetail(ty){const t=TYPES[ty],h=t.L/2,w=t.W,K=0x0d0f10,a=[part(box(w*
  for(const s of[-1,1]){a.push(part(box(.2,.13,.1),K,s*(w+.07),1.0,.72),part(box(w*.55,.5,.14),0x23201d,s*w*.4,t.belt?1.28:ty==='van'||ty==='amb'?1.2:ty==='pickup'||ty==='tek'?1:.78,ty==='van'||ty==='amb'?.36:-.22,-.15),part(box(w*.55,.14,.5),0x23201d,s*w*.4,t.belt?.98:ty==='van'||ty==='amb'?.9:ty==='pickup'||ty==='tek'?.72:.5,ty==='van'||ty==='amb'?.62:.1));for(const z of[-1.15,-.28,.8])a.push(part(box(.012,.5,.014),K,s*(w*.985),.66,z));a.push(part(box(.02,.03,.16),0x8a8d90,s*w*.995,.82,-.12),part(box(.02,.05,t.L*.42),K,s*w*.985,.3))}
  if(ty==='galt')a.push(part(box(w*1.9,.2,.16),0x2b2f24,0,.62,h+.02),part(box(.9,.5,.04),0x1c1f18,0,.98,h-.02),part(cyl(.42,.2,24),0x141414,-w*.2,1.35,-h-.12,T),part(cyl(.5,.08,28),0x3f4a33,0,2.12,-.45),part(cyl(.008,1.9,6),0x111,.9,2.9,-1.9),part(cyl(.05,1.5,12),0x3a4030,-w-.02,1.0,1.1),...[-1,1].flatMap(s=>[part(box(.05,.05,2.2),0x2b2f24,s*(w+.03),.5,0),part(box(.3,.18,.12),0x2b2f24,s*w*.7,1.3,h-.2)]));
  if(ty==='tek')a.push(part(cyl(.05,.72,14),0x23262a,0,1.36,-1.35),part(cyl(.2,.03,20),0x23262a,0,1.01,-1.35),...[-1,1].map(s=>part(cyl(.022,.85,10),0x1a1c1e,s*w*.7,1.45,-.72)),part(cyl(.022,w*1.4,10),0x1a1c1e,0,1.86,-.72,0,0,T));
+ if(ty==='polis'){for(const s of[-1,1])for(let i=0;i<9;i++)for(const j of[0,1])a.push(part(box(.012,.15,.42),(i+j)%2?0x1b4fa8:0xf3dc20,s*w*.997,.6+j*.15,-1.85+i*.42));a.push(part(box(1.15,.09,.24),0x1c62ff,0,1.56,-.1),part(box(.5,.1,.26),0x22262a,0,1.56,-.1),part(box(.8,.12,.02),0x1b4fa8,0,.9,-h-.01))}
+ if(ty==='taxi')a.push(part(box(.5,.15,.16),0xf2c81c,0,1.58,-.1),part(box(.34,.07,.17),0x15181a,0,1.58,-.1));
  if(ty==='amb'){for(const s of[-1,1])for(let i=0;i<8;i++)a.push(part(box(.012,.2,.42),i%2?0x12539c:0x1d7a44,s*(w*.995),i%2?.76:.96,-2+i*.44));a.push(part(box(1.3,.12,.22),0x1c62ff,0,2.16,.55),part(box(.7,.16,.02),0xffffff,0,1.75,-h-.02))}
  return mergeGeometries(a)}
 const headG={},tailG={};for(const k in TYPES){const t=TYPES[k],h=t.L/2,y=plerp(t.top,h)-.02;headG[k]=mergeGeometries([-1,1].map(s=>box(.36,.12,.09).rotateY(s*.22).translate(s*t.W*.62,y,h-.055)));tailG[k]=mergeGeometries([-1,1].map(s=>box(.26,.16,.07).translate(s*t.W*.68,.84,-h+.03)));CG[k].det=carDetail(k)}
