@@ -40,7 +40,7 @@ function boomFx(p,r){const k=r/6,q0=Math.sqrt(k),stor=r>4.5,gy0=groundH(p.x,p.z)
  sparks(p,Math.min(90,Math.round(n*2.6)),[15,6.4,1.4],13*q0);for(let i=0;i<n*.8;i++){const a=R(0,6.283);puff({p,v:V(Math.cos(a)*R(2,9)*q0,R(5,15)*q0,Math.sin(a)*R(2,9)*q0),s0:.05,s1:.02,l:R(1.2,3.2),c:[11,3.6,.6],c2:[3,.5,.05],a:1,add:1,g:7,dr:.5,st:.014})}
  for(let i=0;i<n*1.5;i++)bit(p.clone().add(V(R(-1,1)*k,.2,R(-1,1)*k)),V(R(-1,1)*8,R(5,15),R(-1,1)*8).multiplyScalar(q0),R(.02,.085),mark?[.12,.09,.06]:[.4,.36,.32]);
  if(!vat)braate(p,r,r<2.5?4:Math.min(qi?46:22,Math.round((qi?30:14)+r*1.4)));markera(p,r)}
-function explode(p,r,pow,o={}){if(!netOk())return;NET.ev('ex',p.x,p.y,p.z,r,pow,(o.small?1:0)|(o.car?2:0));const kS=o.sol??1,kH=o.hus??1,kF=o.spl??1;vackNara(p,r*2.2+8);if(!o.small)rasSkada(p,r,pow*kH);gataSmall(p,r,pow);civSmall(p,r);
+function explode(p,r,pow,o={}){if(!netOk())return;NET.ev('ex',p.x,p.y,p.z,r,pow,(o.small?1:0)|(o.car?2:0));const kS=o.sol??1,kH=o.hus??1,kF=o.spl??1;vackNara(p,r*2.2+8);if(!o.small)rasSkada(p,r,pow*kH);gataSmall(p,r,pow);if(!o.car||r>3)minSmall(p,r,o.mina);civSmall(p,r);
  boomFx(p,r);snd.boom(p,r/6);const pd=camera.position.distanceTo(p);shake=Math.min(1.6,shake+r/6*8/(5+pd));if(pd<r*3)flash=Math.min(1,flash+.5*(1-pd/(r*3)));
  const gh=groundH(p.x,p.z);if(p.y-gh<r*.28&&!o.car){crater(p,Math.max(1.3,r*.36),r*.13);burnGrass(p,r*.62)}else if(o.car)burnGrass(p,r*.4);
  blastAir(p,r,pow,o.by===undefined?P:o.by);noise(p,55+r*9,o.by===null?{team:1}:P);if(o.by!==null)lastShot=now;blastSol(p,r,pow*kS,o.by===undefined?P:o.by);for(const t of tanks){const L=t.pos.distanceTo(p)-1.8;if(L<r*.6&&t.body!==o.ex&&!o.car)t.blast(p,pow,1-Math.max(0,L)/(r*.6))}

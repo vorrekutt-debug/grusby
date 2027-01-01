@@ -2,7 +2,7 @@
    Ingen egen server: PeerJS kopplar ihop datorerna, sedan går allt direkt mellan dem.
    Värden räknar fiendernas AI, fysik, skador och vågor och skickar lägesbilder 20 gånger i sekunden plus händelser (skott, sprängningar, delar som går sönder).
    En ansluten styr bara sin egen soldat eller stridsvagn, skickar läge och skott, och visar resten som dockor. Lös bråte räknas lokalt och kan ligga olika. */
-const CO={v:8,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),WEBB='https://vorrekutt-debug.github.io/grusby/',FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
+const CO={v:9,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),WEBB='https://vorrekutt-debug.github.io/grusby/',FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
 /* ── Namn ── det man skriver in i menyn, sparas i webbläsaren */
 const NAMN={},rensaNamn=s=>String(s??'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,18),namnPa=nr=>NAMN[nr]||(nr===1?'Värd':'Spelare '+nr),egetNamn=()=>rensaNamn($('cNamn').value);
 $('cNamn').value=rensaNamn(store.get('grusby-n'));$('cNamn').oninput=()=>{store.set('grusby-n',egetNamn());NAMN[CO.nr]=egetNamn();if(NET.cli)NET.ev('namn',egetNamn());else if(NET.host)NET.ev('namnL',Object.entries(NAMN))};
@@ -95,7 +95,7 @@ const mottag={
  rk(x,y,z,a,b,c,i){const w=ARS[AIX[i%100]],p=V(x,y,z);if(!w||w.t!=='raket')return;spawnRk(p,V(a,b,c),w,undefined,undefined,null,i/100|0);gplay(w.snd,1,{p,ref:16})},
  sh(i){if(HUSU[i])sprang(HUSU[i])},rh(i){if(HUSU[i])rasHus(HUSU[i])},rl(i,x,z){if(LMK[i])rasLM(LMK[i],V(x,0,z))},
  gl(x,y,z,a,b,c,ap){spawnGl(V(x,y,z),V(a,b,c),!!ap);if(ap)snd.boom(V(x,y,z),1.1)},
- tomT(x,y,z){const o=toms[toms.length-1];if(o&&o.t!==LAS.mal)o.t.set(x,y,z)},tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},
+ tomT(x,y,z){const o=toms[toms.length-1];if(o&&o.t!==LAS.mal)o.t.set(x,y,z)},tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},tomS(x,y,z){tomSyn(V(x,y,z))},
  dorr(i,m,f,l){dorrNat(i,m,f,l)},bro(){sprangBro()},strom(s){strombort(String(s))},
  bygg(ty,x,z,yw,id){byggUt(ty,x,z,yw,id)},minb(id){const m=mines.find(m=>m.id===id);if(m)minaBort(m)},
  tapp(k,x,y,z){tappVisa(k,x,y,z)},fas(n){setFas(clamp(n|0,1,4))},rad(t){radio(String(t))},rbsS(...a){lasRbs(a)},lbom(x,y,z){const p=V(x,y,z);boomFx(p,4);snd.boom(p,1)},
@@ -119,7 +119,7 @@ const mottagV={
  ramp(p,id){const o=propNr(id);if(!o||o.dead||!p.s.tk||V().copy(o.body.translation()).distanceTo(p.s.tk.pos)>9)return;CO.from=0;freeProp(o,p.s.tk.fwd.clone().multiplyScalar(600))},
  bygg(p,ty,x,z,yw){if(typeof ty!=='string'||!BYGG.some(b=>b.id===bTy(ty))||!byggOk(ty,x,z))return;CO.from=0;const id='b'+byggNr++;byggUt(ty,x,z,yw,id);NET.ev('bygg',ty,x,z,yw,id)},
  eld(p,x,z,ty){if(ty==='rok'){if(now<(p.rkT2||0))return;p.rkT2=now+20;archerRok(x,z);return}if(now<(p.eldT||0))return;p.eldT=now+ARCHER.vila*.5;archer(x,z,p.s);note('Medspelare begärde Archer-eld')},
- redo(){starta()},mdet(p){CO.from=0;detMinor(p.s.pos)},
+ redo(){starta()},mdet(p,id){CO.from=0;detMinor(p.s.pos,id?String(id):null)},
  tapp(p,k,x,y,z){if(!Object.hasOwn(DELN,k))return;tappVisa(k,x,y,z);NET.ev('tapp',k,x,y,z)},
  rbs(p,a,k,mx,mz){CO.from=0;const w=p.s,vid=(x,z,r)=>w&&!w.dead&&Math.hypot(w.pos.x-x,w.pos.z-z)<r;if(a==='sk')rbsSkjut(w);else if(a==='ut'){if(RBS.vem===w){RBS.vem=null;RBS.h=w.yaw;rbsVisa()}}else if(a==='in'){if(!RBS.vem&&rbsKlar()&&vid(RBS.p.x,RBS.p.z,5)){RBS.vem=w;rbsVisa()}}else if(a==='tag'){if(RBS.lager>0&&vid(TGB.x,TGB.z,10)){RBS.lager--;rbsVisa()}}else if(a==='lag'){RBS.lager=Math.min(5,RBS.lager+1);rbsVisa()}else if(a==='m'&&Object.hasOwn(DELN,k)&&(k==='lav'?vid(+mx,+mz,9):vid(RBS.p.x,RBS.p.z,7)))rbsMont(k,+mx,+mz)},
  bil(p,a,id,f,s,b){CO.from=0;const c=cars.find(c=>c.nid===id);if(!c||c.dead||c.gone||!p.s||p.s.dead)return;if(a==='in'){if(!c.drv&&c.pos.distanceTo(p.s.pos)<7){slappBil(c);c.drv={nr:p.nr,f:0,s:0,b:0,t:now};c.body.wakeUp()}}else if(c.drv&&c.drv.nr===p.nr){if(a==='ut')c.drv=null;else{c.drv.f=clamp(+f||0,-1,1);c.drv.s=clamp(+s||0,-1,1);c.drv.b=b?1:0;c.drv.t=now;c.body.wakeUp()}}},

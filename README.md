@@ -55,6 +55,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `17-y-projektiler.js` | Projektilerna till RPG-7, Carl Gustaf, pansarskott och Robot 57: bana, verkan, tempering och siktbilder. Ny projektil: en rad i `PROJ` |
 | `17-z-laddning.js` | Omladdning i förstapersonsvyn, handgrepp för handgrepp |
 | `20-bygge.js` | Sandsäckar, minor med olika utlösning (`BYGG`), kartan |
+| `20-zz-karta.js` | Radiokartan, utsnitt och mål efter spelläge |
 | `20-z-forsvar.js` | Gångbar mark vid Slottet och Centralen, Ksp 88, soldater som minerar, radio och eldledarkarta |
 | `20-harry.js` | Harry B. James, rockbaren på Regeringsgatan |
 | `23-z-tangenter.js` | Tangentlistan (Tab) och knapparna som visas i siktena |
