@@ -35,7 +35,7 @@ class Fordon{
   const mk=d=>{const c=world.createCollider(d.setFriction(.6),this.body);colMap.set(c.handle,this);this.cs.push(c)};
   if(ty==='bat'){for(const s of[-1,1])mk(CD.cuboid(.2,.62,3.5).setTranslation(s*.98,.42,0));mk(CD.cuboid(1,.62,.2).setTranslation(0,.42,-3.5))}else{mk(CD.cuboid(L[0],.62,L[2]).setTranslation(0,.98,0));mk(CD.cuboid(ty==='strv'?1.15:.7,ty==='strv'?.36:.24,ty==='strv'?1.6:.7).setTranslation(0,ty==='strv'?1.9:1.85,.1))}
   this.sync(0);vehs.push(this)}
- yAt(x,z,w){const f=WATER-(this.ty==='bat'?-.1:.95);return w?f:Math.max(groundH(x,z),f)}
+ yAt(x,z,w){const f=WATER-(this.ty==='bat'?-.1:.95);return w?f:Math.max(golvH(x,z),f)}
  get aktiv(){return !this.dead&&!this.klar}
  eye(){return V(0,this.ty==='strv'?2.3:this.ty==='bat'?2.1:2.1,.3).applyQuaternion(this.q).add(this.pos)}
  fram(){return V(Math.sin(this.h),0,Math.cos(this.h))}
@@ -93,6 +93,8 @@ const VATTEN=(sida,lx,off=0)=>{const L=[],n=Math.ceil(Math.abs(sida*174-lx)/9);f
 const LAND=[-31,31,-78];
 const VAG={
  A:()=>[[0,186],[0,130],[0,92],[0,74],[0,61]],
+ E:()=>[[0,186],[0,225],[0,252],[-30,252],[-66,252],[-67,266]],
+ F:()=>[[192,150],[192,200],[192,270],[190,306],[184,330],[184,376],[184,410],[184,436],[176,444],[162,446]],
  B:()=>[[0,186],[0,130],[0,92],[0,64],[-5,57],[-12,56],[-50,56]],
  C:()=>[[0,186],[0,130],[0,92],[0,64],[0,40],[0,3],[-3,0],[-9,0]],
  Bv:()=>[[0,186],[0,137],[-7,130],[-122,130],[-130,122],[-130,8],[-122,0],[-64,0],[-56,8],[-56,42]],

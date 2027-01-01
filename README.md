@@ -1,4 +1,4 @@
-# Stockholm
+# Stockholm - Total Invasion
 
 Ett fysikbaserat krigsspel i webbläsaren, byggt med Three.js (grafik) och Rapier (stelkroppsfysik). Fototexturer och en del 3D-modeller hämtas från öppna källor när spelet startar. Resten av grafiken och allt ljud skapas i koden. Går en fil inte att hämta används en inbyggd ersättare.
 
@@ -36,7 +36,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `08-fysikvarld-och-mark.js` | Höjder, granithällar, strömmen, vatten, kratrar, vägar |
 | `04-himmel.js` | Himmel, moln, sol och måne, dygnets gång |
 | `05-fototexturer.js` | Fotograferade PBR-texturer och lövverk, med beräknade som reserv |
-| `08-geografi.js` | Gator, kvarter, vatten och höjder på kartan på 4x4 km |
+| `08-geografi.js` | Gator, kvarter, vatten och höjder på kartan. `SPX` och `SPZ` är spelområdets gräns, utanför växer skog |
 | `09-byggnader.js` | Stadshus med interiörer, stadsdelar (`rad`), brandstegar, kajer, broar, bärighet, sprickbildning och sovande hus |
 | `10`–`12` | Rekvisita, växter och höghus, mack och Telefontornet |
 | `13-mobler.js` | Möbler som läggs in när spelaren är nära ett hus |
@@ -52,6 +52,13 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `17-h-arsenal.js` | Alla vapen i förrådet: modeller och data. Nytt vapen: en modell i `MK` och en rad i `ARS` |
 | `17-vapenmodeller.js` | Inventariet `W`, eldgivning, raketer, bakblås, omladdning |
 | `17-x-engangsvapen.js` | Pansarskott m/86 och Robot 57: handgrepp, kastade rör och robotens styrning längs förutsagd siktlinje |
+| `17-y-projektiler.js` | Projektilerna till RPG-7, Carl Gustaf, pansarskott och Robot 57: bana, verkan, tempering och siktbilder. Ny projektil: en rad i `PROJ` |
+| `17-z-laddning.js` | Omladdning i förstapersonsvyn, handgrepp för handgrepp |
+| `20-bygge.js` | Sandsäckar, minor med olika utlösning (`BYGG`), kartan |
+| `20-z-forsvar.js` | Gångbar mark vid Slottet och Centralen, Ksp 88, soldater som minerar, radio och eldledarkarta |
+| `20-harry.js` | Harry B. James, rockbaren på Regeringsgatan |
+| `23-z-snabb.js` | Färre ritanrop: egna material för instanser, små och skymda delar hoppas över |
+| `24-a-marken.js` | Blå trianglar över egna soldater och fordon |
 | `19-ras.js` | Husen utanför kärnan och landmärkena rasar av explosioner |
 | `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn. Synkon, hörsel och rök styr vad fienden vet |
 | `18-z-blod.js` | Blod: stänk på väggar och mark, pölar som växer och torkar |
@@ -74,7 +81,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `20-faser.js` | Krigets fyra faser, luftvärn, gruppkommandon |
 | `20-laser.js` | Laserutpekaren för Tomahawk: värmekamera, IR-laser, fem sekunders låsning och robotens bana |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
-| `23-vapenforrad.js` | Vapenförrådet (J) |
+| `23-vapenforrad.js` | Vapenförrådet (J, eller F vid lastbilen): klasser, vapen, minor och utrustning |
 | `24-spelslinga.js` | Kamera och huvudloop |
 | `25-coop.js` | Co-op, värden bestämmer |
 | `26-modeller.js` | Laddar glTF-modeller med reserv |

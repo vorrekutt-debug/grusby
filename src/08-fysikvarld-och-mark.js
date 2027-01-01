@@ -2,7 +2,7 @@
 await RAPIER.init();
 const world=new RAPIER.World({x:0,y:-9.81,z:0}),events=new RAPIER.EventQueue(true);world.timestep=1/60;
 const colMap=new Map(),dyns=[],structs=[],objs=[],todo=[];
-const GN=600,GH=GN/2,GB=GN/2,ROAD=[-56,0,56],heights=new Float32Array((GN+1)**2),burn=new Float32Array((GN+1)**2);
+const GN=600,GH=GN/2,GB=400,ROAD=[-56,0,56],heights=new Float32Array((GN+1)**2),burn=new Float32Array((GN+1)**2);
 const gi=(x,z)=>z+x*(GN+1);
 let groundDirty=true;
 /* utanför kärnan: rutnätet i 08-geografi */
@@ -68,7 +68,7 @@ const FOOT=[],inHouse=(x,z,m=0)=>FOOT.some(f=>Math.abs(x-f[0])<f[2]+m&&Math.abs(
 /* gamla kratrar */
 const OLD=[];
 const gridB=new Uint16Array(GB*GB),gc=v=>clamp((v+GH)/2|0,0,GB-1);
-for(let i=0;i<GB;i++)for(let j=0;j<GB;j++)if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*GB+j]++;
+for(let i=0;i<GB;i++)for(let j=0;j<GB;j++)if(i*2>=GN||j*2>=GN)/* utanför kärnan: öppnas i 20-z-forsvar */gridB[i*GB+j]=1;else if(isWet(i*2-GH+1,j*2-GH+1)||isWet(i*2-GH+1,j*2-GH+.2)||isWet(i*2-GH+1,j*2-GH+1.8))gridB[i*GB+j]++;
 
 const groundMat=new THREE.MeshStandardMaterial({...TX.asphalt});
 groundMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{vatt:vattU,gA:{value:TX.grass.map},gN:{value:TX.grass.normalMap},vA:{value:TX.jord.map},vNm:{value:TX.gravel.normalMap},nt:{value:noiseT},cA:{value:TX.cobble.map},cN:{value:TX.cobble.normalMap},kmT:{value:kmT}});
@@ -149,7 +149,7 @@ function crater(p,r,dep){if(Math.max(Math.abs(p.x),Math.abs(p.z))>GH+6)return;NE
 for(const[x,z,k]of OLD)crater({x,z},k,k*.36);normals(0,GN,0,GN);for(const k in gg.attributes)gg.attributes[k].clearUpdateRanges();
 rebuildGround();
 /* Gränsen sköts med keepIn() i stället för väggar: kolliderare längs hela kanten gjorde fysiksteget dubbelt så dyrt */
-const keepIn=(p,ute)=>{if(ute){p.x=clamp(p.x,SPX[0]-60,SPX[1]+60);p.z=clamp(p.z,SPZ[0]-60,SPZ[1]+60);return}const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
+const keepIn=(p,ute)=>{if(ute){p.x=clamp(p.x,SPX[0]-60,SPX[1]+60);p.z=clamp(p.z,SPZ[0]-60,SPZ[1]+60);return}const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,498)};
 {const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 /* ── Vattnet ──
    Gerstnervågor i fem längder. Samma vågor räknas i skuggaren och i vag(x, z), så att båtar och simmare följer ytan som syns.

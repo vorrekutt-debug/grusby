@@ -29,7 +29,7 @@ function sarH(ned){if(!ned){vardS=null;vardT=0;return}if(P.dead||P.tank||P.lad||
 const SKB=new Set();
 function stepSar(dt){const H=!!keys.KeyH&&play;if(H!==vardH){vardH=H;sarH(H)}
  /* vård: håll tangenten nere */
- if(H&&!barS&&!P.dead&&!P.tank&&!NET.on){const o=sarMal();if(o!==vardS){vardS=o;vardT=0}if(o&&(o.kind==='sol'||o.steg<3)){const lg=o.kind==='sol'?2:VARD[o.steg][1];if(!vardT)nz(0,.35,2600,1500,.12,'bandpass',1,.05);else if(lim('vard',520))nz(0,.22,R(1800,3200),1200,.07,'bandpass',1.4,.05);vardT+=dt;firing=false;P.vel.x*=.8;P.vel.z*=.8;
+ if(H&&!barS&&!P.dead&&!P.tank&&!NET.on){const o=sarMal();if(o!==vardS){vardS=o;vardT=0}if(o&&(o.kind==='sol'||o.steg<3)){const lg=o.kind==='sol'?2:VARD[o.steg][1];if(!vardT)nz(0,.35,2600,1500,.12,'bandpass',1,.05);else if(lim('vard',520))nz(0,.22,R(1800,3200),1200,.07,'bandpass',1.4,.05);vardT+=dt*(P.klass==='sjuk'?2:1);firing=false;P.vel.x*=.8;P.vel.z*=.8;
    if(vardT>=lg){vardT=0;if(o.kind==='sol'){o.bleed=0;o.leg=o.arm=false;o.hp=Math.min(160,o.hp+70);o.tackar=1;sag(o,valj(['Tack. Jag kan fortsätta.','Det sitter bra. Tack.','Skönt. Nu kör vi.']));feed('Du förband '+namnFor(o),true);vardS=null}
     else{o.steg++;feed(VARD[o.steg-1][0]+' på '+o.namn,true);o.takt*=o.steg===1?.28:0;if(o.steg===2)o.takt=0;if(o.steg===3)sag(o.s,valj(['Tack. Det gör inte lika ont längre.','Lämna mig inte här.','Säg till min familj att jag lever.']));else sag(o.s,valj(['Aj! Det gör ont!','Försiktigt, försiktigt.','Är det illa?']))}}}}
  /* bära: överkroppen dras mot en punkt framför spelaren */

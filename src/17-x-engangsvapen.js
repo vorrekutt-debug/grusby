@@ -12,7 +12,7 @@ const ENGV={
 function engSteg(w){const e=ENGV[w.id];if(w.plos)plosMat(w);
  if(!w.mag){if(w.tub||w.rl0)return true;if(w.res&&now-P.sw>.3){reload();return false}if(firing&&now>w.nx){firing=false;w.nx=now+.6;note('Slut. Hämta nya vid en ammunitionslåda',1800)}return false}
  if(w.klar)return true;if(w.rl0)return true;
- if(!w.pa){if(now-P.sw<.35)return false;w.pa=now;w.pl=-1;w.da=false}
+ if(!w.pa){if(now-P.sw<.35)return false;w.pa=now;w.pl=-1;w.da=w.mi===1}
  const t=(now-w.pa)/w.pt;if(firing)firing=false;for(const[a,k,r]of e.l)if(w.pl<a&&t>=a)gplay(k,.95,{rate:r||1,wet:.05});for(const[a,s]of e.s)if(w.pl<a&&t>=a)note(s,900);w.pl=t;
  if(t<1)return false;w.pa=0;w.klar=true;hudW();note(w.plos?'Skjutklar. Följ målet i siktet innan du skjuter':'Skjutklart',1500);return true}
 /* det tomma röret blir ett föremål på marken */
@@ -35,12 +35,12 @@ function plosMat(w){const L=w.sp0||(w.sp0=[]);if(!w.klar||P.ads<.7){L.length=0;r
 /* vinkelhastighet: rak linje anpassad till de senaste 2,4 sekunderna */
 function plosW(w){const L=w.sp0||[],n=L.length;if(n<12)return[0,0,0];let a=0,b=0,c=0;for(const q0 of L){a+=q0[0];b+=q0[1];c+=q0[2]}a/=n;b/=n;c/=n;let s=0,y=0,p=0;for(const q0 of L){const d=q0[0]-a;s+=d*d;y+=d*(q0[1]-b);p+=d*(q0[2]-c)}return[clamp(y/s,-.6,.6),clamp(p/s,-.3,.3),now-L[0][0]]}
 function plosData(w){const[y,p,T0]=plosW(w),E=eyeP(),d=siktV(P.yaw,P.pitch);let mal=null,b=.9965;for(const c of cars)if(!c.dead&&c!==P.tank){const e=c.pos.clone().sub(E),k=e.dot(d)/e.length();if(k>b){b=k;mal=c}}w.sp0.length=0;
- return{plos:true,E,y0:P.yaw,p0:P.pitch,wy:T0>.6?y:0,wp:T0>.6?p:0,da:!!w.da,s:0,mal,life:12}}
+ return{plos:true,...(w.da?{pen:330}:{}),E,y0:P.yaw,p0:P.pitch,wy:T0>.6?y:0,wp:T0>.6?p:0,da:!!w.da,s:0,mal,life:12}}
 /* roboten håller sig på den förutsagda siktlinjen, en meter över den i OTA */
-function plosSteg(o,dt){const t=now-o.t0,v=clamp(o.v.length(),40,200),l=Math.max(4,v*.16);o.s=o.p.distanceTo(o.E);const w=siktV(o.y0+o.wy*(t+.16),clamp(o.p0+o.wp*(t+.16),-1.4,1.4)).multiplyScalar(o.s+l).add(o.E);if(!o.da)w.y+=Math.min(1,o.s/15);o.v.copy(w.sub(o.p)).setLength(v);if(o.s>1000)o.life=0}
+function plosSteg(o,dt){const t=now-o.t0,v=clamp(o.v.length(),40,200),l=Math.max(4,v*.16);o.s=o.p.distanceTo(o.E);const w=siktV(o.y0+o.wy*(t+.16),clamp(o.p0+o.wp*(t+.16),-1.4,1.4)).multiplyScalar(o.s+l).add(o.E);if(!o.da)w.y+=Math.min(1.9,o.s/11);o.v.copy(w.sub(o.p)).setLength(v);if(o.s>1000)o.life=0}
 /* OTA: magnet- och avståndssensorn känner fordonet under sig och utlöser laddningen nedåt */
-function plosSens(o,d,l){if(o.da||o.s<20)return null;for(const c of[...foeV,...tanks,o.mal]){if(!c||c.dead||c.gone||c===P.tank)continue;const e=V().copy(c.pos).sub(o.p),k=e.x*d.x+e.z*d.z;if(k<-.5||k>l+.3)continue;const q0=o.p.clone().addScaledVector(d,Math.max(0,k)),h=q0.y-c.pos.y;if(Math.hypot(q0.x-c.pos.x,q0.z-c.pos.z)>1.9||h<.2||h>4.2)continue;
-  const n=V(0,1,0),ner=V(0,-1,0),tr=V(c.pos.x,Math.min(q0.y,c.pos.y+1.1),c.pos.z);if(c.kind==='car')c.damage(300,tr,ner,'x');else c.strikeAt(tr,n,ner,o.pen,P);o.ex=c.body;for(let i=0;i<9;i++)puff({p:q0.clone().lerp(tr,i/9),s0:.5,s1:.15,l:.12,c:[14,8,3],a:1,add:1});return q0}return null}
+function plosSens(o,d,l){if(o.da||o.s<20)return null;for(const c of[...foeV,...vehs.filter(v=>v.team),...tanks,o.mal]){if(!c||c.dead||c.gone||c===P.tank)continue;const e=V().copy(c.pos).sub(o.p),k=e.x*d.x+e.z*d.z;if(k<-.5||k>l+.3)continue;const q0=o.p.clone().addScaledVector(d,Math.max(0,k)),h=q0.y-c.pos.y;if(Math.hypot(q0.x-c.pos.x,q0.z-c.pos.z)>1.9||h<.2||h>4.2)continue;
+  const n=V(0,1,0),ner=V(0,-1,0),tr=V(c.pos.x,Math.min(q0.y,c.pos.y+1.1),c.pos.z);if(c.kind==='car')c.damage(300,tr,ner,'x');else{c.strikeAt(tr,n,ner,o.pen,P);/* strålen går rakt ned genom taket, där pansaret är tunnast */const k=c;todo.push({t:now+.12,f:()=>{if(!k.dead)k.hurt(k.kind==='tank'?70:120,P)}})}o.ex=c.body;for(let i=0;i<9;i++)puff({p:q0.clone().lerp(tr,i/9),s0:.5,s1:.15,l:.12,c:[14,8,3],a:1,add:1});return q0}return null}
 /* i siktet: läge och hur länge målet följts */
 const plosEl=document.createElement('div');plosEl.id='plos';plosEl.hidden=true;plosEl.innerHTML='<b></b><i></i><span></span>';$('scope').after(plosEl);
 function plosHud(w,sco){const on=sco&&w.plos&&w.klar;plosEl.hidden=!on;if(!on)return;const t=plosW(w)[2],k=clamp(t/2.2,0,1);plosEl.children[0].textContent=w.da?'DA':'OTA';plosEl.children[1].style.setProperty('--k',k*100+'%');plosEl.children[2].textContent=k>=1?'Följer':'Följ målet';plosEl.classList.toggle('ok',k>=1)}

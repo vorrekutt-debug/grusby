@@ -190,6 +190,8 @@ const BROAR=[
  {namn:'Djurgårdsbron',ax:0,p:960,a:42,b:236,hw:8,f:z=>UK+.2+1.6*Math.sin(clamp((z-42)/194,0,1)*Math.PI)},
  {namn:'Skeppsholmsbron',ax:1,p:260,a:322,b:520,hw:4.5,f:x=>UK+.2+1.4*Math.sin(clamp((x-322)/198,0,1)*Math.PI)},
  {namn:'Skanstullsbron',ax:0,p:0,a:1540,b:1782,hw:9,f:z=>lerp(groundH(0,1541),groundH(0,1782),sstep(1540,1782,z))+1.2*Math.sin(clamp((z-1540)/242,0,1)*Math.PI)}];
+/* markhöjd, eller brobanan när en bro går ovanför */
+function golvH(x,z){const g=groundH(x,z);if(z>322)for(const b of BROAR){const s=b.ax?x:z,t=b.ax?z:x;if(s>=b.a&&s<=b.b&&Math.abs(t-b.p)<b.hw){const h=b.f(s);return h>g?h:g}}return g}
 {const seg0=(L,b,s0,s1,o,w,dy,h,c,k=.25)=>{/* plankbit längs bron mellan s0 och s1, överkant f+dy */const y0=b.f(s0)+dy,y1=b.f(s1)+dy,g=new THREE.BoxGeometry(w,h,s1-s0+.02).translate(0,-h/2,0),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+lerp(y0,y1,p.getZ(i)/(s1-s0)+.5));g.computeVertexNormals();g.translate(o,0,(s0+s1)/2);const u=puv(g,k),n=p.count,a=new Float32Array(n*3);tC.set(c);for(let i=0;i<n;i++)a.set([tC.r,tC.g,tC.b],i*3);u.setAttribute('color',new THREE.BufferAttribute(a,3));if(b.ax)u.rotateY(T).scale(1,1,-1).index.array.reverse();u.translate(b.ax?0:b.p,0,b.ax?b.p:0);L.push(u)};
  for(const b of BROAR){const A=[],B=[],n=Math.round((b.b-b.a)/8),ds=(b.b-b.a)/n;for(let i=0;i<n;i++){const s0=b.a+i*ds,s1=s0+ds,m=(s0+s1)/2,y0=b.f(s0),y1=b.f(s1),lu=Math.atan2(y1-y0,ds),vat=b.ax?vattS(m,b.p).d<4:vattS(b.p,m).d<4;
    seg0(B,b,s0,s1,0,b.hw*2+.6,-.06,1.1,0x9a958c);seg0(A,b,s0,s1,0,b.hw*2-(b.rals?0:4.4),0,.3,b.rals?0x9a9186:0xffffff);

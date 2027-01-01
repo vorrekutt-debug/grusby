@@ -12,7 +12,7 @@ const ko=[];let prepT=PREP1,fas='prep',fallT=0,vagT=0;const FOEMAX=qi?24:14;
 function spawnWave(){wave++;fas='anfall';vagT=now;ko.length=0;const w=wave,L=PUNKT.filter(k=>!k.tagen),val=(L.some(k=>k.id!=='D')?L:PUNKT).filter(k=>k.id!=='D').map(k=>k.id),mal=i=>val[(i+w)%val.length],K0=(t,n,f)=>ko.push([now+t,n,f]),t4=faserna(w,K0),K=(t,n,f)=>K0(t4+t,n,f);
  K(0,0,()=>{for(let i=0;i<1+(w>3);i++)new Dron('span',R(-60,60),165)});for(let i=0;i<Math.min(1+(w>>1),qi?4:3);i++)K(5+i*4,0,()=>new Dron('fpv',R(-90,90),170));
  /* landstigning: rampen vid Stadshuset eller Slussen beroende på mål */
- const nb=Math.min(1+Math.ceil(w/2),qi?4:3);for(let i=0;i<nb;i++){const m=mal(i),r=m==='B'?(i%2?0:2):m==='A'?i%2:1;K(12+i*5,7,()=>sandBat(r,m,i%2?1.2:-1.2))}
+ const nb=Math.min(1+Math.ceil(w/2),qi?4:3);for(let i=0;i<nb;i++){const m=mal(i),r=m==='B'?(i%2?0:2):m==='A'?i%2:1;if(m==='E'||m==='F')K(10+i*6,6,()=>sandPskb(m,m));else K(12+i*5,7,()=>sandBat(r,m,i%2?1.2:-1.2))}
  if(w>1)K(24,3,()=>sandAmfibie(w%2?1:0,w%2?'A':'B'));
  /* kolonnen */
  const rutt=m=>m==='B'&&w%2===0?'Bv':m==='C'&&w%2?'Co':m;let t=16;if(w>1){K(t,0,()=>new Fordon('strv',VAG[rutt(mal(1))](),punkt(mal(1))));t+=6}for(let i=0;i<Math.min(1+(w>2)+(w>4),3);i++,t+=6)K(t,6,()=>sandPskb(rutt(mal(i+1)),mal(i+1)));if(w>3)K(t,0,()=>new Fordon('strv',VAG[rutt(mal(0))](),punkt(mal(0))));
@@ -20,7 +20,7 @@ function spawnWave(){wave++;fas='anfall';vagT=now;ko.length=0;const w=wave,L=PUN
 function starta(){if(NET.cli)NET.ev('redo');else if(MODE===1&&fas==='prep'&&!fallT)prepT=0}
 /* alla som försvarar: spelaren, medspelare och gruppen */
 const spelare=()=>[...(P.dead?[]:[P]),...sols.filter(s=>s.pup&&!s.team&&!s.dead)];
-const crewN=()=>qi?3:2,postN=()=>qi?3:2;
+const crewN=()=>qi?3:2,postN=()=>2;
 function vanSoldat(x,z){for(let i=0;i<20;i++){const X=x+R(-7,7),Zz=z+R(-7,7);if(gridB[gc(X)*GB+gc(Zz)]||groundH(X,Zz)<WATER+.2)continue;const s=new Soldier(0,X,Zz);const m=sols.find(o=>!o.team&&!o.pup&&o!==s&&!o.mate&&o.pos.distanceTo(s.pos)<30);if(m){m.mate=s;s.mate=m}return s}return null}
 function nyttKrig(){for(const v of[...vehs]){for(const s of v.ombord)s.ride=null;v.remove()}for(const d of[...drones])d.bort();NET.ev('nytt');for(const s of[...sols])if(s.team&&!s.dead)s.die(V(),null);ko.length=0;for(const k of PUNKT){k.hall=100;k.tagen=false}wave=0;fas='prep';prepT=60;stepWar.st=false;fallT=0;fyllForrad();faserNytt();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead}
 for(const k of PUNKT){k.hall=100;k.tagen=false}
@@ -37,7 +37,7 @@ function stepForsvar(dt){for(const s of[...sols])if(!s.dead&&!s.pup)s.step(dt);s
  let foes=0;const grupp=[],post=PUNKT.map(()=>0);for(const s of sols){if(s.dead||s.pup||s.vakt)continue;if(s.team)foes++;else if(s.post)post[PUNKT.indexOf(s.post)]++;else grupp.push(s)}
  if(grupp.length<crewN()&&now>(stepWar.a||0)&&slots.length>8&&!P.tank&&!P.dead){stepWar.a=now+(wave?18:0);const s=vanSoldat(P.pos.x+(wave?Math.sin(P.yaw)*14:0),P.pos.z+(wave?Math.cos(P.yaw)*14:0));if(s)s.yaw=P.yaw}
  if(now>(stepWar.p||0)&&slots.length>8){stepWar.p=now+(fas==='prep'?.4:16);const i=post.findIndex((n,i)=>n<postN()&&!PUNKT[i].tagen);if(i>=0){const k=PUNKT[i],s=vanSoldat(k.x,k.z);if(s){s.post=k;s.pv=1;s.off=V(R(-k.r,k.r)*.6,0,R(-k.r,k.r)*.6);if(post[i]===0)s.at=3;s.yaw=Math.PI}}}
- stepPunkt(dt);
+ stepPunkt(dt);npcUppdrag();
  if(fas==='prep'){if(!stepWar.st){stepWar.st=true;stallStod()}if(!fallT)prepT-=dt;if(prepT<=0)spawnWave()}
  else{if(ko.length&&now>=ko[0][0]&&(slots.length>ko[0][1]+3&&foes+ko[0][1]<=FOEMAX+4||!ko[0][1])){const k=ko.shift();k[2]();if(ko.length)ko[0][0]=Math.max(ko[0][0],now+1.5)}
   const aktiv=vehs.some(v=>v.team&&(v.aktiv||v.ombord.length));if(!ko.length&&!foes&&!aktiv&&!luft.some(l=>LRAD[l.ty]&&(l.last||l.ty==='kryss'))){fas='prep';setFas(1);RBS.lager=5;prepT=60;stepWar.st=false;fyllForrad();for(const d of[...drones])d.born=-99;note('Våg '+wave+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio();NET.ev('klart',wave)}
@@ -47,7 +47,7 @@ function stepForsvar(dt){for(const s of[...sols])if(!s.dead&&!s.pup)s.step(dt);s
  stepWar.foes=foes;krigText(foes)}
 function krigText(foes){$('war').textContent=fas==='prep'?'Förberedelser   Våg '+(wave+1)+' om '+Math.max(0,Math.ceil(prepT))+' s   Enter: börja nu':'Våg '+wave+'   Fiender '+foes+(ko.length?' (fler på väg)':'')+'   Utslagna '+kills}
 function stepAmmo(){
- if(now>(stepWar.m||0)){stepWar.m=now+.4;const nara=P.skydd||ammo.some(a=>!a.dead&&V().copy(a.body.translation()).distanceTo(P.pos)<2.4);if(nara&&now>(stepWar.f||0)&&(W[5].mag<W[5].max||W.some(w=>w.rmax&&w.res<w.rmax))){stepWar.f=now+4;for(const w of W)if(w.rmax)w.res=w.rmax;W[1].mag=W[1].max;W[5].mag=W[5].max;hudW();note('Ammunition påfylld');snd.click(0,900);snd.click(.18,1500)}}}
+ if(now>(stepWar.m||0)){stepWar.m=now+.4;const nara=P.skydd||ammo.some(a=>!a.dead&&V().copy(a.body.translation()).distanceTo(P.pos)<2.4);if(nara&&now>(stepWar.f||0)&&W.some(w=>w.rmax?w.res<w.rmax:['nade','charge'].includes(w.t)&&w.mag<w.max)){stepWar.f=now+4;for(const w of W)if(w.rmax)w.res=w.rmax;else if(w.t==='nade'||w.t==='charge')w.mag=w.max;hudW();note('Ammunition påfylld');snd.click(0,900);snd.click(.18,1500)}}}
 /* fjärran strid: rökpelare och mullrande artilleri */
 const COL=[].concat(WRECK);let arT=6;
 function ambWar(dt){for(const c of COL)if(ps.length<PN*.7&&Math.random()<dt*(WRECK.includes(c)?1.3:.8)){const w=WRECK.includes(c);puff({p:c,v:V(R(-.4,.4),R(2,3.4),R(-.4,.4)),s0:w?.7:3,s1:w?R(4,7):R(15,24),l:w?R(5,8):R(13,18),c:[.09,.085,.08],c2:[.3,.29,.28],a:w?.5:.62,dr:.12})}
@@ -60,5 +60,5 @@ function hudWar(dt){hudPunkt();fasHud();NET.hud();if(MODE===1&&!NET.cli&&fas==='
  const el=$('dir');let h='';for(const d of dirs){const a=now-d.t;if(a>1.6)continue;const b=Math.atan2(d.p.x-P.pos.x,-(d.p.z-P.pos.z))+P.yaw;h+=`<i style="transform:rotate(${b}rad);opacity:${(1-a/1.6).toFixed(2)}"></i>`}
  for(const s of sols)if(s.team&&s.susO===P&&s.sus>.06&&s.tg!==P){const b=Math.atan2(s.pos.x-P.pos.x,-(s.pos.z-P.pos.z))+P.yaw;h+=`<i class="s" style="transform:rotate(${b.toFixed(2)}rad);opacity:${Math.min(1,s.sus).toFixed(2)}"></i>`}
  for(const o of shells)if(!o.sh&&!o.smoke&&o.foe&&o.g.position.distanceTo(P.pos)<9){const b=Math.atan2(o.g.position.x-P.pos.x,-(o.g.position.z-P.pos.z))+P.yaw;h+=`<b style="transform:rotate(${b}rad)"></b>`}if(h!==hudWar.h)el.innerHTML=hudWar.h=h;
- P.sup=(P.sup||0)*Math.exp(-1.1*dt);const near0=!P.tank&&tanks.some(t=>!t.dead&&!t.foe&&t.pos.distanceTo(P.pos)<5.2);const nb=!near0&&!P.tank&&!P.lad&&nearBil(),lad=!near0&&!nb&&!P.tank&&!P.lad&&!P.man&&nearLad(),rb=rbsText(),bt0=!nb&&!near0&&nearBat(),pt=!rb&&!P.tank&&!P.lad&&!sokDorr()&&(sarText()||pratText()),u=rb?rb:pt?pt:P.wet&&!P.tank&&!bt0&&!lad?(P.sim?'C: dyk. Mellanslag: upp. Simma till en stege':''):bt0?'F: ta '+bt0.T.namn:nb?'F: kör '+BNAMN[nb.ty]:near0?'F: kör stridsvagnen':lad?'F: klättra':P.lad?'W/S: klättra. Mellanslag: släpp':dorrText();if(u!==hudWar.u){hudWar.u=u;$('use').textContent=u;$('use').hidden=!u}}
+ P.sup=(P.sup||0)*Math.exp(-1.1*dt);const near0=!P.tank&&tanks.some(t=>!t.dead&&!t.foe&&t.pos.distanceTo(P.pos)<5.2);const nb=!near0&&!P.tank&&!P.lad&&nearBil(),lad=!near0&&!nb&&!P.tank&&!P.lad&&!P.man&&nearLad(),rb=rbsText(),bt0=!nb&&!near0&&nearBat(),pt=!rb&&!P.tank&&!P.lad&&!sokDorr()&&(sarText()||pratText()),u=rb?rb:pt?pt:P.wet&&!P.tank&&!bt0&&!lad?(P.sim?'C: dyk. Mellanslag: upp. Simma till en stege':''):bt0?'F: ta '+bt0.T.namn:nb?'F: kör '+BNAMN[nb.ty]:near0?'F: kör stridsvagnen':lad?'F: klättra':P.lad?'W/S: klättra. Mellanslag: släpp':hbjText()||dorrText();if(u!==hudWar.u){hudWar.u=u;$('use').textContent=u;$('use').hidden=!u}}
 
