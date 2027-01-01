@@ -306,9 +306,9 @@ function strike(b,o,n,d,sp){if(o?.kind==='hus'){/* sovande hus: v√§ck det och l√
  if(o.kind==='player'){if(P.dead||NET.cli||by?.pup)return 0;const z=me.rig&&!P.lad?hitZone(me.rig,p,d):'bal';if(!z){b.p.addScaledVector(d,.7);return.7}woundP(z,A,Math.max(.5,en));if(!mine)hitFrom(b.o);return 0}
  if(o.kind==='rag'){blodTraff(p,d,.7);o.body.applyImpulseAtPoint(d.clone().multiplyScalar(9*en),p,true);snd.body(p);return 0}
  const mm=thick(o,p,d)*(M.t?1/Math.max(.17,cosn):1),after=velLeft(A,sp,mm*M.k);len=M.t?.35:mm/1000/(o.light||1)+.01;
- if(o.kind==='piece'){if(mat==='glass')shatter(o,d.clone().multiplyScalar(5));else{impact(o,p,n,d);decal(p,n,o,big?.2:.13);if(o.dorr?.las)dorrSkott(o.dorr,p,dmg);o.hp-=mine?dmg:dmg*.45;if(after&&o.alive)exitDust(b,o,d,len);if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,big?3.5:2)}}
+ if(o.kind==='piece'){if(mat==='glass')shatter(o,d.clone().multiplyScalar(5));else{impact(o,p,n,d);decal(p,n,o,big?.2:.13);if(o.dorr?.las)dorrSkott(o.dorr,p,dmg);o.hp-=(mine?dmg:dmg*.45)*(o.s.spr?2.3:1);if(after&&o.alive)exitDust(b,o,d,len);if(o.s.spr){klot(p,n,o,big?2:1)}if(o.hp<=0&&!(o.s.spr&&spricka(o,p,big?.7:0,d.clone().multiplyScalar(4))))fracture(o,d.clone().multiplyScalar(4),p,big?3.5:2)}}
  else if(o.kind==='dyn'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar(Math.min(big?160:70,o.mass*3)*en),p,true);o.hp-=dmg;if(o.hp<=0)fracture(o,d.clone().multiplyScalar(4),p,2)}
- else if(o.kind==='mur'){o.tr?.(p,d,dmg);impact(o,p,n,d);decal(p,n,null,big?.2:.12);return 0}
+ else if(o.kind==='mur'){if(o.hus&&(mine||big)&&!NET.cli){const H=sprang(o.hus),k=H&&pieceAt(H,p);if(k)return strike(b,k,n,d,sp)}o.tr?.(p,d,dmg);impact(o,p,n,d);decal(p,n,null,big?.2:.12);return 0}
  else if(o.kind==='car'){impact(o,p,n,d);o.body.applyImpulseAtPoint(d.clone().multiplyScalar((big?500:160)*en),p,true);o.damage(big?32:mine?5.5:2.5,p,d,'bullet');if(after)len=o.dead?.4:1.6}
  else if(o.kind==='veh'){impact(o,p,n,d);snd.pang(p);if(A.rod)o.strikeAt(p,n,d,penAt(A,sp),by);else if(penAt(A,sp)>o.armor(n)/Math.max(.3,cosn)){traff(by,false);o.hurt(dmg*o.F.mjuk,by)}return 0}
  else if(o.kind==='dron'){sparks(p,4);o.hurt(dmg,by);return 0}

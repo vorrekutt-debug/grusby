@@ -56,6 +56,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `18-soldater.js` | Soldatmodell, träffzoner, AI med stridspar och ställningar i hus, vägsökning, ragdoll och projektilmotorn. Synkon, hörsel och rök styr vad fienden vet |
 | `18-z-blod.js` | Blod: stänk på väggar och mark, pölar som växer och torkar |
 | `19-utz-fasader.js` | Fönsteromfattningar, lister och gesimser i 3D på husen nära spelaren, kantsten |
+| `19-sprang.js` | Gör husen i hela staden rivbara: byter fasadlådan mot riktiga byggdelar när ett hus träffas. Hesa Fredrik |
 | `19-korbara-stridsvagnar.js` | Stridsvagnar med modulära skador, kulspruta och jägarladdningar |
 | `19-vagnar.js` | Köra bil inifrån kupén |
 | `19-ute.js` | Träd, lyktor och parkerade bilar runt spelaren, tågen |
