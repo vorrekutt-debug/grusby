@@ -14,7 +14,7 @@ const r2=v=>Math.round(v*100)/100,statisk=n=>typeof n!=='number'||n<N0,talOk=a=>
 NET.dead=(p,satt)=>{if(NET.cli)return;HIST.dead.push(p.s.nid,p.nid);if(NET.host)CO.dp.push(p.s.nid,p.nid,satt)};
 NET.krat=(x,z,r,d)=>{if(!NET.cli)HIST.krat.push(r2(x),r2(z),r2(r),r2(d))};
 /* till: adresserat till en spelare. upp: det en ansluten får skicka till värden. */
-const TILL=new Set(['sar','slag','tr','not','sag','pvGe','pvDu']),UPP=new Set(['tomT','tapp','sk','rk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil','mdet','namn','pvTa','pvKast']);
+const TILL=new Set(['sar','slag','tr','not','sag','pvGe','pvDu']),UPP=new Set(['tomT','tapp','sk','rk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil','mdet','namn','pvTa','pvKast','pin']);
 NET.ev=(n,...a)=>{if(CO.tyst)return;
  if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='rh')HIST.rh.push(a[0]);else if(n==='sh')HIST.sh.push(a[0]);else if(n==='rl')HIST.rl.push(a.map(r2));else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
  for(let i=0;i<a.length;i++)if(typeof a[i]==='number')a[i]=r2(a[i]);
@@ -102,11 +102,12 @@ const mottag={
  fall(x,z){snd.faller(V(x,groundH(x,z),z))},feed(t,me0){feed(String(t),me0===CO.nr)},txt(t){note(String(t),2800);snd.radio()},not(t){note(String(t),1500)},tr(k){hitM(!!k)},sag(t){note(String(t),3500);snd.beep()},
  vag(){},klart(w){fyllForrad();note('Våg '+w+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio()},
  nytt(){fyllForrad();faserNytt();$('dead').textContent='Du stupade';$('dead').hidden=!P.dead},fallit(){$('dead').textContent='Stockholm har fallit';$('dead').hidden=false},
- pvN(...a){pvVisa(...a)},pvB(id){pvBort(id)},pvGe(ty,w,m,r){if(!P.dead)pvFa(ty,w,m,r)},pvS(st){if(st&&Array.isArray(st.P))pvTaLage(st)},pvL(x,z,w){if(ARS[w])pvLada(x,z,w)},pvRond(){pvRond()},pvDu(n){pvDu(String(n))},
+ pvN(...a){pvVisa(...a)},pvB(id){pvBort(id)},pvGe(ty,w,m,r){if(!P.dead)pvFa(ty,w,m,r)},pvS(st){if(st&&Array.isArray(st.P))pvTaLage(st)},pvL(x,z,w){if(ARS[w])pvLada(x,z,w)},pvRond(){pvRond()},pin(nr,x,y,z,f){pinVisa(nr,x,y,z,f)},pvDu(n){pvDu(String(n))},
  sar(z,aid,en,x,y,w,bt){if(!AMMO[aid]||!ZON[z])return;woundP(z,AMMO[aid],en,bt?{team:1}:null);hitFrom(V(x,y,w))},slag(d){if(!(MODE===3&&(PV.skydd>now||PV.fas==='slut')))hurt(d)}};
 /* ── Händelser hos värden. Skada räknas alltid från värdens egna tabeller, aldrig från det som skickas. ── */
 const PSKOTT={};for(const k of AIX){const w=ARS[k];if(w.dmg)PSKOTT[w.am]=Math.max(PSKOTT[w.am]||0,w.dmg)}
 const mottagV={
+ pin(p,x,y,z,f){if(now<(p.pinT||0))return;p.pinT=now+.25;pinVisa(p.nr,x,y,z,f);NET.ev('pin',p.nr,x,y,z,f?1:0)},
  pvTa(p,id){if(MODE===3)pvTag(p.nr,id)},pvKast(p,id,m,r,x,z){if(MODE!==3||!p.s||now<(p.kaT||0))return;p.kaT=now+.05;if(Math.hypot(p.s.pos.x-x,p.s.pos.z-z)<6&&Object.hasOwn(ARS,id)){CO.from=0;pvKast(id,m,r,x,z)}},
  namn(p,s){NAMN[p.nr]=rensaNamn(s);CO.from=0;NET.ev('namnL',Object.entries(NAMN))},
  sk(p,x,y,z,dx,dy,dz,ai){const A=AMMO[AID[ai]],dm=A&&PSKOTT[A.id],d=V(dx,dy,dz);if(!dm||!p.s||d.lengthSq()<.5)return;p.s.rk=1;p.s.ljT=now;lastShot=now;const o=V(x,y,z);fireBullet(o,d.normalize(),dm,p.s.tk?.body||p.s.body,p.s,A);const w=ARS[AIX[p.s.wep]];if(w?.snd&&!p.s.tk&&now-(p.ljT||0)>.03){p.ljT=now;gplay(w.snd,.9,{p:o,ref:12})}else if(p.s.tk)snd.far(o)},

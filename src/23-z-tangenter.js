@@ -3,7 +3,7 @@
 const TANG=[['Röra sig',[['W A S D','gå'],['Shift','sprinta'],['Mellanslag','hoppa, häv dig över kanter, simma upp'],['C','huka. Håll kvar: lägg dig. I vatten: dyk'],['F','dörr, stege, fordon, lastbil, prata'],['Q','sparka upp dörr'],['V','tredjeperson. I bil: byt till kulsprutan']]],
  ['Vapen',[['Vänster mus','skjut'],['Höger mus','sikta så länge du håller'],['E','sikta, tryck igen för att släppa'],['1–7, hjul','byt vapen'],['R','ladda om'],['Y','byt projektil'],['U','byt tempering, siktavstånd eller OTA/DA'],['Q','lås avståndet i Carl Gustafs sikte'],['J','vapenförråd och klasser. F eller J: stäng']]],
  ['Minor och bygge',[['X','byggläge'],['1–7, hjul','välj hinder eller mina'],['U','byt utlösning'],['Q','vrid'],['Vänster mus','placera'],['N','spräng minan du tittar på, annars alla dina']]],
- ['Understöd',[['G','karta och radio'],['1–5','välj Archer, rök, drönare, Gripen eller förnödenheter'],['Vänster mus','sänd koordinaterna'],['K','kikare. Vänster: Archer, håll höger: Gripen'],['Z, sedan 1–6','order till gruppen']]],
+ ['Understöd',[['G','karta och radio'],['1–5','välj Archer, rök, drönare, Gripen eller förnödenheter'],['Vänster mus','sänd koordinaterna'],['K','kikare. Vänster: Archer, håll höger: Gripen'],['Z, sedan 1–6','order till gruppen'],['O, hjulklick','markera mål eller plats för laget']]],
  ['Sjukvård',[['B','förband på dig själv'],['H','håll: vårda en skadad. Tryck: bär och lasta']]],
  ['Stridsvagn',[['W A S D','kör'],['Vänster mus','kulspruta'],['Mellanslag','kanon'],['E, höger mus','kanonsikte'],['R','håll stilla: reparera'],['F','kliv ur']]],
  ['Övrigt',[['L','ficklampa'],['T','slow motion'],['Enter','starta vågen direkt'],['M','ljud av'],['P','fysikdata'],['Tab','stäng listan'],['Esc','meny']]]];

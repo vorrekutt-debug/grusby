@@ -78,6 +78,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `20-prat.js` | Samtal (F), rop i strid, röster och vakter vid spärrarna |
 | `20-sarade.js` | Svårt skadade soldater och civila, sjukvård (H), bärning och ambulanser |
 | `20-skyar.js` | Stridsflyg, kondensstrimmor, luftvärn och front i fjärran |
+| `13-zzz-sno.js` | Snö på mark, tak och träd, flingor och andedräkt |
 | `20-vader.js` | Väder och ljus från menyn, regn, dis, strömavbrott och eko efter plats |
 | `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `20-faser.js` | Krigets fyra faser, luftvärn, gruppkommandon |
@@ -87,6 +88,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `24-spelslinga.js` | Kamera och huvudloop |
 | `25-coop.js` | Co-op, värden bestämmer |
 | `25-pvp.js` | Spelare mot spelare: zon, vapen på marken, poäng, ronder, lag |
+| `25-x-markera.js` | Markera mål och platser för laget |
 | `26-modeller.js` | Laddar glTF-modeller med reserv |
 
 ## Bra att veta
