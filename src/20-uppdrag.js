@@ -5,7 +5,7 @@ const SEC=[{id:'A',name:'Bron',x:0,z:58,r:17},{id:'B',name:'Korsningen',x:0,z:0,
 const CMD={c:null,hot:0,tick:0,res:null,qrf:null,tick2:[],tickets:15,dt:0},camp={on:false,t0:0,won:false,spawn:V(2.6,0,166),bravo:null,alfa:null};
 const freeAt=(x,z)=>{for(let r=0;r<22;r++)for(let i=0;i<(r?8:1);i++){const a=x+Math.cos(i*.785)*r*1.6,b=z+Math.sin(i*.785)*r*1.6;if(!gridB[gc(a)*GB+gc(b)])return[a,b]}return[x,z]};
 const secAt=(x,z)=>SEC.reduce((a,s)=>Math.hypot(s.x-x,s.z-z)<Math.hypot(a.x-x,a.z-z)?s:a);
-function alarm(s,q0,seen){const e=s.sec||secAt(s.pos.x,s.pos.z);if(seen&&now-e.al>25&&e.own){snd.siren(s.pos);e.lk=q0.clone()}if(seen)e.al=now;CMD.c={p:q0.clone(),t:now,seen}}
+function alarm(s,q0,seen){const e=s.sec||secAt(s.pos.x,s.pos.z);if(seen&&now-e.al>25&&e.own){e.lk=q0.clone()}if(seen)e.al=now;CMD.c={p:q0.clone(),t:now,seen}}
 const cityAt=(x,z)=>structs.find(H=>(H.N||H.hog)&&Math.abs(H.o.x-x)<.1&&Math.abs(H.o.z-z)<.1);
 /* skytt i ett fönster. I stadshusen används samma fönsterställningar som soldaterna själva kan inta, i höghuset en fast plats per våning */
 function windowPost(sec,sq,x,z,a,s,role='sniper'){const H=cityAt(x,z);if(!H)return;const hy=2*Math.atan2(H.yaw.y,H.yaw.w);if(H.hog){const w=V(a,.3+s*2.9+.02,5.0).applyQuaternion(H.yaw).add(H.o);return new Garnison(1,w.x,w.z,{y:w.y,yaw:hy+Math.PI,role,fix:true,house:H,sec,sq})}
@@ -46,7 +46,7 @@ function stepCmd(){const c=CMD.c,fresh=c&&now-c.t<5;if(fresh&&c.seen)CMD.hot=Mat
  const lost=SEC.filter(s=>!s.own).length;if(!helis.length&&(CMD.hn||0)<2&&!CMD.h2&&(lost>=(CMD.hn?3:1)||!CMD.hn&&now-camp.t0>300))CMD.h2=now+(CMD.hn?60:14);if(CMD.h2&&now>CMD.h2){CMD.h2=0;CMD.hn=(CMD.hn||0)+1;new Heli(-60,-170);note('Fientlig helikopter på väg in',3500);snd.radio()}}
 function stepCap(dt){const F=sols.filter(s=>s.team),A=sols.filter(s=>!s.team);for(const s of SEC){const inn=o=>Math.hypot(o.pos.x-s.x,o.pos.z-s.z)<s.r,f=F.filter(inn).length,a=A.filter(inn).length,p=!P.dead&&Math.hypot(P.pos.x-s.x,P.pos.z-s.z)<s.r;s.f=f;s.p=p;
   if(s.own){if(!f&&(p||a>2))s.cap=Math.min(1,s.cap+dt/9*(p?1:.6));else if(f)s.cap=Math.max(0,s.cap-dt/18);if(s.cap>=1){s.own=0;s.cap=0;s.ctr=now+R(45,75);camp.spawn=V(s.x,0,s.z+(s.id==='A'?4:s.id==='F'?16:0));const[x,z]=freeAt(s.id==='B'||s.id==='A'?6:s.x,camp.spawn.z);camp.spawn.set(x,0,z);snd.win();const k=SEC.filter(q0=>!q0.own).length;note(s.name+' är befriat. '+k+' av 6 områden tagna.',4500)}}
-  else if(f>1&&!p&&!a){s.cap+=dt/14;if(s.cap>=1){s.own=1;s.cap=0;note('Fienden har återtagit '+s.name,4000);snd.siren(V(s.x,3,s.z))}}else s.cap=Math.max(0,s.cap-dt/8)}
+  else if(f>1&&!p&&!a){s.cap+=dt/14;if(s.cap>=1){s.own=1;s.cap=0;note('Fienden har återtagit '+s.name,4000);0}}else s.cap=Math.max(0,s.cap-dt/8)}
  camp.w=WTL();if(!camp.wd&&camp.w<.12){camp.wd=true;note('Telefontornet är totalförstört!',5000);snd.win()}
  if(!camp.won&&camp.wd&&SEC.every(s=>!s.own)){camp.won=true;const m=Math.floor((now-camp.t0)/60),s=Math.floor(now-camp.t0)%60;$('win').innerHTML=`<h2>Stockholm är befriat</h2><p>Tid ${m} min ${s} s. ${kills} fiender utslagna.</p><p>Fortsätt gärna och se dig om. Allt som står kvar går fortfarande att spränga.</p>`;$('win').hidden=false;setTimeout(()=>$('win').hidden=true,12000)}}
 function stepErovring(dt){for(const s of[...sols])if(!s.dead)s.step(dt);stepShots(dt);stepAir(dt);stepFurn();if(!play)return;

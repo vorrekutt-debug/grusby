@@ -12,7 +12,7 @@ const NET={cli:false,host:false,on:false,app:false,ev(){},dead(){},krat(){},skot
 const netOk=()=>{if(!NET.cli)return true;const a=NET.app;NET.app=false;return a};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const Q=[{shadow:1024,ao:false,msaa:0,taa:false,dyn:220,grass:3000,px:1,rays:false,forest:110},{shadow:2048,ao:true,msaa:0,taa:true,dyn:340,grass:9000,px:1.25,rays:true,forest:200},{shadow:4096,ao:true,msaa:2,taa:true,dyn:520,grass:17000,px:1.75,rays:true,forest:280}];
+const Q=[{shadow:1024,ao:false,msaa:0,taa:false,dyn:220,grass:3000,px:1,rays:false,forest:110},{shadow:2048,ao:true,msaa:0,taa:true,dyn:340,grass:9000,px:1.25,rays:true,forest:200},{shadow:3072,ao:true,msaa:0,taa:true,dyn:520,grass:17000,px:1.75,rays:true,forest:280}];
 const qi=clamp(parseInt(store.get('grusby-q')??'1')||0,0,2),q=Q[qi];
 for(let i=0;i<3;i++){const b=$('q'+i);b.setAttribute('aria-pressed',i===qi);b.onclick=()=>{store.set('grusby-q',i);if(i!==qi)location.reload()}}
 /* spelläge: 0 fri lek, 1 försvar, 2 erövring. Sparas till nästa gång */

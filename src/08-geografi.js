@@ -16,9 +16,12 @@ const STAD=[
  {namn:'Östermalm',xs:[330,430,530,640,750,860,960],zs:[-330,-210,-90,34],v:[5,6]},
  {namn:'Kungsholmen',xs:[-1500,-1400,-1300,-1200,-1100,-1000,-900,-780,-660,-550,-440,-330],zs:[-330,-230,-130,-30,70,180,310],v:[4,6]},
  {namn:'Södermalm',xs:[-900,-780,-660,-540,-420,-300,-200,-100,0,100,200,300,400,520,640,760],zs:[800,900,1000,1090,1180,1280,1390,1500],v:[4,6]}];
+/* Spelområdet. Utanför det tar skogen vid, så att datorn slipper rita en hel storstad */
+const SPX=[-790,770],SPZ=[-840,1020],iSpel=(x,z,m=0)=>x>SPX[0]-m&&x<SPX[1]+m&&z>SPZ[0]-m&&z<SPZ[1]+m;
+for(const s of STAD){s.xs=s.xs.filter(x=>x>SPX[0]&&x<SPX[1]);s.zs=s.zs.filter(z=>z>SPZ[0]&&z<SPZ[1])}
 /* bredare gator: [n = nord-syd / o = öst-väst, läge, från, till, halv bredd, namn] */
 const HUVUD=[['n',0,-2044,-300,11,'Sveavägen'],['n',0,708,2044,8,'Götgatan'],['n',330,-1900,34,7,'Birger Jarlsgatan'],['n',-190,-1900,-330,5,'Drottninggatan'],['n',-900,-1900,310,7,'S:t Eriksgatan'],['n',-900,800,1500,7,'Långholmsgatan'],['n',640,-1400,34,7,'Sturegatan'],['n',960,-1900,34,7,'Narvavägen'],['n',-1500,-1000,310,7,'Lindhagensgatan'],['n',1400,-1900,-300,6,'Lidingövägen'],['n',-330,-330,310,7,'Scheelegatan'],
- ['o',-330,-1500,960,8,'Kungsgatan'],['o',-1000,-1500,1960,8,'Odengatan'],['o',-1370,-900,1960,9,'Valhallavägen'],['o',-1900,-900,1400,6,'Norrtull'],['o',34,330,960,8,'Strandvägen'],['o',310,-1500,330,8,'Norr Mälarstrand'],['o',-30,-1500,-330,7,'Fleminggatan'],['o',800,-900,760,7,'Hornsgatan'],['o',1500,-900,760,8,'Ringvägen'],['o',0,-330,-300,4,'Drottningholmsvägen'],['o',0,300,330,4,'Hamngatan'],['o',-620,-900,960,6,'Tegnérgatan']];
+ ['o',-330,-1500,960,8,'Kungsgatan'],['o',-1000,-1500,1960,8,'Odengatan'],['o',-1370,-900,1960,9,'Valhallavägen'],['o',-1900,-900,1400,6,'Norrtull'],['o',34,330,960,8,'Strandvägen'],['o',310,-1500,330,8,'Norr Mälarstrand'],['o',-30,-1500,-330,7,'Fleminggatan'],['o',800,-900,760,7,'Hornsgatan'],['o',1500,-900,760,8,'Ringvägen'],['o',0,-330,-300,4,'Drottningholmsvägen'],['o',0,300,330,4,'Hamngatan'],['o',-620,-900,960,6,'Tegnérgatan']].filter(r=>{const[A,B]=r[0]==='n'?[SPX,SPZ]:[SPZ,SPX];r[2]=Math.max(r[2],B[0]);r[3]=Math.min(r[3],B[1]);return r[1]>A[0]&&r[1]<A[1]&&r[3]-r[2]>40});
 const GNS=[],GEO=[];{const add=(L,p,a,b,h,n)=>{const o=L.find(r=>r.p===p&&a<=r.b+1&&b>=r.a-1&&Math.abs(r.h-h)<.1);if(o){o.a=Math.min(o.a,a);o.b=Math.max(o.b,b);o.n=o.n||n}else L.push({p,a,b,h,n})};
  for(const[k,p,a,b,h,n]of HUVUD)add(k==='n'?GNS:GEO,p,a,b,h,n);const tk=(L,p,a,b)=>!L.some(r=>r.p===p&&a>=r.a-1&&b<=r.b+1);
  for(const s of STAD){const x0=s.xs[0],x1=s.xs[s.xs.length-1],z0=s.zs[0],z1=s.zs[s.zs.length-1];for(const x of s.xs)if(tk(GNS,x,z0,z1))add(GNS,x,z0,z1,4.6);for(const z of s.zs)if(tk(GEO,z,x0,x1))add(GEO,z,x0,x1,4.6)}}

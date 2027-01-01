@@ -149,7 +149,7 @@ function crater(p,r,dep){if(Math.max(Math.abs(p.x),Math.abs(p.z))>GH+6)return;NE
 for(const[x,z,k]of OLD)crater({x,z},k,k*.36);normals(0,GN,0,GN);for(const k in gg.attributes)gg.attributes[k].clearUpdateRanges();
 rebuildGround();
 /* Gränsen sköts med keepIn() i stället för väggar: kolliderare längs hela kanten gjorde fysiksteget dubbelt så dyrt */
-const keepIn=(p,ute)=>{const m=ute?2034:GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
+const keepIn=(p,ute)=>{if(ute){p.x=clamp(p.x,SPX[0]-60,SPX[1]+60);p.z=clamp(p.z,SPZ[0]-60,SPZ[1]+60);return}const m=GH-6;p.x=clamp(p.x,-m,m);p.z=clamp(p.z,-m,m)};
 {const u=world.queryPipeline.update.bind(world.queryPipeline);let k=0;world.queryPipeline.update=c=>{if(k++%2===0)u(c)}}
 /* ── Vattnet ──
    Gerstnervågor i fem längder. Samma vågor räknas i skuggaren och i vag(x, z), så att båtar och simmare följer ytan som syns.

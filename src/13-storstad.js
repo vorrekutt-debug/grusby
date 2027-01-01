@@ -57,9 +57,9 @@ uteM.onBeforeCompile=s=>{Object.assign(s.uniforms,{gA:{value:TX.grass.map},gN:{v
 /* ── Terräng i 64 rutor, kolliderare som ett enda höjdfält ── */
 {const n=(UN+1)**2,p=new Float32Array(n*3),no=new Float32Array(n*3),uv=new Float32Array(n*2),h=(i,j)=>UT[ui(clamp(i,0,UN),clamp(j,0,UN))],hs=(i,j,b)=>{const v=h(i,j);return v<-40?b:v};
  for(let i=0;i<=UN;i++)for(let j=0;j<=UN;j++){const a=ui(i,j),y=UT[a];p[a*3]=i*UC-UH;p[a*3+1]=y;p[a*3+2]=j*UC-UH;const X=hs(i-1,j,y)-hs(i+1,j,y),Z=hs(i,j-1,y)-hs(i,j+1,y),k=1/Math.hypot(X,16,Z);no[a*3]=X*k;no[a*3+1]=16*k;no[a*3+2]=Z*k}
- const A={position:new THREE.BufferAttribute(p,3),normal:new THREE.BufferAttribute(no,3),uv:new THREE.BufferAttribute(uv,2)},S0=32;
+ const A={position:new THREE.BufferAttribute(p,3),normal:new THREE.BufferAttribute(no,3),uv:new THREE.BufferAttribute(uv,2)},S0=64;
  for(let a=0;a<UN;a+=S0)for(let b=0;b<UN;b+=S0){const ix=[];let lo=99,hi=-99;for(let i=a;i<a+S0;i++)for(let j=b;j<b+S0;j++){const x=i*UC-UH+4,z=j*UC-UH+4;if(Math.abs(x)<GH&&Math.abs(z)<GH)continue;const q0=ui(i,j),r=ui(i+1,j),m=Math.max(UT[q0],UT[r],UT[q0+1],UT[r+1]);if(m<-6)continue;lo=Math.min(lo,UT[q0]);hi=Math.max(hi,m);ix.push(q0,q0+1,r,r,q0+1,r+1)}if(!ix.length)continue;
-  const g=new THREE.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(ix);const cx=(a+S0/2)*UC-UH,cz=(b+S0/2)*UC-UH;g.boundingSphere=new THREE.Sphere(V(cx,(lo+hi)/2,cz),S0*UC*.72+(hi-lo)/2);const m=new THREE.Mesh(g,uteM);m.receiveShadow=true;scene.add(m);UTR.push({m,x:cx,z:cz,r:1500})}
+  const g=new THREE.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(ix);const cx=(a+S0/2)*UC-UH,cz=(b+S0/2)*UC-UH;g.boundingSphere=new THREE.Sphere(V(cx,(lo+hi)/2,cz),S0*UC*.72+(hi-lo)/2);const m=new THREE.Mesh(g,uteM);m.receiveShadow=true;scene.add(m);UTR.push({m,x:cx,z:cz,r:1750})}
  const c=world.createCollider(RAPIER.ColliderDesc.heightfield(UN,UN,UT,{x:UN*UC,y:1,z:UN*UC}).setTranslation(UN*UC/2-UH,0,UN*UC/2-UH).setFriction(.95));grH.add(c.handle)}
 /* vattnet ritas i 08-fysikvarld */
 
@@ -133,11 +133,12 @@ const HUSU=[];/* {x,z,w,d,y,b,h,ax,n:[nx,nz],c,s,st,rh,rc} */
    for(let i=0;i<1;i++){const zc=(z0+z1)/2;HUSU.push({x:(x0+x1)/2+16,z:zc,w:17,d:Math.min(52,z1-z0-6),y:-.6,b:groundH((x0+x1)/2,zc)+.6,h:62,ax:1,n:[-1,0],c:[0xb9c2c4,0xc9bfa8][k.n&1],s:rh0(),st:2,rh:0});HUSU.push({x:(x0+x1)/2-14,z:zc,w:30,d:z1-z0-4,y:-.6,b:groundH((x0+x1)/2,zc)+.6,h:9.6+groundH((x0+x1)/2,zc),ax:1,n:[-1,0],c:0xb8b0a0,s:rh0(),st:0,rh:0})}}
   else if(k.typ==='wenner'){const x=(x0+x1)/2,z=(z0+z1)/2,g=groundH(x,z);HUSU.push({x,z,w:24,d:15,y:g-1,b:1,h:84,ax:0,n:[0,1],c:0x8d7a5c,s:.3,st:2,rh:0})}}
  /* tre strejktorn: Skatteskrapan på Söder, DN-skrapan vid Fridhemsplan, sjukhusets hus vid Norrtull */
- for(const[x,z,w,d,h,c]of[[52,1340,40,16,86,0x9aa3a6],[-1160,-90,46,15,84,0xb0a48c],[-200,-1985,90,24,38,0xc3cbcc],[-420,-1975,70,30,30,0xb7c4c2],[1180,-1500,40,16,34,0xc3b08c],[1280,-1500,40,16,34,0xc3b08c],[1180,-1430,40,16,34,0xb9a284],[1280,-1430,40,16,34,0xb9a284]]){for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-x)<(o.w+w)/2+1&&Math.abs(o.z-z)<(o.d+d)/2+1)HUSU.splice(i,1)}const g=groundH(x,z);HUSU.push({x,z,w,d,y:g-2,b:2,h:h+2,ax:0,n:[0,1],c,s:rh0(),st:2,rh:0})}
+ for(const[x,z,w,d,h,c]of[[52,1340,40,16,86,0x9aa3a6],[-1160,-90,46,15,84,0xb0a48c],[-200,-1985,90,24,38,0xc3cbcc],[-420,-1975,70,30,30,0xb7c4c2],[1180,-1500,40,16,34,0xc3b08c],[1280,-1500,40,16,34,0xc3b08c],[1180,-1430,40,16,34,0xb9a284],[1280,-1430,40,16,34,0xb9a284]]){if(!iSpel(x,z))continue;for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-x)<(o.w+w)/2+1&&Math.abs(o.z-z)<(o.d+d)/2+1)HUSU.splice(i,1)}const g=groundH(x,z);HUSU.push({x,z,w,d,y:g-2,b:2,h:h+2,ax:0,n:[0,1],c,s:rh0(),st:2,rh:0})}
  /* Gamla stan: trånga kvarter med smala gränder söder om Slottet, och Riddarholmens palats */
  {const G=[0xd98c3a,0xc8742f,0xe0b054,0xb85c38,0xcf9c58,0xd8a27c,0xb9785a],n0=HUSU.length,gs={v:[3,4]};for(let b=0;b<7;b++){const x0=44+b*27.1,x1=x0+23.6;for(const[z0,z1,nz]of[[534,546,-1],[546,558,1],[561.4,573.4,-1],[573.4,585.4,1],[588.8,600.4,-1],[600.4,612,1]]){if(b<2&&z0<550||b===3&&z0>560&&z0<580)continue;const m=(x0+x1)/2+R0(-2,2);hus(x0,z0,m,z1,0,0,nz,0,gs.v);hus(m,z0,x1,z1,0,0,nz,0,gs.v)}}
   for(let i=n0;i<HUSU.length;i++)HUSU[i].c=G[rh0()*7|0];
   hus(54,518,86,531,0,0,1,0,[1,1]);hus(-137,458,-122,498,1,1,0,0,[2,3]);hus(-137,506,-122,546,1,1,0,0,[2,3]);hus(-64,466,-49,510,1,-1,0,0,[2,3]);hus(-116,554,-66,568,0,0,-1,0,[3,3])}
+ for(let i=HUSU.length-1;i>=0;i--)if(!iSpel(HUSU[i].x,HUSU[i].z))HUSU.splice(i,1);
  /* Nybroplan: plats för Dramaten */
  for(let i=HUSU.length-1;i>=0;i--){const o=HUSU[i];if(Math.abs(o.x-384)<(o.w+52)/2&&Math.abs(o.z-8)<(o.d+28)/2)HUSU.splice(i,1)}
  /* innerstaden: kvarteren från 09-z-kvarter. De har alltid kolliderare, soldaterna skjuter och ser långt där */
@@ -164,13 +165,13 @@ function nyttLM(m,u0,o={}){const u=[];for(let i=u0;i<UF.length;i++)u.push(i);let
  /* Katarina kyrka med kupol */
  lm(250,948,[part(box(34,17,14),0xd8a24e,0,8.5,0),part(box(14,17,34),0xd8a24e,0,8.5,0),part(cyl(9.5,12,8),0xd8a24e,0,23,0),part(new THREE.SphereGeometry(9.8,20,10,0,6.3,0,T),0x35393a,0,29,0),part(cyl(2.6,7,8),0xd9cfae,0,41,0),part(cyl(2.4,6,8,.2),0xb8973a,0,47,0)],2400,[[0,14,0,12,14,12]]);
  /* Gustav Vasa vid Odenplan */
- lm(-48,-1052,[part(box(34,16,16),0xe6dfcd,0,8,0),part(box(16,16,38),0xe6dfcd,0,8,0),part(cyl(11,12,16),0xe6dfcd,0,22,0),part(new THREE.SphereGeometry(11.4,24,12,0,6.3,0,T).scale(1,1.15,1),0x3f5d50,0,28,0),part(cyl(2.4,7,10),0xe6dfcd,0,44,0),part(cyl(2.6,5,10,.2),0x3f5d50,0,50,0)],2400,[[0,9,0,17,9,8],[0,9,0,8,9,19]]);
+ if(0)lm(-48,-1052,[part(box(34,16,16),0xe6dfcd,0,8,0),part(box(16,16,38),0xe6dfcd,0,8,0),part(cyl(11,12,16),0xe6dfcd,0,22,0),part(new THREE.SphereGeometry(11.4,24,12,0,6.3,0,T).scale(1,1.15,1),0x3f5d50,0,28,0),part(cyl(2.4,7,10),0xe6dfcd,0,44,0),part(cyl(2.6,5,10,.2),0x3f5d50,0,50,0)],2400,[[0,9,0,17,9,8],[0,9,0,8,9,19]]);
  /* Stadsbiblioteket: orange rotunda vid Sveavägen/Odengatan */
  lm(-46,-860,[part(box(58,14,48),0xc87a3c,0,7,0),part(cyl(15.5,24,40),0xcf8240,0,19,0),...[...Array(18)].map((_,i)=>part(box(1.4,3.2,.3),0x15191b,Math.sin(i*.349)*15.5,26,Math.cos(i*.349)*15.5,0,i*.349)),part(box(5,9,.6),0x2a1d14,29.1,4.6,0,0,T),part(box(30,.3,.1),0xe6d9c0,0,10.4,24.05)],2000,[[0,7,0,29,7,24]]);
  /* Engelbrektskyrkan */
- lm(480,-1130,[part(box(18,24,36),0x7e3d2b,0,12,0),part(box(9,56,9),0x7e3d2b,-10,28,14),part(cyl(6.6,12,4,.3),0x46695b,-10,62,14,0,.785)],2200,[[0,12,0,9,12,18],[-10,28,14,4.5,28,4.5]]);
+ if(0)lm(480,-1130,[part(box(18,24,36),0x7e3d2b,0,12,0),part(box(9,56,9),0x7e3d2b,-10,28,14),part(cyl(6.6,12,4,.3),0x46695b,-10,62,14,0,.785)],2200,[[0,12,0,9,12,18],[-10,28,14,4.5,28,4.5]]);
  /* Gasklockorna i Hjorthagen */
- for(const[x,z,r,h]of[[1560,-1700,24,34],[1640,-1650,29,44]])lm(x,z,[part(cyl(r,h,28),0x8d4a33,0,h/2,0),part(cyl(r+.6,8,28,3),0x3a3f41,0,h+4,0),...[...Array(14)].map((_,i)=>part(box(2.4,h*.6,.4),0x1a1c1d,Math.sin(i*.4488)*r,h*.45,Math.cos(i*.4488)*r,0,i*.4488))],2400,[[0,h/2,0,r*.8,h/2,r*.8]]);
+ for(const[x,z,r,h]of[])lm(x,z,[part(cyl(r,h,28),0x8d4a33,0,h/2,0),part(cyl(r+.6,8,28,3),0x3a3f41,0,h+4,0),...[...Array(14)].map((_,i)=>part(box(2.4,h*.6,.4),0x1a1c1d,Math.sin(i*.4488)*r,h*.45,Math.cos(i*.4488)*r,0,i*.4488))],2400,[[0,h/2,0,r*.8,h/2,r*.8]]);
  /* Nordiska museet på Djurgården */
  lm(1035,300,[part(box(78,20,26),0xb59a78,0,10,0),part(box(20,30,30),0xb59a78,0,15,0),part(cyl(15,12,4,3),0x46695b,0,36,0,0,.785),part(cyl(2,16,8,.2),0x46695b,0,48,0),...[-1,1].flatMap(s=>[part(box(9,30,9),0xb59a78,s*36,15,0),part(cyl(6.6,14,4,.2),0x46695b,s*36,37,0,0,.785)]),...[...Array(10)].flatMap((_,i)=>[-1,1].map(e=>part(box(2.2,9,.4),0x14181a,-31+i*6.9,9,e*13.1)))],2200,[[0,10,0,39,10,13],[0,15,0,10,15,15]]);
  /* Gröna Lund: fritt fall och berg-och-dalbana */
