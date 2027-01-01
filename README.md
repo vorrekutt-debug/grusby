@@ -90,6 +90,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `25-coop.js` | Co-op, värden bestämmer |
 | `25-pvp.js` | Spelare mot spelare: zon, vapen på marken, poäng, ronder, lag |
 | `25-x-markera.js` | Markera mål och platser för laget |
+| `25-y-handelser.js` | Radar var femte sekund och händelser i flerspelarläge |
 | `26-modeller.js` | Laddar glTF-modeller med reserv |
 
 ## Bra att veta

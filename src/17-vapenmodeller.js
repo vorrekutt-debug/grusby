@@ -82,7 +82,7 @@ function launch(){W[P.cur].mag--;heard(45);const d=aimDir(.003),p=eyeP().add(V(.
 /* Tomahawk: kryssningsfas på låg höjd, sedan dykning med proportionell styrning */
 const toms=[],laser=new THREE.Mesh(new THREE.RingGeometry(.7,1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(8,.6,.4),transparent:true,depthTest:false,side:THREE.DoubleSide}));laser.visible=false;scene.add(laser);
 function tomUt(t,s){NET.ev('tom',t.x,t.y,t.z,s.x,s.y,s.z);const g=new THREE.Group();g.add(mesh(tomGeo(),shellM));scene.add(g);toms.push({g,t,p:s,v:t.clone().sub(s).setY(0).setLength(75),life:14})}
-function callTom(t){const w=ARS.tom,d=aimDir(),h=!t&&cast(camera.position,d,400);if(!t&&!h){note('Inget mål i siktet');return}w.cd=now+20;w.cdn=20;callJet(t||camera.position.clone().addScaledVector(d,h.timeOfImpact));LAS.mal=jets[jets.length-1].t;note('Mål låst. Gripen på väg in',2600);snd.radio();hudW()}
+function callTom(t){const w=ARS.tom,d=aimDir(),h=!t&&cast(camera.position,d,400);if(!t&&!h){note('Inget mål i siktet');return}w.cd=now+20;w.cdn=20;if(MODE===3){PV.tomV=Math.max(0,PV.tomV-1);PV.tomU=now+11}callJet(t||camera.position.clone().addScaledVector(d,h.timeOfImpact));LAS.mal=jets[jets.length-1].t;note('Mål låst. Gripen på väg in',2600);snd.radio();hudW()}
 let pipHold=0;
 let seenF=true;
 function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}

@@ -5,11 +5,11 @@ const svRad=document.createElement('div');svRad.className='row';svRad.setAttribu
 [...svRad.querySelectorAll('button')].forEach((b,i,L)=>b.onclick=()=>{svarN=i;store.set('grusby-svar',i);L.forEach((e,j)=>e.setAttribute('aria-pressed',j===i))});
 const ST0=()=>({skott:0,traff:0,huvud:0,fallda:0,fordon:0,flyg:0,hus:0,langst:0,t:now}),STAT=ST0(),REK=(()=>{try{return{fallda:0,vag:0,langst:0,fordon:0,hus:0,...JSON.parse(store.get('grusby-rek')||'{}')}}catch{return{fallda:0,vag:0,langst:0,fordon:0,hus:0}}})();
 const medE=hudE('med'),stE=hudE('stat'),rekE=document.createElement('p');rekE.id='rek';$('play').parentNode.after(rekE);
-let medT=0,kedT=0,ked=0,sistD=0;const medL=[];
+let femN=0,medT=0,kedT=0,ked=0,sistD=0;const medL=[];
 const medalj=(t,u='')=>{medL.push([t,u]);if(medL.length>3)medL.shift()};
 function medFeed(t){const pv=MODE===3&&/ {2}/.test(t),sold=pv||/iende utslagen$/.test(t),flyg=/nedskjut(en|et)$/.test(t),ford=!sold&&!flyg&&/utslag(en|et)$/.test(t);if(!sold&&!flyg&&!ford)return;
  if(flyg){STAT.flyg++;medalj('Nedskjutning');return}if(ford){STAT.fordon++;REK.fordon++;medalj('Pansarknäckare',t.replace(/ utslag.*/,''));return}
- STAT.fallda++;REK.fallda++;const D=Math.round(sistD);sistD=0;if(/uvudträff/.test(t))STAT.huvud++;ked=now-kedT<4?ked+1:1;kedT=now;
+ STAT.fallda++;REK.fallda++;if(MODE!==3&&!(++femN%5)){ARS.tom.cd=0;if(!W.includes(ARS.tom)){W.push(ARS.tom);barDraw()}hudW();medalj('Tomahawk klar','Fem fällda')}const D=Math.round(sistD);sistD=0;if(/uvudträff/.test(t))STAT.huvud++;ked=now-kedT<4?ked+1:1;kedT=now;
  if(D>STAT.langst)STAT.langst=D;if(D>REK.langst&&D>=60){REK.langst=D;medalj('Nytt rekord','Längsta träff '+D+' m')}else if(D>=150)medalj('Långskott',D+' m');
  if(ked===2)medalj('Dubbel');else if(ked===3)medalj('Trippel');else if(ked===5)medalj('Fem i rad')}
 const rekSpara=()=>{try{store.set('grusby-rek',JSON.stringify(REK))}catch{}};

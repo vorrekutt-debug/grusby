@@ -36,12 +36,12 @@ function lasVy(real){const on=lasPa();kylLjud(on&&!S.mute);lasE.hidden=!on;if(!o
 function tomBana(o){const t=o.t,a0=Math.atan2(P.pos.x-t.x,P.pos.z-t.z),D=Math.hypot(o.p.x-t.x,o.p.z-t.z);let b=V(0,1,0);ut:for(const e of[1,.75,1.25,.5,1.45])for(const a of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.14]){const d=V(Math.sin(a0+a)*Math.cos(e),Math.sin(e),Math.cos(a0+a)*Math.cos(e)),h=cast(t.clone().addScaledVector(d,90),d.clone().negate(),88.4);if(!h){b=d;break ut}}o.p0=o.p.clone();o.dir=b;o.L=Math.min(230,Math.max(90,D*.6));o.u=0;o.fart=120}
 function stepTom(o,dt){if(!o.p0)tomBana(o);o.fart=Math.min(185,o.fart+30*dt);const c=o.t.clone().addScaledVector(o.dir,o.L),pt=u=>V().copy(o.p0).multiplyScalar((1-u)**2).addScaledVector(c,2*u*(1-u)).addScaledVector(o.t,u*u),dv=c.clone().sub(o.p0).multiplyScalar(2*(1-o.u)).addScaledVector(o.t.clone().sub(c),2*o.u),q0=o.p.clone();
  o.u=Math.min(1,o.u+o.fart*dt/Math.max(8,dv.length()));o.p.copy(pt(o.u));const dir=o.p.clone().sub(q0),sp=dir.length();if(sp>1e-4)dir.divideScalar(sp);else dir.copy(o.dir).negate();o.v.copy(dir).multiplyScalar(o.fart);o.life-=dt;
- if(o.u>=1||o.life<0){const p=o.u>=1?o.t.clone():o.p.clone();scene.remove(o.g);toms.splice(toms.indexOf(o),1);p.y=Math.max(p.y,groundH(p.x,p.z)+.3);tomSmall(p);pipHold=now+.9;if(LAS.mal===o.t){LAS.mal=null;LAS.last=LAS.on}return}
+ if(o.u>=1||o.life<0){const p=o.u>=1?o.t.clone():o.p.clone();scene.remove(o.g);toms.splice(toms.indexOf(o),1);p.y=Math.max(p.y,groundH(p.x,p.z)+.3);tomSmall(p,o.av?o.av.s:P);pipHold=now+.9;if(LAS.mal===o.t){LAS.mal=null;LAS.last=LAS.on}return}
  o.g.position.copy(o.p);o.g.quaternion.setFromUnitVectors(tP.set(0,0,-1),dir);const bk=o.p.clone().addScaledVector(dir,-2.8);puff({p:bk,v:dir.clone().multiplyScalar(-8),s0:.5,s1:2.6,l:2.4,c:[.75,.73,.7],a:.4,dr:2});puff({p:bk,s0:.7,s1:.2,l:.08,c:[9,5,2],add:1,a:.9})}
 
 /* ── Stridsdelen ── 450 kg: kvarteret runt träffen rasar, tryckvågen går långt utanför och det brinner kvar */
 const TOMV={r:23,pow:1900};
-function tomSmall(p){if(NET.cli)return;explode(p,TOMV.r,TOMV.pow);NET.ev('tomS',p.x,p.y,p.z);tomSyn(p);
+function tomSmall(p,by=P){if(NET.cli)return;explode(p,TOMV.r,TOMV.pow,{by});NET.ev('tomS',p.x,p.y,p.z);tomSyn(p);
  /* efter första smällen faller det som bara höll ihop av gammal vana */
  if(!NET.cli)for(let i=0;i<5;i++)todo.push({t:now+.35+i*.22,f(){const a=i*1.257,q0=V(p.x+Math.cos(a)*13,0,p.z+Math.sin(a)*13);q0.y=Math.max(WATER,groundH(q0.x,q0.z))+1.5;rasSkada(q0,10,620)}})}
 function tomSyn(p){const g=groundH(p.x,p.z);todo.push({t:now+.16,f:()=>boomFx(p.clone().add(V(0,4,0)),12)});shake=Math.min(1.6,shake+60/(20+camera.position.distanceTo(p)));

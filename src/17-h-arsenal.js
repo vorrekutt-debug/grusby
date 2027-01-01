@@ -139,4 +139,4 @@ const ARS={
  tom:{name:'Tomahawk',kat:'Flygunderstöd',t:'tom',rate:1,mag:1,res:0,fov:15,pos:[.1,-.16,-.34],ads:[0,-.02,-.12],mk:()=>tm,info:'Värmekamera med IR-laser. Håll pricken stilla på målet i fem sekunder, så fäller en JAS 39 Gripen roboten. Stridsdelen på 450 kilo river kvarteret runt träffen, så håll hundra meters avstånd.'}};
 for(const id in ARS){const w=ARS[id];w.id=id;w.max??=w.mag;w.rmax=w.rl?w.res:0;w.pos=V(...w.pos);w.ads=V(...w.ads);w.mk??=MK[id]}
 /* modellen byggs vid första användningen; g.mag, g.bolt, g.lh och g.rh rörs av animationerna */
-const wg=w=>{if(!w.g){w.g=w.mk();for(const k of['mag','bolt','lh','rh'])w.g[k]??=new THREE.Object3D();gsNeed(w)}return w.g};
+const wg=w=>{if(!w.g){w.g=w.mk();/* en nybyggd modell hänger redan framför kameran: den får synas först när vapnet väljs */w.g.visible=false;for(const k of['mag','bolt','lh','rh'])w.g[k]??=new THREE.Object3D();gsNeed(w)}return w.g};
