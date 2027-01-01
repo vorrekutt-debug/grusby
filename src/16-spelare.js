@@ -23,7 +23,7 @@ function stepClimb(dt,f){if(P.man){const m=P.man,t=m.t=Math.min(1,m.t+dt/m.d),v=
   else if(y>L.y1&&f>0){const x=L.p.x-L.n.x*1.75,z=L.p.z-L.n.z*1.75,h=cast(V(x,L.y1+2.6,z),V(0,-1,0),4.4,pBody);if(h&&h.timeOfImpact>.4)mantle(V(x,L.y1+2.6-h.timeOfImpact+.93,z),.75);else P.pos.y=L.y1+.89}}
  P.sp=0;P.run=false;P.air=false;pBody.setNextKinematicTranslation(P.pos)}
 /* ── Sår ── */
-function woundP(z,A,en,by){if(MODE===3)return pvSar(z,A,en,by);const plate=z==='bal'&&(P.pl=P.pl??6)>0,helm=z==='huvud'&&Math.random()<.55;if(plate)P.pl--;const base=A.id==='splitter'?6:9;hurt(base*en*(z==='huvud'?helm?1.6:4:plate?.7:ZON[z].k+.2)*R(.8,1.2));P.sup=Math.min(1,(P.sup||0)+.25);
+function woundP(z,A,en,by){if(MODE===3)return pvSar(z,A,en,by);const plate=z==='bal'&&(P.pl=P.pl??6)>0,helm=z==='huvud'&&Math.random()<.55;if(plate)P.pl--;const base=A.id==='splitter'?6:9;hurt((by?.team===1?SVD[svarN]:1)*base*en*(z==='huvud'?helm?1.6:4:plate?.7:ZON[z].k+.2)*R(.8,1.2));P.sup=Math.min(1,(P.sup||0)+.25);
  if(P.dead||P.tank)return;if(!plate&&!helm&&Math.random()<.45){P.bleed=Math.min(5,(P.bleed||0)+ZON[z].blod*.45);if(!P.bn){P.bn=1;note('Du blöder. Tryck B för att lägga förband',3500)}}if(z==='ben'&&Math.random()<.6)P.leg=now+40;if(z==='arm'&&Math.random()<.6)P.arm=now+40;hudHp()}
 function bandage(){if(P.band||P.dead||P.tank||P.lad||!(P.bleed||P.leg||P.arm))return;P.band=now+2.8;firing=zoom=false;note('Lägger förband …',2600);nz(0,.4,1800,700,.08,'bandpass',1,.05)}
 function stepWounds(dt){if(P.dead){P.bleed=P.leg=P.arm=P.band=0;P.pl=6;return}if(P.band&&now>P.band){P.band=P.bleed=P.leg=P.arm=0;P.pl=Math.max(P.pl??6,3);P.sw=now;hudHp()}if(P.leg&&now>P.leg||P.arm&&now>P.arm){if(now>P.leg)P.leg=0;if(now>P.arm)P.arm=0;hudHp()}

@@ -3,7 +3,7 @@ const cv=$('c');let locked=false;
 /* zT: siktet låst med E, zH: höger musknapp hålls inne */
 let zT=false,zH=false;const setZ=()=>{zoom=zT||zH},noZ=()=>{zT=zH=false;setZ()};
 function start(){initAudio();fasStart();if(MODE===2&&!camp.on)campStart();if(MODE===3&&!PV.on)pvBorja();if(MODE!==3&&PV.on)pvLamna();$('menu').hidden=true;$('hud').hidden=false;play=P.started=true;try{const r=cv.requestPointerLock();r?.catch?.(()=>{})}catch{}document.activeElement?.blur?.();window.focus()}
-function pause(){play=false;firing=false;noZ();for(const k in keys)keys[k]=false;$('menu').hidden=false;$('hud').hidden=true;$('m0').parentNode.hidden=true;$('play').textContent='Fortsätt';$('reset').hidden=false}
+function pause(){rekSpara();rekRita();play=false;firing=false;noZ();for(const k in keys)keys[k]=false;$('menu').hidden=false;$('hud').hidden=true;$('m0').parentNode.hidden=true;$('play').textContent='Fortsätt';$('reset').hidden=false}
 $('play').onclick=start;
 document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&play)pause();locked=l});
 document.addEventListener('pointerlockerror',()=>{if(play)note('Musen kunde inte låsas. Håll en musknapp nere och dra för att titta runt.',4500)});

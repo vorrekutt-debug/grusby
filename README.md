@@ -79,6 +79,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `20-sarade.js` | Svårt skadade soldater och civila, sjukvård (H), bärning och ambulanser |
 | `20-skyar.js` | Stridsflyg, kondensstrimmor, luftvärn och front i fjärran |
 | `13-zzz-sno.js` | Snö på mark, tak och träd, flingor och andedräkt |
+| `20-zz-statistik.js` | Svårighet, medaljer, vågrapport och rekord |
 | `20-vader.js` | Väder och ljus från menyn, regn, dis, strömavbrott och eko efter plats |
 | `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `20-faser.js` | Krigets fyra faser, luftvärn, gruppkommandon |

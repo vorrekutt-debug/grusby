@@ -4,8 +4,8 @@ const feedE=$('feed');
 function traff(by,k){if(NET.cli)return;if(by===P)hitM(k);else if(by?.pup)NET.ev('tr',by.peer,k?1:0)}
 function tipsa(by,t){if(by===P)note(t,1200);else if(by?.pup)NET.ev('not',by.peer,t)}
 const minn=by=>by===P?true:by?.pup?by.peer:false;
-function feed(t,me0){NET.ev('feed',t,me0===true?0:me0||0);me0=me0===true;const d=document.createElement('div');d.textContent=t;if(me0)d.className='me';feedE.append(d);while(feedE.children.length>4)feedE.firstChild.remove();setTimeout(()=>d.remove(),4200)}
-let hmT=0;function hitM(k){hmT=.22;$('hm').className=k?'k':'';snd.tick(k)}
+function feed(t,me0){NET.ev('feed',t,me0===true?0:me0||0);me0=me0===true;if(me0)medFeed(t);const d=document.createElement('div');d.textContent=t;if(me0)d.className='me';feedE.append(d);while(feedE.children.length>4)feedE.firstChild.remove();setTimeout(()=>d.remove(),4200)}
+let hmT=0;function hitM(k){STAT.traff++;hmT=.22;$('hm').className=k?'k':'';snd.tick(k)}
 const dirs=[];function hitFrom(p){dirs.push({p:p.clone(),t:now});if(dirs.length>4)dirs.shift()}
 /* Anfallet kommer i steg: spaning och FPV först, sedan landstigning över vattnet och en kolonn över broarna. ko = [tid, soldater som behövs, funktion] */
 const ko=[];let prepT=PREP1,fas='prep',fallT=0,vagT=0;const FOEMAX=qi?24:14;
@@ -40,7 +40,7 @@ function stepForsvar(dt){for(const s of[...sols])if(!s.dead&&!s.pup)s.step(dt);s
  stepPunkt(dt);npcUppdrag();
  if(fas==='prep'){if(!stepWar.st){stepWar.st=true;stallStod()}if(!fallT)prepT-=dt;if(prepT<=0)spawnWave()}
  else{if(ko.length&&now>=ko[0][0]&&(slots.length>ko[0][1]+3&&foes+ko[0][1]<=FOEMAX+4||!ko[0][1])){const k=ko.shift();k[2]();if(ko.length)ko[0][0]=Math.max(ko[0][0],now+1.5)}
-  const aktiv=vehs.some(v=>v.team&&(v.aktiv||v.ombord.length));if(!ko.length&&!foes&&!aktiv&&!luft.some(l=>LRAD[l.ty]&&(l.last||l.ty==='kryss'))){fas='prep';setFas(1);RBS.lager=5;prepT=60;stepWar.st=false;fyllForrad();for(const d of[...drones])d.born=-99;note('Våg '+wave+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio();NET.ev('klart',wave)}
+  const aktiv=vehs.some(v=>v.team&&(v.aktiv||v.ombord.length));if(!ko.length&&!foes&&!aktiv&&!luft.some(l=>LRAD[l.ty]&&(l.last||l.ty==='kryss'))){fas='prep';setFas(1);RBS.lager=5;prepT=60;stepWar.st=false;fyllForrad();for(const d of[...drones])d.born=-99;note('Våg '+wave+' avvärjd. Förbered nästa, förrådet är påfyllt',4500);snd.radio();statVag(wave);NET.ev('klart',wave)}
   else if(!ko.length&&foes<3&&now>(stepWar.h||0)){stepWar.h=now+7;const L=spelare();for(const s of sols)if(s.team&&!s.tg&&!s.dead&&!s.ride&&L.length){const p=L[Math.random()*L.length|0].pos;s.goal=null;s.lk=p.clone();s.goto(p,true);s.st='adv';s.t=now+7}}}
  /* spanade fiender syns på kartan */
  if(now>(stepWar.k||0)){stepWar.k=now+.5;for(const s of sols)if(!s.team&&s.tg&&s.tg.team)s.tg.sedd=now;const E=camEye(),d=aimDir();for(const o of[...sols,...vehs])if(o.team&&!o.dead&&!(now-(o.sedd||-9)<3)){const p=o.eye(),v=p.clone().sub(E),L=v.length();if(L<170&&v.dot(d)>L*.8&&clearLine(E,p,pBody,o))o.sedd=now}}
