@@ -85,7 +85,7 @@ function pvGast(nr){const n=[0,0,0];for(const k of[1,...CO.peers.filter(p=>p.nr!
 function pvAnslut(d){setMode(3);PV.form=d.form;PV.stg=d.stg?1:0;PV.lag=d.lag;for(const a of d.it||[])pvVisa(...a);pvTaLage(d.st);pvMeny()}
 const pvUt=nr=>{delete PV.P[nr];delete PV.lag[nr];PV.skickT=0};
 /* ── Vapenlådan ── ett tungt vapen faller ned mitt i zonen, alla ser var */
-function pvLada(x,z,w){PV.lada={x,z,t:now+8,y:golvH(x,z)+1.2};snd.radio();note('Vapenlåda på väg ned: '+ARS[w].name,3600);fallLada(x,z,()=>{if(!NET.cli)pvNy('vapen',w,x,z,ARS[w].max,ARS[w].t==='raket'?2:ARS[w].max,{tung:1,fast:2})})}
+function pvLada(x,z,w){PV.lada={x,z,t:now+8,y:golvH(x,z)+1.2};snd.radio();note('Vapenlåda på väg ned: '+ARS[w].name,3600);fallLada(x,z,()=>{if(!NET.cli&&PV.on)pvNy('vapen',w,x,z,ARS[w].max,ARS[w].t==='raket'?2:ARS[w].max,{tung:1,fast:2})})}
 /* ── Steget ── */
 const pvMur=(()=>{const t=canvasTex(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(255,60,30,.9)';for(let i=-2;i<5;i++){c.beginPath();c.moveTo(i*64,h);c.lineTo(i*64+32,h);c.lineTo(i*64+32+h,0);c.lineTo(i*64+h,0);c.fill()}});t.wrapS=t.wrapT=THREE.RepeatWrapping;const g=mergeGeometries([[0,.5,0],[0,-.5,Math.PI],[.5,0,T],[-.5,0,-T]].map(([x,z,r])=>new THREE.PlaneGeometry(1,1).rotateY(r).translate(x,.5,z))),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*30,u.getY(i)*3);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,fog:false}));m.visible=false;m.frustumCulled=false;m.castShadow=m.receiveShadow=false;scene.add(m);return m})();
 function stepPv(dt){if(!PV.on)return;

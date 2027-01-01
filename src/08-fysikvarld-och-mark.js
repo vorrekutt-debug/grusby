@@ -1,6 +1,14 @@
 /* ───────────── Fysikvärld och mark ───────────── */
 await RAPIER.init();
 const world=new RAPIER.World({x:0,y:-9.81,z:0}),events=new RAPIER.EventQueue(true);world.timestep=1/60;
+/* En fråga till en kropp som redan är borttagen låser hela fysikmotorn för gott. Därför byts metoderna ut i samma stund som kroppen
+   försvinner: läget är det sista kända, allt annat gör ingenting. */
+{const nolla=()=>({x:0,y:0,z:0}),dod=(P0,sv)=>{const o={};for(let p=P0;p&&p!==Object.prototype;p=Object.getPrototypeOf(p))for(const k of Object.getOwnPropertyNames(p)){if(k==='constructor'||k in o)continue;const d=Object.getOwnPropertyDescriptor(p,k);if(typeof d.value==='function')o[k]=sv[k]||(()=>undefined)}return o};
+ const B=dod(RAPIER.RigidBody.prototype,{translation(){return this.dodT||nolla()},worldCom(){return this.dodT||nolla()},nextTranslation(){return this.dodT||nolla()},rotation(){return this.dodR||{x:0,y:0,z:0,w:1}},nextRotation(){return this.dodR||{x:0,y:0,z:0,w:1}},linvel:nolla,angvel:nolla,velocityAtPoint:nolla,localCom:nolla,isValid:()=>false,isSleeping:()=>true,isEnabled:()=>false,mass:()=>1,invMass:()=>0,bodyType:()=>1,isDynamic:()=>false,isFixed:()=>true,isKinematic:()=>false,numColliders:()=>0,linearDamping:()=>0,angularDamping:()=>0,gravityScale:()=>1}),
+ C=dod(RAPIER.Collider.prototype,{translation:nolla,rotation:()=>({x:0,y:0,z:0,w:1}),isValid:()=>false,isEnabled:()=>false,isSensor:()=>false,parent:()=>null,shapeType:()=>-1,halfExtents:nolla,mass:()=>0,volume:()=>0,density:()=>0,friction:()=>0,restitution:()=>0,collisionGroups:()=>0,solverGroups:()=>0,castRay:()=>-1,castRayAndGetNormal:()=>null,intersectsRay:()=>false,containsPoint:()=>false}),
+ rb=world.removeRigidBody.bind(world),rc=world.removeCollider.bind(world);
+ world.removeRigidBody=b=>{if(!b||b.borta)return;if(!b.isValid()){b.borta=true;return}const t=b.translation(),r=b.rotation(),L=[];for(let i=b.numColliders()-1;i>=0;i--){const c=b.collider(i);if(c)L.push(c)}rb(b);b.borta=true;b.dodT=t;b.dodR=r;Object.setPrototypeOf(b,B);for(const c of L){c.borta=true;Object.setPrototypeOf(c,C)}};
+ world.removeCollider=(c,w)=>{if(!c||c.borta)return;rc(c,w);c.borta=true;Object.setPrototypeOf(c,C)}}
 const colMap=new Map(),dyns=[],structs=[],objs=[],todo=[];
 const GN=600,GH=GN/2,GB=400,ROAD=[-56,0,56],heights=new Float32Array((GN+1)**2),burn=new Float32Array((GN+1)**2);
 const gi=(x,z)=>z+x*(GN+1);
