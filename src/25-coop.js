@@ -2,7 +2,7 @@
    Ingen egen server: PeerJS kopplar ihop datorerna, sedan går allt direkt mellan dem.
    Värden räknar fiendernas AI, fysik, skador och vågor och skickar lägesbilder 20 gånger i sekunden plus händelser (skott, sprängningar, delar som går sönder).
    En ansluten styr bara sin egen soldat eller stridsvagn, skickar läge och skott, och visar resten som dockor. Lös bråte räknas lokalt och kan ligga olika. */
-const CO={v:5,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),WEBB='https://vorrekutt-debug.github.io/grusby/',FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
+const CO={v:6,max:3,pre:'grusby-',nr:1,peer:null,conn:null,peers:[],from:0,tyst:false,redo:false,snapT:0,evT:0,snapN:0,ko:0,foes:0,dp:[],dpQ:[],ex:null},CMOD=Object.keys(MODUL),AID=Object.keys(AMMO),WEBB='https://vorrekutt-debug.github.io/grusby/',FTY=['strv','pskb','bat','strf','btr'],CTY=Object.keys(TYPES),N0=propN;
 /* Facit över stadens grundskick. Bara likadana städer kan spela ihop. */
 const COFP=(()=>{let a=structs.length*7+N0*13+HUSU.length*17+LMK.length,b=0;for(const s of structs){a=(a*31+s.nn)%1000003;b=(b*31+Math.round((s.o.x+s.o.z*3)*10)+1e6)%1000003}return a+'.'+b})();
 /* Vad som har hänt med staden sedan start, för den som ansluter sent */
@@ -11,7 +11,7 @@ const r2=v=>Math.round(v*100)/100,statisk=n=>typeof n!=='number'||n<N0,talOk=a=>
 NET.dead=(p,satt)=>{if(NET.cli)return;HIST.dead.push(p.s.nid,p.nid);if(NET.host)CO.dp.push(p.s.nid,p.nid,satt)};
 NET.krat=(x,z,r,d)=>{if(!NET.cli)HIST.krat.push(r2(x),r2(z),r2(r),r2(d))};
 /* till: adresserat till en spelare. upp: det en ansluten får skicka till värden. */
-const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['tapp','sk','rk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil']);
+const TILL=new Set(['sar','slag','tr','not','sag']),UPP=new Set(['tomT','tapp','sk','rk','gr','gl','tom','bom','ram','ramp','bygg','eld','redo','dorr','bro','rbs','ord','bil']);
 NET.ev=(n,...a)=>{if(CO.tyst)return;
  if(!NET.cli){if(n==='pd'||n==='pf'){if(!statisk(a[0]))return;HIST[n].push(a[0])}else if(n==='bygg')HIST.bygg.push(a);else if(n==='strom')HIST.strom.push(a[0]);else if(n==='rh')HIST.rh.push(a[0]);else if(n==='sh')HIST.sh.push(a[0]);else if(n==='rl')HIST.rl.push(a.map(r2));else if(n==='bro')HIST.bro=1;else if(n==='minb')HIST.bygg=HIST.bygg.filter(b=>b[4]!==a[0])}
  for(let i=0;i<a.length;i++)if(typeof a[i]==='number')a[i]=r2(a[i]);
@@ -91,7 +91,7 @@ const mottag={
  rk(x,y,z,a,b,c,i){const w=ARS[AIX[i]],p=V(x,y,z);if(!w||w.t!=='raket')return;spawnRk(p,V(a,b,c),w);gplay(w.snd,1,{p,ref:16})},
  sh(i){if(HUSU[i])sprang(HUSU[i])},rh(i){if(HUSU[i])rasHus(HUSU[i])},rl(i,x,z){if(LMK[i])rasLM(LMK[i],V(x,0,z))},
  gl(x,y,z,a,b,c,ap){spawnGl(V(x,y,z),V(a,b,c),!!ap);if(ap)snd.boom(V(x,y,z),1.1)},
- tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},
+ tomT(x,y,z){const o=toms[toms.length-1];if(o&&o.t!==LAS.mal)o.t.set(x,y,z)},tom(x,y,z,a,b,c){tomUt(V(x,y,z),V(a,b,c))},
  dorr(i,m,f,l){dorrNat(i,m,f,l)},bro(){sprangBro()},strom(s){strombort(String(s))},
  bygg(ty,x,z,yw,id){byggUt(ty,x,z,yw,id)},minb(id){const m=mines.find(m=>m.id===id);if(m)minaBort(m)},
  tapp(k,x,y,z){tappVisa(k,x,y,z)},fas(n){setFas(clamp(n|0,1,4))},rad(t){radio(String(t))},rbsS(...a){lasRbs(a)},lbom(x,y,z){const p=V(x,y,z);boomFx(p,4);snd.boom(p,1)},
@@ -106,7 +106,7 @@ const mottagV={
  gr(p,x,y,z,a,b,c,f,fl){spawnNade(V(x,y,z),V(a,b,c).clampLength(0,32),clamp(f,.5,4),false,!!(fl&2)).by=p.s},
  rk(p,x,y,z,a,b,c,i){const w=ARS[AIX[i]],o=V(x,y,z);if(!w||w.t!=='raket'||!p.s||p.s.dead||now<(p.rkT||0))return;p.rkT=now+.3;spawnRk(o,V(a,b,c).clampLength(1,w.v),w,p.s,p.s.body);gplay(w.snd,1,{p:o,ref:16})},
  gl(p,x,y,z,a,b,c,ap){if(ap&&!p.s.tk)return;const o=V(x,y,z);spawnGl(o,V(a,b,c).clampLength(0,ap?260:66),!!ap,ap?p.s.tk.body:p.s.body,p.s);if(ap){snd.boom(o,1.1);p.s.tk.rec=1}},
- tom(p,x,y,z,a,b,c){if(now<(p.tomT||0))return;p.tomT=now+6;tomUt(V(x,y,z),V(a,b,c))},
+ tomT(p,x,y,z){const o=toms.find(o=>o.av===p);if(o){o.t.set(x,y,z);NET.ev('tomT',x,y,z)}},tom(p,x,y,z,a,b,c){if(now<(p.tomT||0))return;p.tomT=now+15;tomUt(V(x,y,z),V(a,b,c));toms[toms.length-1].av=p},
  bom(p,x,y,z){CO.from=0;explode(V(x,y,z),4.6,270,{small:true,by:p.s})},
  ram(p,sid,pid,d){const o=delN(sid,pid);if(!o||!p.s.tk||o.pos.distanceTo(p.s.tk.pos)>9)return;CO.from=0;o.hp-=Math.min(d,400);if(o.hp<=0)fracture(o,p.s.tk.fwd.clone().multiplyScalar(4),null,1)},
  ramp(p,id){const o=propNr(id);if(!o||o.dead||!p.s.tk||V().copy(o.body.translation()).distanceTo(p.s.tk.pos)>9)return;CO.from=0;freeProp(o,p.s.tk.fwd.clone().multiplyScalar(600))},
@@ -181,5 +181,5 @@ kopiera('cKopia',()=>$('cId').value,'cId');kopiera('cLank',()=>$('cUrl').value,'
 addEventListener('pagehide',()=>{try{CO.peer?.destroy()}catch{}});
 /* Namn över medspelarna */
 const vanE=new Map();NET.hud=()=>{for(const[s,e]of vanE)if(!sols.includes(s)){e.remove();vanE.delete(s)}for(const s of sols){if(!s.peer)continue;let e=vanE.get(s);if(!e){e=document.createElement('span');e.textContent=s.peer===1?'Värd':'Spelare '+s.peer;$('van').append(e);vanE.set(s,e)}mkV.set(s.pos.x,s.pos.y+(s.dold&&!s.dead?3.4:2.15),s.pos.z).project(camera);const syn=!s.dead&&mkV.z<1&&Math.abs(mkV.x)<1&&Math.abs(mkV.y)<1&&!kartaPa;e.style.display=syn?'':'none';if(syn)e.style.transform=`translate(${(mkV.x*.5+.5)*innerWidth}px,${(-mkV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`}};
-Object.assign(window.__g,{sprang,TUNG,dyns,PO,ARS,AIX,wg,shells,shootGun,shootRk,throwNade,HUSU,CO,NET,HIST,COFP,skapaMatch,gaMed,lagesbild,sol0,veh0,cars0,structs});
+Object.assign(window.__g,{LAS,lasSikte,jets,hurt,FSP,sprang,TUNG,dyns,PO,ARS,AIX,wg,shells,shootGun,shootRk,throwNade,HUSU,CO,NET,HIST,COFP,skapaMatch,gaMed,lagesbild,sol0,veh0,cars0,structs});
 {const m=/match=([A-Za-z0-9]+)/.exec(location.hash);if(m){$('cForm').hidden=false;$('cIn').value=m[1].toUpperCase();gaMed(m[1])}}

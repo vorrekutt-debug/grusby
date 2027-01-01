@@ -133,7 +133,7 @@ const ARS={
  rok:{name:'Rökgranat',kat:'Sprängmedel',t:'nade',rate:.9,mag:4,max:4,res:0,fov:66,pos:[.17,-.15,-.36],ads:[.12,-.12,-.36],smoke:1,info:'Skymmer sikten för fienden i 20 sekunder.'},
  charge:{name:'Jägarladdning',kat:'Sprängmedel',t:'charge',rate:.28,mag:40,max:40,res:0,fov:62,pos:[.15,-.17,-.36],ads:[.12,-.15,-.34],mk:()=>chG,info:'Två 500 g-laddningar med pentylstubin. Utlöses med detonatorn.'},
  det:{name:'Detonator',kat:'Sprängmedel',t:'det',rate:.5,mag:1,res:0,fov:62,pos:[.15,-.17,-.36],ads:[.1,-.14,-.33],mk:()=>dtG,info:'Spränger alla utlagda jägarladdningar.'},
- tom:{name:'Tomahawk',kat:'Flygunderstöd',t:'tom',rate:1,mag:1,res:0,fov:22,pos:[.09,-.17,-.32],ads:[0,-.05,-.17],mk:()=>tm,info:'Peka ut målet. En JAS 39 Gripen fäller roboten.'}};
+ tom:{name:'Tomahawk',kat:'Flygunderstöd',t:'tom',rate:1,mag:1,res:0,fov:15,pos:[.1,-.16,-.34],ads:[0,-.02,-.12],mk:()=>tm,info:'Värmekamera med IR-laser. Håll pricken stilla på målet i fem sekunder, så fäller en JAS 39 Gripen roboten.'}};
 for(const id in ARS){const w=ARS[id];w.id=id;w.max??=w.mag;w.rmax=w.rl?w.res:0;w.pos=V(...w.pos);w.ads=V(...w.ads);w.mk??=MK[id]}
 /* modellen byggs vid första användningen; g.mag, g.bolt, g.lh och g.rh rörs av animationerna */
 const wg=w=>{if(!w.g){w.g=w.mk();for(const k of['mag','bolt','lh','rh'])w.g[k]??=new THREE.Object3D();gsNeed(w)}return w.g};

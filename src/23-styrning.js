@@ -11,7 +11,7 @@ addEventListener('keydown',e=>{if(!play)return;if(e.code==='Escape'){pause();ret
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false;zH=false;setZ()});
 addEventListener('mousemove',e=>{if(!play||P.dead||!(locked||e.buttons))return;if(kartaPa){kMx=clamp(kMx+e.movementX,0,KS);kMy=clamp(kMy+e.movementY,0,KS-36);return}P.musT=performance.now();const s=.0021*(camera.fov/74);P.yaw-=clamp(e.movementX,-250,250)*s;P.pitch=clamp(P.pitch-clamp(e.movementY,-250,250)*s,-1.53,1.53)});
 addEventListener('mousedown',e=>{if(!play||e.target.closest?.('button'))return;if(!locked){try{cv.requestPointerLock()?.catch?.(()=>{})}catch{}}if(e.button===0&&kartaPa){begarEld(ki(kMx),ki(kMy));return}if(e.button===0&&byggPa){bygg();return}if(KIK.on){if(e.button===0||e.button===2)kikKlick(e.button);return}if(e.button===0){firing=true;seenF=false}if(e.button===2){zH=true;setZ()}});
-addEventListener('mouseup',e=>{if(e.button===0){if(seenF||W[P.cur].t==='nade')releaseFire();else relQ=true}if(e.button===2){zH=false;setZ()}});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('mouseup',e=>{if(e.button===0){if(seenF||W[P.cur].t==='nade')releaseFire();else relQ=true}if(e.button===2){zH=false;KIK.las=false;setZ()}});addEventListener('contextmenu',e=>e.preventDefault());
 /* C: huk, håll kvar för att lägga dig */
 let cT=0,cT0=false;const stepC=()=>{if(cT&&!keys.KeyC)cT=0;if(cT&&now-cT>.32){cT=0;if(!P.prone)stallning(2)}};
 let relQ=false;let whT=0;addEventListener('wheel',e=>{if(!play||performance.now()-whT<110)return;whT=performance.now();if(kartaPa){KR=e.deltaY>0?2048:GH;return}if(byggPa){byggV=(byggV+(e.deltaY>0?1:3))%4;byggH();return}select((P.cur+(e.deltaY>0?1:6))%7)},{passive:true});

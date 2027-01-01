@@ -72,6 +72,7 @@ Filerna i `src/` sätts ihop i nummerordning till ett enda skript. Variabler är
 | `20-vader.js` | Väder och ljus från menyn, regn, dis, strömavbrott och eko efter plats |
 | `20-uppdrag.js` | Uppdraget: områden, fiendens placering och eldledning, vattentornet, minikarta |
 | `20-faser.js` | Krigets fyra faser, luftvärn, gruppkommandon |
+| `20-laser.js` | Laserutpekaren för Tomahawk: värmekamera, IR-laser, fem sekunders låsning och robotens bana |
 | `22-efterbehandling.js` | Ambient occlusion, volymljus, TAA, färg, korn |
 | `23-vapenforrad.js` | Vapenförrådet (J) |
 | `24-spelslinga.js` | Kamera och huvudloop |

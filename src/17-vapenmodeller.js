@@ -14,7 +14,16 @@ const gl=(()=>{const A=0x4a4d50,B=0x26282b,C=0x141517,m=[],k=[];
  return gun(m,k,[...hand(.012,-.085,.036,1,0,[-.076,-.03]),...hand(-.012,-.06,-.38,-1)])})();
 const grenadeParts=()=>[part(new THREE.SphereGeometry(.031,20,14).scale(1,1.22,1),0x3c4a2b),...[-1,0,1].map(i=>part(new THREE.TorusGeometry(.0315-Math.abs(i)*.004,.0022,6,22),0x303c22,0,i*.015,0,Z)),part(cyl(.012,.018,12),0x8b8d86,0,.045),part(box(.012,.006,.018),0x8b8d86,0,.056,.004),part(box(.01,.052,.003),0x9a9c94,0,.034,.031,.28)];
 const gr=gun([part(new THREE.TorusGeometry(.012,.0016,6,16),0xb9bbb4,-.02,.05,0,0,.5)],grenadeParts(),hand(.02,.0,.02,1));
-const tm=gun([part(box(.012,.035,.012),BL,.05,.09,-.05)],[part(box(.15,.1,.17),0x3d4433,0,0,-.05),part(cyl(.032,.05,18),0x17191a,-.036,.012,-.15,Z),part(cyl(.022,.05,18),0x17191a,.04,.012,-.15,Z),part(cyl(.03,.045,18),0x17191a,-.036,.02,.055,Z),part(cyl(.03,.045,18),0x17191a,.036,.02,.055,Z),part(box(.07,.012,.06),0x23271e,0,.056,-.05),part(cyl(.02,.004,18),0x5a1512,-.036,.012,-.176,Z),part(cyl(.014,.004,18),0x123a4a,.04,.012,-.176,Z)],[...hand(.085,-.02,-.02,1),...hand(-.085,-.02,-.02,-1)]);
+const tm=(()=>{const GR=0x454b39,GR2=0x343929,ring=(x,y,z,r,l,c,n=28)=>part(cyl(r,l,n),c,x,y,z,Z),okt=(a,b,f)=>[[-a+f,-b],[a-f,-b],[a,-b+f],[a,b-f],[a-f,b],[-a+f,b],[-a,b-f],[-a,-b+f]];
+ /* hus i gjuten aluminium: bred kropp med fasade kanter, stort IR-objektiv till vänster, laser och dagkanal till höger */
+ const H=[slab(okt(.088,.05,.014),.158,GR,{bv:.006,seg:3,z:-.05}),slab(okt(.07,.012,.006),.11,GR2,{bv:.003,y:.056,z:-.05}),slab(okt(.05,.03,.008),.02,GR2,{bv:.003,x:.085,z:-.06}),slab(okt(.05,.03,.008),.02,GR2,{bv:.003,x:-.085,z:-.06}),slab(okt(.034,.014,.005),.05,GR2,{bv:.003,y:-.058,z:-.06}),
+  /* gummiklädda handtag */slab([[-.06,-.045],[.045,-.045],[.05,.03],[-.055,.036]],.016,BL,{bv:.005,x:.096,z:-.05}),slab([[-.06,-.045],[.045,-.045],[.05,.03],[-.055,.036]],.016,BL,{bv:.005,x:-.096,z:-.05})];
+ for(let i=0;i<5;i++)H.push(part(box(.088,.006,.005),0x2a2e22,0,.071,-.1+i*.022));
+ const M=[ring(-.036,.006,-.15,.041,.05,BL),ring(-.036,.006,-.176,.044,.012,BK),ring(.042,.022,-.147,.024,.04,BL),ring(.042,.022,-.168,.026,.008,BK),ring(.042,-.026,-.145,.015,.034,BL),ring(.042,-.026,-.163,.017,.006,0x8a2018),
+  /* okular med ögonmusslor och dioptriring */ring(-.033,.016,.052,.021,.03,BK),ring(-.033,.016,.07,.026,.022,BL),ring(.033,.016,.052,.021,.03,BK),ring(.033,.016,.07,.026,.022,BL),
+  /* skenor, skruvar, knappar och kontakt */part(box(.02,.008,.12),BK,0,.072,-.05),ring(-.06,.036,.03,.006,.006,BL,12),part(cyl(.007,.006,14),0x9a2418,.036,.07,-.01),part(cyl(.006,.006,14),0x8b8f86,.056,.07,-.01),part(cyl(.006,.006,14),0x8b8f86,.056,.07,-.03),part(cyl(.011,.02,14),0x6f726c,.06,-.05,.03,Z)];for(const x of[-1,1])for(const y of[-1,1])M.push(ring(x*.066,y*.036,.037,.0035,.004,0x8b8f86,8));
+ /* glas: germanium skiftar i rödgult, dagkanalen i blågrönt */const G0=[ring(-.036,.006,-.1795,.037,.003,0x7a2c12),ring(-.036,.006,-.1805,.02,.003,0xa8541c),ring(.042,.022,-.1705,.021,.003,0x163d4a),ring(.042,-.026,-.1645,.01,.003,0x3a0d0a),part(box(.05,.014,.001),0xc8cbbf,-.03,.05,.0395),ring(-.033,.016,.0805,.016,.002,0x1b2b33),ring(.033,.016,.0805,.016,.002,0x1b2b33)];
+ return gun([...M,...G0],H,[...hand(.108,-.02,-.02,1),...hand(-.108,-.02,-.02,-1)])})();
 /* Jägarladdning: två 500 g-laddningar med 2 m pentylstubin emellan */
 const stickParts=(x=0,z=0)=>[part(cyl(.021,.2,18),0x8f4a2a,x,0,z),part(cyl(.0216,.075,18),0xd9cfae,x,.012,z),part(cyl(.0213,.008,18),0x1b1b1a,x,-.07,z),part(cyl(.0213,.008,18),0x1b1b1a,x,.078,z),part(cyl(.017,.008,14),0x5e2f1b,x,.102,z),part(cyl(.006,.03,8),0xb9bcb8,x,.112,z)];
 const chG=gun([],[...stickParts(0,0),...stickParts(.044,-.004),...[0,1,2,3].map(i=>part(new THREE.TorusGeometry(.036+i*.002,.0032,6,26),0xd8772a,.02,-.028+i*.0068,.002,Z))],hand(.036,-.03,.02,1));
@@ -73,10 +82,7 @@ function launch(){W[P.cur].mag--;heard(45);const d=aimDir(.003),p=eyeP().add(V(.
 /* Tomahawk: kryssningsfas på låg höjd, sedan dykning med proportionell styrning */
 const toms=[],laser=new THREE.Mesh(new THREE.RingGeometry(.7,1,40),new THREE.MeshBasicMaterial({color:new THREE.Color(8,.6,.4),transparent:true,depthTest:false,side:THREE.DoubleSide}));laser.visible=false;scene.add(laser);
 function tomUt(t,s){NET.ev('tom',t.x,t.y,t.z,s.x,s.y,s.z);const g=new THREE.Group();g.add(mesh(tomGeo(),shellM));scene.add(g);toms.push({g,t,p:s,v:t.clone().sub(s).setY(0).setLength(75),life:14})}
-function callTom(){const w=ARS.tom,h=cast(camera.position,aimDir(),400);if(!h){note('Inget mål i siktet');return}w.cd=now+12;w.cdn=12;callJet(camera.position.clone().addScaledVector(aimDir(),h.timeOfImpact));note('Gripen på väg in');snd.radio();hudW()}
-function stepTom(o,dt){const to=o.t.clone().sub(o.p),hd=Math.hypot(to.x,to.z);let want;if(hd>62&&!o.dive)want=V(to.x,(44-o.p.y)*2.2,to.z);else{o.dive=true;want=to}want.normalize();const sp=Math.min(130,o.v.length()+26*dt),dir=o.v.clone().normalize(),an=dir.angleTo(want),mx=(o.dive?2.6:1.1)*dt;if(an>1e-4)dir.lerp(want,Math.min(1,mx/an)).normalize();o.v.copy(dir).multiplyScalar(sp);
- const h=cast(o.p,dir,sp*dt+2.4);if(h||hd<1.5&&to.y>-1.5||(o.life-=dt)<0){const p=h?o.p.clone().addScaledVector(dir,h.timeOfImpact):o.p.clone();scene.remove(o.g);toms.splice(toms.indexOf(o),1);p.addScaledVector(dir,.8);p.y=Math.max(p.y,groundH(p.x,p.z)+.3);explode(p,14,520);todo.push({t:now+.16,f:()=>{boomFx(p.clone().add(V(0,3,0)),9)}});pipHold=now+.9;return}
- o.p.addScaledVector(o.v,dt);o.g.position.copy(o.p);o.g.quaternion.setFromUnitVectors(tP.set(0,0,-1),dir);const bk=o.p.clone().addScaledVector(dir,-2.8);puff({p:bk,v:dir.clone().multiplyScalar(-8),s0:.5,s1:2.6,l:2.4,c:[.75,.73,.7],a:.4,dr:2});puff({p:bk,s0:.7,s1:.2,l:.08,c:[9,5,2],add:1,a:.9})}
+function callTom(t){const w=ARS.tom,d=aimDir(),h=!t&&cast(camera.position,d,400);if(!t&&!h){note('Inget mål i siktet');return}w.cd=now+20;w.cdn=20;callJet(t||camera.position.clone().addScaledVector(d,h.timeOfImpact));LAS.mal=jets[jets.length-1].t;note('Mål låst. Gripen på väg in',2600);snd.radio();hudW()}
 let pipHold=0;
 let seenF=true;
 function useWeapon(dt){useW(dt);seenF=true;if(relQ){relQ=false;releaseFire()}}
@@ -85,14 +91,14 @@ function useW(dt){const w=W[P.cur];if(P.dead||P.sim||P.lad||P.man||P.band||P.rbs
  if(w.bt&&now-w.bt>(w.pump?.62:1.2)){w.bt=0;w.open=false;if(w.rq)reload()}
  for(const x of W)if(x.t==='nade'&&x.mag<x.max&&now>(x.reg||0)){x.mag++;x.reg=now+7;hudW()}
  if(w.t==='nade'&&firing)charge=Math.min(1,charge+dt*1.3);
- if(w.t==='tom'){const h=(zoom||firing)&&cast(camera.position,aimDir(),400);laser.visible=!!h;if(h){laser.position.copy(aimDir().multiplyScalar(h.timeOfImpact).add(camera.position)).addScaledVector(h.normal,.06);laser.quaternion.setFromUnitVectors(tP.set(0,0,1),h.normal);laser.scale.setScalar(1+.12*Math.sin(now*9))}}
+ if(w.t==='tom'){lasSteg(firing&&lasSikte(),dt);if(firing&&!zoom&&now>w.nx){note('Titta i siktet först: högerknapp eller E');w.nx=now+2}return}
  if(!firing||w.rl0||now<w.nx||now-P.sw<.3||w.t==='nade')return;
  if(w.t==='gun'||w.t==='bolt'){if(!w.auto)firing=false;if(w.mag>0){shootGun(w);w.nx=(w.auto?Math.max(now-dt,w.nx):now)+w.rate}else{firing=false;snd.torr();reload()}hudW();return}
  firing=false;w.nx=now+w.rate;
  if(w.t==='gl'||w.t==='raket'){if(w.mag>0){w.t==='gl'?launch():shootRk(w);if(!w.mag&&w.res&&!w.eng)todo.push({t:now+.5,f(){if(W[P.cur]===w&&!w.mag)reload()}})}else{snd.torr();reload()}hudW()}
  else if(w.t==='charge'){if(w.mag>0)placeCharge();else note('Slut på laddningar, hämta fler vid en ammunitionslåda')}
  else if(w.t==='det')detonateAll();
- else if(w.t==='tom'){if((w.cd||0)>now)note('Nästa robot om '+Math.ceil(w.cd-now)+' s');else callTom();w.nx=now+.5}}
+ }
 function releaseFire(){const w=W[P.cur];if(w.t==='nade'&&firing&&!P.dead&&!P.tank){if(w.mag>0&&now>(w.nx||0)){throwNade(9+charge*13);w.nx=now+.55;P.thr=now;hudW()}else if(!w.mag)note('Slut på granater, nya kommer strax')}charge=0;firing=false}
 function stepShells(dt){stepTuber();stepRas(dt);stepBlod();for(const o of[...shells]){let hit=null;if(o.sh){o.v.y-=9.81*dt*(o.acc?.25:1);o.v.multiplyScalar(1-.05*dt);if(o.rk)rkStep(o,dt);const l=o.v.length(),d=o.v.clone().divideScalar(l),br=o.plos&&plosSens(o,d,l*dt),h=!br&&cast(o.p,d,l*dt+.05,o.ex);if(h){const c=h.collider&&colMap.get(h.collider.handle);if((o.ap||o.pen)&&c?.kind==='car')c.damage(300,o.p,d,'x');if((o.ap||o.pen)&&(c?.kind==='tank'||c?.kind==='veh')){c.strikeAt(o.p.clone().addScaledVector(d,h.timeOfImpact),V().copy(h.normal),d,o.pen||520,o.by||P);o.ex=c.body}}if(h)hit=o.p.clone().addScaledVector(d,Math.max(0,h.timeOfImpact-.05));if(br)hit=br;if(hit&&o.plos&&o.s<20){/* inte armerad än */scene.remove(o.g);shells.splice(shells.indexOf(o),1);snd.hit(hit,'metal');sparks(hit,12);note('Roboten armeras först efter 20 meter',2200);continue}o.p.addScaledVector(o.v,dt);o.g.position.copy(o.p);o.g.quaternion.setFromUnitVectors(tP.set(0,0,-1),d);if((o.life-=dt)<0)hit=o.p;puff({p:o.p,s0:.08,s1:.5,l:.7,c:[.7,.69,.66],a:.22,dr:1})}
   else{o.g.position.copy(o.body.translation());o.g.quaternion.copy(o.body.rotation());const v=o.body.linvel(),s=Math.hypot(v.x,v.y,v.z);if(o.ls-s>1.6)snd.hit(o.g.position,'metal');o.ls=s;if(now>o.fuse){hit=o.g.position.clone().add(V(0,.12,0));world.removeRigidBody(o.body)}}
