@@ -71,5 +71,5 @@ Object.assign(snd,{
  mg(){gplay('mg',1,{own:1})},thump(){gplay('gt',.95,{own:1})},
  cannon(){gplay('kanon',1.6,{own:1});deafen(.18);gplay('lucka',.55,{at:1.2})},
  far(p,k='ak'){gplay(k,1.1,{p,ref:k==='ak'?10:18})},
- boom(p,k){const d=near(p);if(d<k*13)deafen(clamp(1.1-d/(k*13),.1,1));gplay('small',clamp(.8+k*.5,.6,1.9),{p,ref:12+k*11,rate:clamp(1.25-k*.14,.72,1.25)})},
+ boom(p,k){const d=near(p);if(d<k*13)deafen(clamp(1.1-d/(k*13),.1,1));if(k>1&&d<420)tone(1.1,52,22,clamp(k*14/(d+18),.02,.9),'sine',d/343);gplay('small',clamp(.8+k*.5,.6,1.9),{p,ref:12+k*11,rate:clamp(1.25-k*.14,.72,1.25)})},
  pump(at=0){gplay(egen('pump'),.85,{at,wet:.05})},repet(at=0){gplay(egen('repet'),.8,{at,wet:.06})},mantel(at=0){gplay(egen('mantel'),.75,{at,wet:.05})},magut(at=0){gplay(egen('magut'),.6,{at})},magin(at=0){gplay(egen('magin'),.75,{at})},torr(){gplay(egen('klick'),.6)}});
